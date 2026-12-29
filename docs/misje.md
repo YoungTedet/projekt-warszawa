@@ -143,7 +143,7 @@ Sprawdzone gotowe rozwiązania: silniki dialogów (ink, YarnBound) dawałyby to 
 
 ## 5. Nagraj mi to (misja poboczna)
 
-Na placu przed Pałacem (x 64, z -42) Radek szuka operatora. Znak zapytania na minimapie i w Mapach, skrót `?misja=film` albo menu, zakładka Miasto. Oskar jedzie za Radkiem na desce z kamerą „Sonia VX-1000” w ręku (zmyślony odpowiednik kamery z filmów na desce) i nagrywa trzy ujęcia, a potem razem oglądają **prawdziwe nagranie** z gry.
+Na placu przed Pałacem (x 64, z -42) Radek szuka operatora. Ikona kamery na minimapie i w Mapach, skrót `?misja=film` albo menu, zakładka Miasto. Oskar jedzie za Radkiem na desce z kamerą „Sonia VX-1000” w ręku (zmyślony odpowiednik kamery z filmów na desce) i nagrywa trzy ujęcia, a potem razem oglądają **prawdziwe nagranie** z gry.
 
 1. **Rozmowa.** Od wyborów zależy film: na ostro (trudniejsze triki, szybciej, Radek może się przewrócić) albo spokojnie, z bliska albo szeroko (inna idealna wielkość w kadrze).
 2. **Ujęcia** (`miejsce.js`): murek, linia przez plac, dwie ławy. Po każdym karta z oceną i decyzja: dalej, powtórka albo ściema, że wyszło super. Przyznanie się do słabego ujęcia daje przy powtórce łatwiejsze celowanie i Radka, który wcześniej czeka. Ściema wychodzi na premierze. Zostaje lepsza wersja ujęcia.

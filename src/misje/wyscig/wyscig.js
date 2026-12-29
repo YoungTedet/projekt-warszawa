@@ -19,6 +19,7 @@ import { Jezdziec, prowadzi } from './jezdziec.js';
 import * as K from './kwestie.js';
 import { ANG_B, ANG_S, BETON, DESKA_B, DESKA_S, KOLKO, ODEJSCIE, ROZMOWA_B, ROZMOWA_S, SKEJCI, START, startWyscigu } from './miejsce.js';
 import { buchO, pali, stoiZHulajka } from './pozy.js';
+import { nowaKamera, zOczu, zzaPlecow } from './kamera.js';
 import { Rywal } from './rywal.js';
 import { slupki } from './slupki.js';
 import { puszka } from './sprzet.js';
@@ -226,22 +227,15 @@ export class Wyscig extends Scena {
   swiatlo() { return this.trwa ? 1 : super.swiatlo(); }
   // Wyścig widać z oczu Oskara: kierownica, dłonie i licznik w kadrze. Z zewnątrz jest tylko najazd przed startem i chwila za metą; V albo prawa gałka przełącza na stały widok zza pleców.
   zOczuOskara(dt) {
-    if (!this.trwa) return super.zOczuOskara(dt); const J = this.J, C = (this.kam ??= { a: J.tor, d: 3.6, fov: 62, y: J.y, z: 0, sk: 0, o: null, yaw: J.ang, roll: 0, pit: 0, fo: 72, wys: null }), k = (n) => 1 - exp(-dt * n), v = abs(J.v), F = this.silaFazy(), t = this.t;
+    if (!this.trwa) return super.zOczuOskara(dt); const J = this.J, C = (this.kam ??= nowaKamera(J)), k = (n) => 1 - exp(-dt * n), v = abs(J.v), F = this.silaFazy(), t = this.t;
     if (this.jedzie && ((this.hit?.(B.R3) ?? false) || this.nac.has('KeyV'))) this.zapisz({ zza: !this.zapis.zza });
     const cel = this.zapis.zza || this.wynik || this.podglad ? 1 : this.wjazd ? ease(clamp((this.wjazd - 0.12) / 0.5)) : 0; C.o = C.o === null ? cel : this.wjazd ? cel : C.o + clamp(cel - C.o, -dt / 0.5, dt / 0.5); const o = ease(C.o); this.widokCiala(o < 0.06); if (this.g.body.bare.mesh.visible && J.lezy) this.g.body.bare.mesh.visible = false; else if (o < 0.06) this.g.body.bare.mesh.visible = !J.lezy; this.ew.zOczu(o < 0.5);
     this.H.s.zOczu = o < 0.5; const E = this.oczyJazdy(dt, C, F); if (o < 0.002) return { ...E, obrot: this.obrot, bliska: 0.07 };
-    C.a = wrap(C.a + wrap(J.tor + J.poslizg * 0.35 - C.a) * k(J.lezy ? 1.2 : 5.5)); C.y += (J.y - C.y) * k(7); const D = 3.35 + v * 0.055 + (J.pali ? 0.35 : 0); let d = 0.8; const a = C.a + (this.wjazd ? ease(this.wjazd) * 2.7 : this.podglad ? 2.85 : this.wynik ? 2.4 * ease(clamp((3 - (this.koniecT ?? 3)) / 2)) : 0), cx = cos(a), cz = sin(a); for (; d < D; d += 0.3) if (this.g.collision.hits(J.x - cx * d, J.z - cz * d, 1.7, 0.22, 0.3, 0, 0)) break; d = min(D, d); C.d += (d - C.d) * k(d < C.d ? 16 : 3); C.fov += (61 + v * 1.15 + (J.pali ? 9 : 0) + (F ? 5 * sin(t * 1.3) * F : 0) - C.fov) * k(5); C.z += (-J.pochyl * 0.2 + F * 0.13 * sin(t * 0.9) - C.z) * k(6); C.sk += ((J.kier ?? 0) - C.sk) * k(3);
-    const dr = J.chybo * 0.018 + (J.pali ? 0.006 : 0) + J.podskok * 0.012, wst = (f) => dr * sin(t * f), bok = C.sk * 0.35, h = 1.62 + C.d * 0.12, p = [J.x - cx * C.d - cz * bok * 0.4 + wst(43), C.y + h + wst(51), J.z - cz * C.d + cx * bok * 0.4], c = [J.x + cx * 4 - cz * bok, C.y + 1.08, J.z + cz * 4 + cx * bok], miesza = (A, W) => A.map((q, i) => q + (W[i] - q) * o);
+    const { p, c } = zzaPlecow({ J, t, swiat: this.g.collision }, dt, C, F, (this.wjazd ? ease(this.wjazd) * 2.7 : this.podglad ? 2.85 : this.wynik ? 2.4 * ease(clamp((3 - (this.koniecT ?? 3)) / 2)) : 0)), miesza = (A, W) => A.map((q, i) => q + (W[i] - q) * o);
     return { p: miesza(E.p, p), c: miesza(E.c, c), fov: E.fov + (min(84, C.fov) - E.fov) * o, obrot: this.obrot.map((q) => q * (1 - o)), przechyl: E.przechyl + (C.z - E.przechyl) * o, bliska: 0.07 };
   }
   // Głowa jadącego: przechyla się mniej niż hulajnoga, patrzy tam, dokąd jedzie (a nie tam, gdzie zniosło przód), nurkuje przy hamowaniu i tłumi drgania, które na kierownicy widać w całości.
-  oczyJazdy(dt, C, F) {
-    const J = this.J, t = this.t, v = abs(J.v), k = (n) => 1 - exp(-dt * n), O = this.H.oczy(), lezy = J.lezy ? clamp((PROGI.lezy - J.lezyT) / 0.42) : 0, up = ease(lezy); this.rozgladaj(dt, !J.lezy);
-    const r = [O[0] - J.x, O[1] - J.y, O[2] - J.z]; C.wys = C.wys ? C.wys.map((q, i) => q + (r[i] - q) * k(i === 1 ? 14 : 26)) : r; C.y += (J.y - C.y) * k(J.y > 0.06 ? 40 : 16); C.yE = C.yE === undefined ? J.y : C.yE + (J.y - C.yE) * k(18);
-    C.yaw = wrap(C.yaw + wrap(J.ang - J.poslizg * 0.5 + clamp(J.torV * 0.16, -0.22, 0.22) - C.yaw) * k(11)); C.roll += (J.pochyl * 0.5 - C.roll) * k(10); C.pit += (J.nurt * 0.9 - 0.008 * max(0, J.przec) * -1 - C.pit) * k(9); const ped = clamp(v / 12.4, 0, 1.12); C.fo += (64 + 23 * ped ** 1.4 + (J.pali ? 9 : 0) - 5 * clamp(-J.przec / 9) + (F ? 5 * sin(t * 1.3) * F : 0) - C.fo) * k(4);
-    const na = J.y > 0.06 || lezy ? 0 : 1, tr = J.trzesie * 0.0024 + J.chybo * 0.005 + (J.pali ? 0.0016 : 0) + na * 0.0011 * ped * ped, st = (f) => tr * sin(t * f), kop = J.podskok * 0.012 * sin(J.podskok * 9), s = J.glebaKier ?? 1, yaw = C.yaw + up * s * 0.5 + st(31), pit = -0.3 + C.pit + kop + st(47) + F * 0.03 * sin(t * 1.1) - 0.1 * up, cy = cos(yaw), sy = sin(yaw);
-    const p = [J.x + C.wys[0] + cy * up * 0.5, (C.yE + C.wys[1] - 0.07 * ped * ped) * (1 - up) + 0.3 * up + 0.12 * sin(PI * clamp(lezy)) + st(53), J.z + C.wys[2] + sy * up * 0.5]; return { p, c: [p[0] + cy * cos(pit) * 5, p[1] + sin(pit) * 5, p[2] + sy * cos(pit) * 5], fov: min(100, C.fo), przechyl: -C.roll + F * 0.12 * sin(t * 0.9) - s * up * 1.15 };
-  }
+  oczyJazdy(dt, C, F) { this.rozgladaj(dt, !this.J.lezy); return zOczu(this, dt, C, F); }
   // Pęd w obrazie: rozmyte brzegi i wszystko, co wisi w powietrzu i mija głowę (liście, pył), a na miękkim także grudki spod koła.
   ped(dt) {
     const J = this.J, K = this.W.kleby, v = abs(J.v), k = clamp((v - 5) / 8.5), P = this.g.post; if (P) P.ped = this.jedzie && !J.lezy ? (J.pali ? 0.165 : 0.115) * k ** 1.5 : 0; if (!this.jedzie || J.lezy) return;
@@ -261,6 +255,6 @@ export class Wyscig extends Scena {
     const L = ['V', 'B', 'E'].map((k, i) => ({ q: this.l[k], i, faza: i * 0.37, n: 0 })); this.odchodza = true; this.E = null; for (const o of L) { o.poza = () => prowadzi(o.faza); o.q.pali = false; if (o.q.puszka) { o.q.puszka.visible = false; o.pu = o.q.puszka; o.q.puszka = null; } o.q.P.wzrok = null; } for (let t = 0; t < 7.5; ) {
       const dt = yield; t += dt; for (const o of L) { if (t < o.i * 0.7) continue; const P = o.q.P, c = ODEJSCIE[o.n] ?? ODEJSCIE.at(-1), dx = c[0] - P.x, dz = c[1] - P.z; if (hypot(dx, dz) < 1.2 && o.n < ODEJSCIE.length - 1) o.n++; if (P.co !== o.poza) P.robi(o.poza, 0.3); P.ang += wrap(atan2(dz, dx) - P.ang) * (1 - exp(-dt * 4)); const v = 1.15; P.x += cos(P.ang) * v * dt; P.z += sin(P.ang) * v * dt; P.y = max(0, this.g.collision.floor(P.x, P.z, 0.3, 0.4)); o.faza += (v * dt) / 1.4; o.q.H.staw(P.x + sin(P.ang) * 0.4, P.y, P.z - cos(P.ang) * 0.4, P.ang); o.q.H.krec(v * dt); } const s = [0, 0, 0]; for (const o of L) { s[0] += o.q.P.x / 3; s[2] += o.q.P.z / 3; } this.patrz = [s[0], 1.3, s[2]]; if (t > 2 && (this.we.a || this.mysz.klik)) break;
     }
-    this.patrz = null; yield* this.mrok(1); for (const o of L) if (o.pu) o.q.puszka = o.pu; this.zapisz({ stan: 'wygrana' }); this.odchodza = false; this.naMiejsca(); this.zajmij(); this.znak(); this.z = this.osoby.D; this.stoje(...ROZMOWA_S); this.widokZOczu = null; yield* this.mrok(0); yield* this.rozmowa(K.PO_WYGRANEJ);
+    this.patrz = null; yield* this.mrok(1); for (const o of L) if (o.pu) o.q.puszka = o.pu; this.zapisz({ stan: 'wygrana' }); this.odchodza = false; this.naMiejsca(); this.zajmij(); this.znak(); this.z = this.osoby.D; this.stoje(...ROZMOWA_S); this.widokZOczu = null; yield* this.mrok(0); this.odblokuj('Skatepark Zagroda', 'Brokuły oddały beton'); yield* this.czekaj(3); yield* this.rozmowa(K.PO_WYGRANEJ);
   }
 }

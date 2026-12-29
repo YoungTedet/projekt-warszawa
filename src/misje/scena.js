@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { B, nameOf } from '../player/gamepad.js';
 import { EkranMisji } from '../ui/misja.js';
+import { spotOdblokowany } from '../ui/odblokowany.js';
 import { Postac } from './postac.js';
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), czasKwestii = (t) => 1.1 + t.length / 15.5, klucz = (q) => `${q.kto}:${q.tekst}`; // s: ile kwestia zostaje na ekranie bez nagrania
@@ -87,6 +88,8 @@ export class Scena {
   }
 
   // ---------- klocki scenariusza ----------
+  // Karta „Spot odblokowany” z dźwiękiem i drgnięciem pada. Sama znika, a scenariusz idzie dalej.
+  odblokuj(nazwa, opis = '') { spotOdblokowany(this.g.hud.root, nazwa, opis); const S = this.g.sound; if (S.ctx) [660, 880, 1320].forEach((f, i) => S.hit(f, 0.5, 0.5, 16, 'bandpass', { delay: 0.32 + i * 0.09 })); this.g.controls.pad.rumble?.(0.35, 0.7, 180); }
   *czekaj(s) { for (let t = 0; t < s; ) t += yield; }
   *mrok(na, czas = 0.32) { const od = Number(this.ekran.mrok.style.opacity) || 0; for (let t = 0; t < 1; ) { t = Math.min(1, t + (yield) / czas); this.ekran.ciemno(od + (na - od) * t); } }
   dalejNapis() { const u = this.urzadzenie; return u === 'pad' ? `${nameOf(this.g.controls.pad.kind, B.A)}: dalej` : u === 'klawisze' ? 'Spacja: dalej' : 'Kliknij: dalej'; }
@@ -105,6 +108,6 @@ export class Scena {
   // Wybór z przycisków; zwraca numer, a po anulowaniu `nie` (−1: nie da się anulować). `po`: kwestia, na którą Oskar odpowiada; zostaje nad przyciskami.
   *wybor(l, nie = l.length - 1, po = null) {
     this.ekran.wybor(l, po && { kto: po.kto, imie: this.imiona[po.kto], tekst: po.tekst }); this.ja.nastroj = null;
-    for (;;) { yield; const w = this.we, d = w.dx || -w.dy; if (d) this.ekran.wskaz(this.ekran.nr + d); const k = this.ekran.klik >= 0 ? this.ekran.klik : w.nr && w.nr <= l.length ? w.nr - 1 : w.a ? this.ekran.nr : w.b ? nie : -1; if (k >= 0) { this.ekran.wybor(null); return k; } }
+    for (;;) { this.ekran.guzik(this.urzadzenie === 'pad' ? nameOf(this.g.controls.pad.kind, B.A) : this.urzadzenie === 'klawisze' ? 'Enter' : ''); yield; const w = this.we, d = w.dx || -w.dy; if (d) this.ekran.wskaz(this.ekran.nr + d); const k = this.ekran.klik >= 0 ? this.ekran.klik : w.nr && w.nr <= l.length ? w.nr - 1 : w.a ? this.ekran.nr : w.b ? nie : -1; if (k >= 0) { this.ekran.wybor(null); return k; } }
   }
 }

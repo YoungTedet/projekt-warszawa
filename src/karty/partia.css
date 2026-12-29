@@ -4,7 +4,7 @@
 @font-face { font-family: 'Press Start 2P'; font-display: swap; src: url(./czcionki/ogonki-8.woff2) format('woff2'); unicode-range: U+0104-0105, U+0118-0119; } /* scripts/karty-ogonki.py */
 @font-face { font-family: 'Jersey 10'; font-display: swap; src: url(./czcionki/jersey-10-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Jersey 10'; font-display: swap; src: url(./czcionki/jersey-10-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-#hud.przy-stole > :not(.pk):not(.portfel):not(.napisy) { visibility: hidden; }
+#hud.przy-stole > :not(.pk):not(.napisy) { visibility: hidden; }
 #hud .pk { --fd: 'Press Start 2P', monospace; --ft: 'Jersey 10', monospace; --p: 2px; --tusz: #262b44; --papier: #f8f8f0; --akcent: #4a90d0; --zolty: #fee761; position: absolute; inset: auto 0 0; z-index: 30; color: var(--tusz); font: 400 calc(var(--p) * 8)/calc(var(--p) * 11) var(--fd); pointer-events: auto; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: none; }
 #hud .pk[data-pora="1"] { --akcent: #e0703c; } #hud .pk[data-pora="2"] { --akcent: #6068c8; }
 #hud .pk[hidden], #hud .pk [hidden] { display: none; }
@@ -21,7 +21,16 @@
 /* góra: rundy i pula */
 #hud .pk-glowa { display: flex; justify-content: space-between; align-items: end; padding: 0 calc(var(--p) * 8) calc(var(--p) * 5); }
 #hud .pk-rundy { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-rundy button { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-rundy button:disabled { cursor: default; } #hud .pk .pk-rundy button:not([aria-current=true]) { background: #b8bccc; box-shadow: 0 calc(var(--p) * -2) 0 var(--tusz), 0 calc(var(--p) * 2) 0 var(--tusz), calc(var(--p) * -2) 0 0 var(--tusz), calc(var(--p) * 2) 0 0 var(--tusz); }
-#hud .pk-rundy b { font-weight: 400; } #hud .pk-rundy b:empty { display: none; } #hud .pk-rundy [data-wyn="0"] b { color: #1f8a3c; } #hud .pk-rundy [data-wyn="1"] b { color: #c8283a; } #hud .pk-prawo { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-wyglad { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-pula { height: calc(var(--p) * 17); line-height: calc(var(--p) * 18); padding: 0 calc(var(--p) * 7); }
+#hud .pk-rundy b { font-weight: 400; } #hud .pk-rundy b:empty { display: none; } #hud .pk-rundy [data-wyn="0"] b { color: #1f8a3c; } #hud .pk-rundy [data-wyn="1"] b { color: #c8283a; } #hud .pk-prawo { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-prawo button:not([hidden]) { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-pula { height: calc(var(--p) * 17); line-height: calc(var(--p) * 18); padding: 0 calc(var(--p) * 7); }
+
+#hud .pk .pk-muzyka:is([data-stan=nie], [data-stan=brak]) { background: #b8bccc; }
+@media (max-aspect-ratio: 5/3) { #hud .pk-rundy button:not([aria-current=true]):has(b:not(:empty)) span { display: none; } } /* w węższym oknie rozegrana runda to ikonka i wynik */
+
+/* Film z muzyką stoi nad ekranem partii, z lewej. Zasady YouTube: co najmniej 200 × 200 px i nic na nim nie leży. */
+#hud .pk { --film: clamp(200px, 20vw, 356px); }
+#hud .pk-film:not([hidden]) { position: absolute; left: calc(var(--p) * 10); bottom: calc(100% + calc(var(--p) * 5)); display: flex; align-items: end; gap: calc(var(--p) * 7); } #hud .pk-yt { width: var(--film); height: 200px; background: #000; box-shadow: 0 0 0 calc(var(--p) * 2) var(--tusz); } #hud .pk-yt iframe { display: block; width: 100%; height: 100%; border: 0; }
+#hud .pk .pk-film p { padding: calc(var(--p) * 5) calc(var(--p) * 7) calc(var(--p) * 4); white-space: nowrap; font: 400 calc(var(--p) * 10)/calc(var(--p) * 10) var(--ft); }
+body:has(#hud .pk:not([hidden]) .pk-film:not([hidden])) #osm { left: calc(clamp(200px, 20vw, 356px) + 48px); }
 
 /* plansza */
 #hud .pk-mata { position: relative; border-top: calc(var(--p) * 2) solid var(--tusz); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--p) * 132); grid-template-rows: calc(var(--p) * 191) calc(var(--p) * 48); gap: calc(var(--p) * 5) calc(var(--p) * 8); padding: calc(var(--p) * 4) calc(var(--p) * 8) calc(var(--p) * 7); overflow: hidden; box-shadow: 0 calc(var(--p) * -2) 0 var(--papier), 0 calc(var(--p) * -4) 0 var(--tusz); }

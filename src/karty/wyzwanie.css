@@ -10,6 +10,6 @@
 #hud .wyzwanie .dol { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--p) * 12); padding: calc(var(--p) * 6) calc(var(--p) * 8) calc(var(--p) * 6) calc(var(--p) * 10); } #hud .wyzwanie .klawisze { margin: 0; font: 400 calc(var(--p) * 10)/calc(var(--p) * 10) var(--ft); color: #6a7090; }
 #hud .wyzwanie .dalej { background: #c8283a; color: #fff; padding: calc(var(--p) * 6) calc(var(--p) * 9) calc(var(--p) * 4); } #hud .wyzwanie .dalej.tu, #hud .wyzwanie .dalej:hover { background: var(--tusz); }
 #hud .sciemnia { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .28s; z-index: 40; visibility: visible !important; } #hud .sciemnia.tak { opacity: 1; }
-#hud.partia .map, #hud.partia .modes, #hud.partia .chwyt, #hud.partia .footboard { visibility: hidden; }
+#hud.partia .map, #hud.partia .chwyt, #hud.partia .footboard { visibility: hidden; }
 body:has(#hud.partia, .wyzwanie:not([hidden])) #osm { top: 6px; bottom: auto; left: 8px; right: auto; } /* podpis mapy w rogu, którego partia nie zajmuje */
 @media (max-width: 1100px) { #hud:has(.wyzwanie:not([hidden])) .map { visibility: hidden; } } /* w wąskim oknie minimapa wchodziłaby pod okno wyzwania */

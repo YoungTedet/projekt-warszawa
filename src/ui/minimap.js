@@ -9,12 +9,16 @@ const NIGHT = { ground: '#242426', grass: '#20382a', pitch: '#24432f', plaza: '#
 // Znak zapytania: misja poboczna.
 export const ZNAK_MISJI = 'M-4.200-2.800A4.200 4.200 0 1 1 1.900 .900C1.200 1.300 1.150 1.500 1.150 2.300H-1.250C-1.250 .600-.800-.200 .700-1.100A1.900 1.900 0 1 0-1.800-2.800ZM-1.550 5.100A1.500 1.500 0 1 0 1.450 5.100A1.500 1.500 0 1 0-1.550 5.100Z';
 export const ZNAK_KART = 'M-5.6-2.6L-1.700-4.200-1.700 5.300-2.300 5.600Q-3 5.800-3.300 5.100L-6-1.500Q-6.200-2.300-5.600-2.600ZM0-6H5Q6-6 6-5V4.500Q6 5.500 5 5.500H0Q-1 5.500-1 4.500V-5Q-1-6 0-6ZM2.500-3L.700-.200 2.500 2.600 4.300-.200Z';
+// Kamera: zadanie polega na nagrywaniu. Deska: wyzwanie na deskorolce.
+export const ZNAK_KAMERY = 'M-5.200-4H1.200Q2.800-4 2.800-2.400V2.400Q2.800 4 1.200 4H-5.200Q-6.800 4-6.800 2.400V-2.400Q-6.800-4-5.200-4ZM3.900-1.300L6.400-3.200Q7.200-3.700 7.200-2.700V2.700Q7.200 3.700 6.400 3.200L3.900 1.300Z';
+export const ZNAK_DESKI = 'M-7.200-3Q-5.600-1.300-4-1.300H4Q5.600-1.300 7.200-3L8-1.700Q6.200 .9 4 .9H-4Q-6.200 .9-8-1.700ZM-4 1.500A1.800 1.800 0 1 0-3.900 1.500ZM4 1.500A1.800 1.800 0 1 0 4.100 1.500Z';
+export const BARWY_ZADAN = { '?': '#ff7a1a', film: '#8a4fff', deska: '#00a39a' }; // te same w Mapach (mapa.js)
 // Lupa: okolica, którą trzeba przeszukać.
 export const ZNAK_SZUKAJ = 'M-1.300-5.800A4.500 4.500 0 1 0 1.200 2.400L4.600 5.800 5.900 4.500 2.500 1.100A4.500 4.500 0 0 0-1.300-5.800ZM-1.300-4A2.700 2.700 0 1 1-1.300 1.400A2.700 2.700 0 1 1-1.300-4Z';
 const area = (r) => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(s / 2); };
 
 // Okrągła mapa obracana w stronę patrzenia. Miasto rysujemy raz na dużym płótnie (osobno dzień i noc), a w klatce tylko obracamy wycinek.
-// `route` ([[x, z], …]) i `goal` ({ x, z }, z `r` także obszar do przeszukania) są dla misji; puste niczego nie rysują. Zmieniona droga musi być nową tablicą. `znaki` ([{ x, z }]) to stałe miejsca, stół z Warszawomonami i misje poboczne (`typ: '?'`): poza widokiem czekają na brzegu, więc pokazują kierunek.
+// `route` ([[x, z], …]) i `goal` ({ x, z }, z `r` także obszar do przeszukania) są dla misji; puste niczego nie rysują. Zmieniona droga musi być nową tablicą. `znaki` ([{ x, z }]) to stałe miejsca: stół z Warszawomonami i zadania, `typ` to '?' (bez deski), 'film' (nagrywanie) albo 'deska' (wyzwanie). Poza widokiem czekają na brzegu, więc pokazują kierunek; z `blisko` widać je tylko w pobliżu.
 export class Minimap {
   constructor(canvas, city, landmarkGroups, { size = SIZE, span = SPAN } = {}) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.b = city.bounds; this.city = city; this.groups = landmarkGroups; this.span = span; this.scale = 1.4;
@@ -57,7 +61,7 @@ export class Minimap {
     shade(true); disc(0, 0, 6.5, '#fff'); shade(false); disc(0, 0, 4.7, C.dot);
     const n = yaw - Math.PI / 2, nx = Math.cos(n) * (H - 10), ny = Math.sin(n) * (H - 10); shade(true); disc(nx, ny, 7.5, C.badge); shade(false); g.fillStyle = C.north; g.font = '700 10px -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 0.5);
     const naBrzegu = (p, max) => { const [a, b] = at([p.x, p.z]), c = Math.cos(yaw), s = Math.sin(yaw), px = (a * c - b * s) / u, py = (a * s + b * c) / u, d = Math.hypot(px, py), q = d > max ? max / d : 1; return [px * q, py * q, d > max]; };
-    for (const q of this.znaki) { const [px, py, daleko] = naBrzegu(q, H - 10), r = daleko ? 7.5 : 9.5; shade(true); disc(px, py, r, '#1a1410'); shade(false); disc(px, py, r - 1.3, q.typ === '?' ? '#ff7a1a' : '#ffd21f'); g.save(); g.translate(px, py); g.scale(r / 11.5, r / 11.5); g.fillStyle = q.typ === '?' ? '#fff' : '#1a1410'; g.fill((this.rysunki ??= { karty: new Path2D(ZNAK_KART), '?': new Path2D(ZNAK_MISJI) })[q.typ ?? 'karty'], 'evenodd'); g.restore(); }
+    for (const q of this.znaki) { const [px, py, daleko] = naBrzegu(q, H - 10); if (daleko && q.blisko) continue; const r = daleko ? 7.5 : 9.5; shade(true); disc(px, py, r, q.typ ? '#fff' : '#1a1410'); shade(false); disc(px, py, r - 1.3, BARWY_ZADAN[q.typ] ?? '#ffd21f'); g.save(); g.translate(px, py); g.scale(r / 11.5, r / 11.5); g.fillStyle = q.typ ? '#fff' : '#1a1410'; g.fill((this.rysunki ??= { karty: new Path2D(ZNAK_KART), '?': new Path2D(ZNAK_MISJI), film: new Path2D(ZNAK_KAMERY), deska: new Path2D(ZNAK_DESKI) })[q.typ ?? 'karty'], 'evenodd'); g.restore(); }
     if (this.goal) { // cel poza widokiem przykleja się do brzegu
       const [px, py] = naBrzegu(this.goal, H - 10);
       shade(true); disc(px, py, 7.5, '#fff'); shade(false); disc(px, py, 5.8, '#ffb800'); if (this.goal.r) { g.save(); g.translate(px, py); g.scale(0.62, 0.62); g.fillStyle = '#fff'; g.fill((this.lupa ??= new Path2D(ZNAK_SZUKAJ)), 'evenodd'); g.restore(); return; } g.beginPath(); for (let i = 0; i < 10; i++) { const t = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 1.5 : 3.4; g.lineTo(px + Math.cos(t) * r, py + Math.sin(t) * r); } g.closePath(); g.fillStyle = '#fff'; g.fill();

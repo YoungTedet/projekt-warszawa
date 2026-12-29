@@ -28,7 +28,7 @@ const DROGA = { asfalt: 1, szyna: 1 };
 
 export class Jazda {
   // swiat: CollisionWorld; places: Places; slupki: [[x, z, r], …]; rampy: [{ x, z, ang, L, w, h }]; zdarza(co, dane)
-  constructor(swiat, places, slupki = [], zdarza = () => {}) { this.W = swiat; this.P = places; this.zdarza = zdarza; this.rampy = []; this.siatka = new Map(); for (const s of slupki) { const k = this.pole(s[0], s[1]); if (!this.siatka.has(k)) this.siatka.set(k, []); this.siatka.get(k).push(s); } this.staw(0, 0, 0); }
+  constructor(swiat, places, slupki = [], zdarza = () => {}) { this.W = swiat; this.P = places; this.zdarza = zdarza; this.rampy = []; this.dno = 0; /* najniższy poziom; −Infinity wpuszcza też do przejść podziemnych */ this.siatka = new Map(); for (const s of slupki) { const k = this.pole(s[0], s[1]); if (!this.siatka.has(k)) this.siatka.set(k, []); this.siatka.get(k).push(s); } this.staw(0, 0, 0); }
   pole(x, z) { return Math.floor(x / 4) * 4099 + Math.floor(z / 4); }
   staw(x, z, ang) { Object.assign(this, { x, z, ang, tor: ang, lez: 0, v: 0, y: 0, vy: 0, omega: 0, kier: 0, pochyl: 0, turbo: 0.25, pali: false, slizg: null, chybo: 0, faza: 0, buchT: 0, buchPo: 0, buchy: 0, lezyT: 0, ochrona: 0, tunel: 0, grunt: 'plyty', podskok: 0, t: 0, hist: [], wPowietrzu: 0, gazT: 0, droga: 0, uderzyl: 0, pochylV: 0, torV: 0, naped: 0, zerw: 0, przec: 0, bok: 0, ster: 0, przod: [0, 0], tyl: [0, 0], fala: 0, trzesie: 0, drga: 0, wspina: 0 }); return this; }
   // Ugięcie zawieszenia i pochylenie do przodu, dla obrazu.
@@ -37,13 +37,13 @@ export class Jazda {
   get lezy() { return this.lezyT > 0; }
   get poslizg() { return wrap(this.ang - this.tor); }
   dodajTurbo(n) { this.turbo = clamp(this.turbo + n); }
-  poziom(x, z) { let y = max(0, this.W.floor(x, z, this.y, 0.3)); for (const r of this.rampy) { const c = cos(r.ang), s = sin(r.ang), u = (x - r.x) * c + (z - r.z) * s, w = -(x - r.x) * s + (z - r.z) * c; if (u > 0 && u < r.L && abs(w) < r.w / 2) y = max(y, r.h * (u / r.L)); } return y; }
+  poziom(x, z) { let y = max(this.dno, this.W.floor(x, z, this.y, 0.3)); for (const r of this.rampy) { const c = cos(r.ang), s = sin(r.ang), u = (x - r.x) * c + (z - r.z) * s, w = -(x - r.x) * s + (z - r.z) * c; if (u > 0 && u < r.L && abs(w) < r.w / 2) y = max(y, r.h * (u / r.L)); } return y; }
   // we: { gaz 0–1, ham 0–1, sk −1…1 (w prawo), slizg, turbo, skok, buch }; rywal: { x, z, ang } albo null.
   krok(dt, we, rywal = null) {
     const n = max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) this.podkrok(dt / n, i ? { ...we, skok: false, buch: false } : we, rywal);
   }
   podkrok(dt, we, rywal) {
-    this.t += dt; this.ochrona = max(0, this.ochrona - dt); this.uderzyl = max(0, this.uderzyl - dt); if (this.lezyT > 0) { this.v *= exp(-dt * 2.6); this.przesun(cos(this.tor) * this.v * dt, sin(this.tor) * this.v * dt, false); this.y = max(0, this.y - 3 * dt); this.lezyT -= dt; if (this.lezyT <= 0) { this.lezyT = 0; this.v = 0; this.zdarza('wstaje'); } return; }
+    this.t += dt; this.ochrona = max(0, this.ochrona - dt); this.uderzyl = max(0, this.uderzyl - dt); if (this.lezyT > 0) { this.v *= exp(-dt * 2.6); this.przesun(cos(this.tor) * this.v * dt, sin(this.tor) * this.v * dt, false); this.y = max(this.dno ? this.poziom(this.x, this.z) : 0, this.y - 3 * dt); this.lezyT -= dt; if (this.lezyT <= 0) { this.lezyT = 0; this.v = 0; this.zdarza('wstaje'); } return; }
     // Buch i faza
     this.buchPo = max(0, this.buchPo - dt); if (we.buch && this.buchT <= 0 && this.buchPo <= 0) { this.buchT = BUCH.trwa; this.buchPo = BUCH.trwa + BUCH.przerwa; this.zdarza('zaciaga'); }
     if (this.buchT > 0) { this.buchT -= dt; this.chybo += (BUCH.chybo / BUCH.trwa) * dt; if (this.buchT <= 0) { this.buchT = 0; this.buchy++; this.dodajTurbo(BUCH.turbo); this.zdarza('buch', { nr: this.buchy }); if (this.buchy >= BUCH.doFazy) { this.buchy = 0; this.faza = BUCH.faza; this.zdarza('faza'); } } }

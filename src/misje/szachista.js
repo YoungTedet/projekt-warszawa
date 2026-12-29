@@ -44,7 +44,9 @@ export class Szachista extends Scena {
   // Cel na minimapie: najpierw Jonasz, potem szachista, dopóki murek jest zajęty. Po przegranej znowu Jonasz, bo ma piwo i pomysł.
   get pomysl() { return !this.wolna && this.zapis.przegral && !this.zapis.piwo; }
   get wola() { return this.pomysl || (!this.wolna && this.zapis.stan === 'nowa' && !this.zapis.kolega); }
-  cel() { if (this.wolna) return null; const [x, z] = this.wola ? [this.jonasz.x, this.jonasz.z] : punkt(ON.u, ON.w); return { x, z }; }
+  get miejsceZnaku() { const [x, z] = this.wola ? [this.jonasz.x, this.jonasz.z] : punkt(ON.u, ON.w); return { x, z }; }
+  cel() { return null; } // na mapach stoi znak zapytania, a nie gwiazdka celu
+  znak() { const m = this.g.minimap(); if (!m) return; const q = this.wolna ? null : this.miejsceZnaku, k = q ? `${q.x} ${q.z}` : ''; if (k === this.znakBylo) return; this.znakBylo = k; m.znaki = m.znaki.filter((o) => o.id !== 'szachista'); if (q) m.znaki.push({ id: 'szachista', ...q, typ: '?' }); }
   get wToku() { return !this.wolna && (this.zapis.kolega || this.zapis.stan !== 'nowa'); }
   menu() {
     return { label: 'Misja: szachista z iglicy', sub: this.wolna ? 'Murek odzyskany. Wybierz, żeby zagrać tę misję od nowa.' : 'Ktoś zajął najlepszy murek przy iglicy. Pogadaj z Jonaszem i wygraj partię szachów.', value: this.wolna ? 'wygrana' : this.zapis.ruchy?.length ? 'partia w toku' : this.wToku ? 'w toku' : 'nowa',
@@ -77,6 +79,7 @@ export class Szachista extends Scena {
   stuk(co, m) { const S = this.g.sound; if (!S.ctx) return; const p = new THREE.Vector3(); m.getWorldPosition(p); const o = S.at(p.x, p.z, 18, p.y, S.bus.deska, 2.2); if (!o) return; const g = co === 'stawia' ? 1 : 0.6, r = 0.92 + Math.random() * 0.16; S.hit(1150 * r, 0.035, 0.5 * g, 3, 'bandpass', { to: o.to, delay: o.delay }); S.hit(420 * r, 0.07, 0.7 * g, 2.2, 'bandpass', { to: o.to, delay: o.delay }); S.hit(150 * r, 0.05, 0.35 * g, 1, 'lowpass', { to: o.to, delay: o.delay }); }
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie.
   krok(dt, me, deska) {
+    this.znak();
     const [X, Z] = this.gdzie, d = Math.hypot(me.x - X, me.z - Z); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((e) => { console.warn('Szachista:', e.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); /* zerwane pobieranie: druga próba */ else this.zwolnij(); });
     if (!this.gotowy) return; this.root.visible = d < WIDAC; if (!this.root.visible) { this.podpowiedz = null; return; } this.szczegoly(d); if (d < 45 && this.g.sound.ctx && !this.okrzyki) { this.okrzyki = true; this.gotujGlos([...K.WOLA, K.NASZ, K.POMYSL, ...K.EJ]); }
     if (d < 45) { // pozycja na planszy, a co jakiś czas zerknięcie na gracza
@@ -162,7 +165,7 @@ export class Szachista extends Scena {
     yield* this.rozmowa(K.CZESTUJE); const p = new Partia(), S = this.g.sound; this.zapisz({ ruchy: null, cofniete: 0 }); this.nalane = true; yield* this.siada(); this.p = p; this.plansza.ustaw(p.figury(), p.zbite()); this.puszki(); this.ujecie('gra'); this.gra.on = this.gra.lift = 2; this.poPartii = true; this.ja.wzrok = this.on.oczy(); this.on.wzrok = this.ja.oczy(); yield* this.mrok(0, 0.5); this.czat.zdarz('toast'); yield* this.kwestia(K.TOAST[0]);
     const [x, z] = punkt(PLANSZA.u, PLANSZA.w), nad = (w) => { const [a, b] = punkt(PLANSZA.u + 0.02, PLANSZA.w + w); return [a, WYS + 0.6, b]; }, brzdek = () => { if (S.ctx) { const o = S.at(x, z, 12, 1, S.bus.deska, 2); if (o) for (const [f, t, v] of [[2650, 0.09, 0.5], [4100, 0.05, 0.3], [620, 0.05, 0.4]]) S.hit(f, t, v, 7, 'bandpass', { to: o.to, delay: o.delay }); } this.g.controls.pad.rumble(0.3, 0.3, 50); };
     const lyki = [this.piwo.lyk(this.on, 0, { toast: nad(-0.036), ile: 2.2 }), this.piwo.lyk(this.ja, 2, { toast: nad(0.036), ile: 2, stuk: brzdek })]; for (const l of lyki) this.pija.add(l); yield* this.czekaj(1.1); yield* this.kwestia(K.TOAST[1]); while (this.pija.size) yield;
-    yield* this.mrok(1, 0.5); this.zapisz({ piwo: 'wypite' }); this.ekran.mowa('', '', 'Półtora piwa później'); yield* this.czekaj(1.7); this.ekran.mowa(null); this.puszki(); yield* this.mrok(0, 0.7); yield* this.rozmowa(K.PO_PIWIE); this.siedzi = true;
+    yield* this.mrok(1, 0.5); this.zapisz({ piwo: 'wypite' }); this.ekran.mowa('opis', '', 'Półtora piwa później'); yield* this.czekaj(1.7); this.ekran.mowa(null); this.puszki(); yield* this.mrok(0, 0.7); yield* this.rozmowa(K.PO_PIWIE); this.siedzi = true;
   }
   *naLawce() {
     yield* this.rozmowa(K.NA_LAWCE); if ((yield* this.wybor(['Rewanż', 'Nie teraz'])) === 1) return yield* this.rozmowa(K.NIE_TERAZ.slice(0, 1)); yield* this.rozmowa(K.REWANZ); this.zajmij(); const w = yield* this.partia(new Partia());
@@ -173,7 +176,7 @@ export class Szachista extends Scena {
   // Oskar stoi już przy Jonaszu i patrzy na wolny murek, potem na Jonasza.
   *oddajeMurek() {
     yield* this.mrok(1, 0.6); this.wolna = true; this.nalane = this.scenaGry = false; this.kadr = null; this.zwolnij(); this.zapisz({ ...NOWA, kolega: true, stan: 'wygrana', wygrane: this.zapis.wygrane + 1 }); this.usadz(); this.puszki(); this.stoje(...punkt(6.5, 4.1)); this.ekran.tryb('kino'); this.on.wzrok = null; const [e, f] = punkt(3.7, -0.3); this.patrz = [e, 0.65, f]; this.ja.wzrok = this.patrz; this.ja.ang = Math.atan2(f - this.ja.z, e - this.ja.x); yield* this.czekaj(0.35);
-    yield* this.mrok(0, 0.6); this.g.skate.ui.toast('Iglica odblokowana. Najlepszy murek jest wasz.'); this.g.sound.menuDzwiek?.(); yield* this.czekaj(2.2); this.jonasz.kto.robi('wola'); yield* this.kwestia({ ...K.NASZ, klip: 'wola' });
+    yield* this.mrok(0, 0.6); this.odblokuj('Iglica', 'Najlepszy murek jest wasz'); yield* this.czekaj(3); this.jonasz.kto.robi('wola'); yield* this.kwestia({ ...K.NASZ, klip: 'wola' });
     if (!this.zapis.nagroda && this.g.paczka()) { this.zapisz({ nagroda: true }); this.g.skate.ui.toast('Nagroda: paczka kart. Czeka w telefonie, w aplikacji „Twoja Talia”.'); yield* this.czekaj(1.4); }
   }
 

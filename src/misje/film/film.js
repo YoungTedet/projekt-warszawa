@@ -30,7 +30,7 @@ export class Film extends Scena {
   get wToku() { return this.trwaPlan; }
   get zalatwione() { return this.zapis.stan === 'zrobione'; }
   cel() { return null; } // w trakcie ujęcia minimapa jest schowana, a poza nim nic nie czeka w innym miejscu
-  znak() { const m = this.g.minimap(), on = !this.zalatwione && !this.trwaPlan; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'film'); if (on) m.znaki.push({ id: 'film', x: START.x, z: START.z, typ: '?' }); }
+  znak() { const m = this.g.minimap(), on = !this.zalatwione && !this.trwaPlan; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'film'); if (on) m.znaki.push({ id: 'film', x: START.x, z: START.z, typ: 'film' }); }
   menu() { return { label: 'Misja: Nagraj mi to', sub: this.zalatwione ? `Najlepszy film: ${this.zapis.rekord} na 100. Wybierz, żeby nakręcić kolejny.` : 'Na placu przed Pałacem skater szuka kogoś, kto go nagra.', value: this.trwaPlan ? 'trwa' : this.zalatwione ? 'zaliczona' : 'nowa', act: () => { const g = this.g; g.skate.menu.close(); if (this.trwaPlan || this.scena) return; if (g.skate.active) g.toggleBoard(); g.goTo(...startFilmu()); } }; }
 
   // ---------- wczytanie i życie na placu ----------
