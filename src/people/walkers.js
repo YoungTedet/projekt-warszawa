@@ -36,7 +36,7 @@ export class Walkers {
     this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = []; this.later = []; this.st = []; this.hoods = new Map(); this.fence = 0;
     for (const t of Object.values(city.tiles)) { for (let i = 0; i + 1 < t.trees.length; i += 2) this.post(t.trees[i] / 100, t.trees[i + 1] / 100, 0.42); for (const l of [t.lamps, t.parkLamps]) for (let i = 0; l && i + 2 < l.length; i += 3) this.post(l[i] / 100, l[i + 1] / 100, 0.34); }
     for (const q of city.omijaj ?? []) this.post(...q); // rampy i rurki spotów na deskę
-    for (const q of city.kaluze ?? []) if (q.k > 1) { const n = Math.max(0, Math.ceil((q.L - q.W) / q.W)); for (let i = -n; i <= n; i++) { const u = n ? (i / n) * (q.L - q.W) : 0; this.post(q.x + Math.cos(q.a) * u, q.z + Math.sin(q.a) * u, q.W * 0.85); } } // kałuże na chodnikach i placach się omija
+    for (const q of city.kaluze ?? []) if (q.k > 1) { const n = Math.max(0, Math.ceil((q.L - q.W) / q.W)); for (let i = -n; i <= n; i++) { const u = n ? (i / n) * (q.L - q.W) : 0; this.post(q.x + Math.cos(q.a) * u, q.z + Math.sin(q.a) * u, q.W * 0.85, true); } } // kałuże na chodnikach i placach się omija
     // Witryny lokali: x, z i kierunek na zewnątrz ściany.
     this.shops = new Map(); for (const t of Object.values(city.tiles)) for (const b of t.buildings) for (let i = 0, sh = b.witryny ?? b.sh; sh && i < sh.length; i += 4) { const s = { x: sh[i] / 100, z: sh[i + 1] / 100, a: sh[i + 2] / 1000 - Math.PI / 2 }, k = `${Math.floor(s.x / 20)},${Math.floor(s.z / 20)}`; if (!this.shops.has(k)) this.shops.set(k, []); this.shops.get(k).push(s); }
     this.cells = new Map(); const wyspa = odciete(this.edges); for (const e of this.edges) {
@@ -53,7 +53,8 @@ export class Walkers {
     this.fright = new Odskok(this); // odskakiwanie przed deską; stan osoby w `leap`
     sim.share ??= {}; sim.share.people ??= 1; // opcje graficzne: jaka część pieszych chodzi (0,3…1)
   }
-  post(x, z, r) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * CELL, z + j * CELL); if (!this.posts.has(k)) this.posts.set(k, []); this.posts.get(k).push([x, z, r]); } }
+  // `niska` = płaska rzecz (kałuża): omija się ją, ale smycz może nad nią wisieć
+  post(x, z, r, niska = false) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * CELL, z + j * CELL); if (!this.posts.has(k)) this.posts.set(k, []); this.posts.get(k).push([x, z, r, niska]); } }
   postsNear(x, z, out) { const l = this.posts.get(key(x, z)); if (l) for (let i = 0; i < l.length; i++) out.push(l[i]); return out; } // słupki i drzewa z pól wokół punktu (ok. 4 m)
   shopsNear(x, z) { const o = []; for (const i of [-20, 0, 20]) for (const j of [-20, 0, 20]) o.push(...(this.shops.get(`${Math.floor((x + i) / 20)},${Math.floor((z + j) / 20)}`) ?? [])); return o; }
 

@@ -32,7 +32,7 @@ export class Dogs {
   // Czy smycz od (ax, az) do (bx, bz) zahacza o słupek, pień albo ścianę.
   snag(h, ax, az, bx, bz) {
     const L = Math.hypot(bx - ax, bz - az), y = h.y || 0, W = this.W; if (L < 0.3) return false; const n = Math.ceil(L / 0.35); for (let i = 1; i < n; i++) if (W.sim.blocked(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, y)) return true;
-    const l = W.near2 ??= []; l.length = 0; W.postsNear((ax + bx) / 2, (az + bz) / 2, l); for (const q of l) { if (Math.hypot(q[0] - h.x, q[1] - h.z) < 0.3) continue; /* stojący pan sam jest zgłoszony jako przeszkoda */ const dx = bx - ax, dz = bz - az, t = clamp(((q[0] - ax) * dx + (q[1] - az) * dz) / (L * L), 0, 1); if (Math.hypot(ax + dx * t - q[0], az + dz * t - q[1]) < Math.max(0.06, q[2] - TRUNK) + 0.03) return true; } return false;
+    const l = W.near2 ??= []; l.length = 0; W.postsNear((ax + bx) / 2, (az + bz) / 2, l); for (const q of l) { if (q[3] || Math.hypot(q[0] - h.x, q[1] - h.z) < 0.3) continue; /* stojący pan sam jest zgłoszony jako przeszkoda */ const dx = bx - ax, dz = bz - az, t = clamp(((q[0] - ax) * dx + (q[1] - az) * dz) / (L * L), 0, 1); if (Math.hypot(ax + dx * t - q[0], az + dz * t - q[1]) < Math.max(0.06, q[2] - TRUNK) + 0.03) return true; } return false;
   }
   drop(d) { // pojawia się przy nodze pana
     const h = d.host, c = Math.cos(h.ang), s = Math.sin(h.ang); if (d.home) { const a = hash(d.seed, 80) * 6.28, r = d.home[2] * 0.5; for (let k = 0; k < 12; k++) { const x = d.home[0] + Math.cos(a + k) * r, z = d.home[1] + Math.sin(a + k) * r; if (this.free(h, x, z, 0.3)) { d.x = x; d.z = z; break; } } }
