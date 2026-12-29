@@ -26,6 +26,7 @@ export function material([barwa, relief], uWyb = { value: 0 }) {
       swt += b1 * max((dot(kN, l1) + w) / (1. + w), 0.) + b2 * max((dot(kN, l2) + w) / (1. + w), 0.); swt += mix(vec3(0.15, 0.11, 0.08), vec3(0.3, 0.285, 0.26), kN.y * 0.5 + 0.5) * ao; bl += b1 * kbBlask(kN, kV, l1, max(sz, 0.16)) * 3. + b2 * kbBlask(kN, kV, l2, max(sz, 0.16)) * 3.;
       for (int i = 0; i < 2; i++) { vec3 lz = (i == 0 ? vec3(1.24, 1.5, 2.8) : vec3(0.84, 1.5, 2.7)) - vB; float dz = dot(lz, lz); lz /= sqrt(dz); swt += vec3(1., 0.36, 0.1) * uZar * 0.055 / (0.03 + dz) * max((dot(kN, lz) + 0.3) / 1.3, 0.); }
       swt *= mix(0.42, 1., ao); float fr = 0.04 + 0.96 * pow(1. - max(dot(kN, kV), 0.), 5.); vec3 od = kbOdbicie(vB, reflect(-kV, kN), sz); vec3 kO = kB * swt * (1. - stal) + (bl + od * fr * (1. - sz) * 0.9) * mix(0.3, 1., ao) * (1. - stal) + stal * kB * (od * mix(0.45, 1., ao) + bl * 0.6 + swt * 0.12);
-      outgoingLight = kO + uWyb * (kB * 0.22 + vec3(0.03, 0.024, 0.007) + pow(1. - max(dot(kN, kV), 0.), 2.) * vec3(0.5, 0.38, 0.12));\n#include <opaque_fragment>`);
+      kO = max(mix(vec3(dot(kO, vec3(0.3, 0.59, 0.11))), kO, 1.28), 0.) * 0.5; /* krzywa tonalna nocy mocno rozjaśnia i wybiela, stąd zapas */
+      outgoingLight = kO + uWyb * (kB * 0.16 + vec3(0.012, 0.009, 0.002) + pow(1. - max(dot(kN, kV), 0.), 2.5) * vec3(0.3, 0.22, 0.06));\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'lada kebab 2'; m.userData.uWyb = uWyb; return m;
 }
