@@ -18,6 +18,8 @@ Surowe pliki nie trafiają do repozytorium. W grze są tylko krótkie, przerobio
 | skręt na piętach i na palcach | 134_03, 134_15 | średnia poza |
 | przysiad | 134_01 | średnia poza, domieszka przy dużej prędkości |
 
+Rzutu deski pod nogi i wskoku nie ma w żadnym wolnym zbiorze (sprawdzone 29.12.2026: CMU 134 ma tylko jazdę, a paczki Unity, Reallusion i CGTrader są płatne). Dlatego `src/skate/wskok.js` bierze z nagrań chód i jazdę, a liczy tylko przejście między nimi i lot deski.
+
 Przeróbka (`scripts/deska-ruch.mjs`, wczytywanie BVH w `scripts/bvh.mjs`): przeniesienie na szkielet gry, początek układu pod przednią stopą, odbicie z goofy do regular, wygładzenie ok. 50 ms, podział odepchnięcia na cztery fazy. Wynik: `src/skate/ruch-dane.js`, 28 KB. Stopy nie są brane wprost z nagrania: przednią trzyma blat, a odpychającą ziemia (`src/skate/ruch.js`).
 
 Odtworzenie: `node scripts/deska-ruch.mjs <katalog z plikami 134_*.bvh>`.

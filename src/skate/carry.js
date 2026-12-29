@@ -23,14 +23,14 @@ export const headOn = (d) => angles(mm(T(rot(d, 2)), rot(d, 3)));
 const rot = (d, k) => [0, 1, 2].map((c) => [d[k * 12 + c], d[k * 12 + 4 + c], d[k * 12 + 8 + c]]), at = (d, k, p) => [0, 4, 8].map((r) => d[k * 12 + r] * p[0] + d[k * 12 + r + 1] * p[1] + d[k * 12 + r + 2] * p[2] + d[k * 12 + r + 3]);
 export const angles = (M) => [Math.atan2(-M[0][2], M[0][0]), -Math.asin(clamp(M[0][1], -1, 1)), Math.atan2(-M[2][1], M[1][1])]; // odwrotność euler() z rig.js
 const bend = (a, m, b) => { const d = norm(sub(b, a)), v = sub(m, a), q = sub(v, mul(d, dot(v, d))); return Math.hypot(...q) > 0.01 ? norm(q) : null; }; // w którą stronę zgięty jest łokieć albo kolano
-function read(d) {
+export function read(d) {
   const o = { hip: at(d, 0, [0, J.hipY, 0]), pelvis: angles(rot(d, 0)), spine: angles(mm(T(rot(d, 0)), rot(d, 1))), chest: angles(mm(T(rot(d, 1)), rot(d, 2))), head: angles(rot(d, 3)) };
   for (const [n, s, k] of [['L', -1, 0], ['R', 1, 1]]) { const z = s * J.shoulderZ, w = at(d, 8 + k, [0, J.wristY, z]), f = at(d, 14 + k, [0, J.ankleY, s * J.hipZ]);
     o[`h${n}`] = w; o[`H${n}`] = rot(d, 8 + k); o[`e${n}`] = bend(at(d, 4 + k, [0, J.shoulderY, z]), at(d, 6 + k, [0, J.elbowY, z]), w); o[`f${n}`] = f; o[`F${n}`] = rot(d, 14 + k); o[`k${n}`] = bend(at(d, 10 + k, [0, J.hipY, s * J.hipZ]), at(d, 12 + k, [0, J.kneeY, s * J.hipZ]), f); }
   return o;
 }
-const v3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), turn = (a, b, k) => a.map((v, i) => v + wrap(b[i] - v) * k);
-const m3 = (A, B, k) => { const X = norm(v3(A[0], B[0], k)), y = v3(A[1], B[1], k), Y = norm(sub(y, mul(X, dot(X, y)))); return [X, Y, cross(X, Y)]; };
+export const v3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), turn = (a, b, k) => a.map((v, i) => v + wrap(b[i] - v) * k);
+export const m3 = (A, B, k) => { const X = norm(v3(A[0], B[0], k)), y = v3(A[1], B[1], k), Y = norm(sub(y, mul(X, dot(X, y)))); return [X, Y, cross(X, Y)]; };
 
 export class Carry {
   constructor() { this.on = false; this.buf = new Float32Array(ROW * 4); this.hand = null; }
