@@ -21,7 +21,7 @@ const WIDZOWIE = ['basia', 'widz1', 'widz2', 'widz3'];
 export class Kubki extends Scena {
   // g jak w Scena, do tego karta(id): dokłada kartę do talii.
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'kubki', K.IMIE, { ...NOWA, rekord: 0 }); this.poziom = DNO; if (odNowa) this.zapisz(NOWA); this.root = new THREE.Group(); this.root.name = 'misja z kubkami'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.wolaT = 2; this.mowiDo = 0; this.cisza = 0; this.odwrot = 0; this.czasTlumu = 0; this.nieMa = this.uciekl;
+    super(g, 'kubki', K.IMIE, { ...NOWA, rekord: 0 }); this.zaczepni = { W: K.IMIE.W }; this.poziom = DNO; if (odNowa) this.zapisz(NOWA); this.root = new THREE.Group(); this.root.name = 'misja z kubkami'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.wolaT = 2; this.mowiDo = 0; this.cisza = 0; this.odwrot = 0; this.czasTlumu = 0; this.nieMa = this.uciekl;
     this.bryly = BRYLY.map(({ id, h, r }) => { const b = { id, y0: DNO, y1: DNO + h, rings: [r], zywy: true, off: true }; g.collision.add(b); return b; }); if (!this.nieMa) { for (const o of LUDZIE) g.walkers?.post(...o.p, 0.5); g.walkers?.post(STOLIK.x, STOLIK.z, 0.7); g.walkers?.post(...zeStolika(...OSKAR), 0.7); } this.znak();
   }
   get wygrana() { return this.zapis.stan === 'wygrana'; }

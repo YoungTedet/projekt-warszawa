@@ -125,7 +125,7 @@ export class SkateSession {
     if (!this.active) return; const L = this.lab(), m = this.feetSide(), draw = (id) => (L.gest ? gestureSvg(shapePoints(id, m)) : ''), l = LESSONS[this.lesson];
     if (this.spot) { const q = this.spot, b = this.spotBest[q.id]; return this.ui.card(`Wyzwanie: ${q.name}`, q.text + (b !== undefined ? ` Zaliczone, rekord ${num(b, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}.` : ''), '', `Od nowa: ${L.back}`); }
     if (l) return this.ui.card(`Lekcja ${this.lesson + 1} z ${LESSONS.length}: ${l.name}`, l.text ? l.text(L) : howto(l.goal, L, m), l.shape ? draw(l.shape) : '', `Menu i pomijanie lekcji: ${L.menu}`);
-    const next = GOALS.find(([id]) => !this.skater.done.has(id)); this.ui.card(next ? `Następny trik: ${next[1]}` : 'Wszystkie triki zaliczone', next ? howto(next[0], L, m) : 'Teraz łącz je w długie linie i popraw rekordy w wyzwaniach.', next ? draw(next[0]) : '', `Wyzwania, triki, sterowanie: ${L.menu}`);
+    const next = GOALS.find(([id]) => !this.skater.done.has(id)); this.ui.card(next ? `Następny trik: ${next[1]}` : 'Wszystkie triki zaliczone', next ? howto(next[0], L, m) : 'Teraz łącz je w długie linie i popraw rekordy w wyzwaniach.', next ? draw(next[0]) : '', `Wyzwania, triki, sterowanie: ${L.menu}`, true);
   }
   learned() { this.ui.call(`${LESSONS[this.lesson].name}: gotowe`, '', 'small clean'); this.lesson++; this.memo = {}; this.save(); this.card(); }
 
@@ -136,11 +136,11 @@ export class SkateSession {
     if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
     if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'plytki') pad?.rumble(0.25 + 0.35 * d.k, 0.7, 110); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
     if (type === 'land' && d.points) {
-      const R = this.rec; ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
+      const R = this.rec; ui.bank(d.points > R.line && R.line ? 'Nowy rekord linii' : d.clean ? 'Czyste lądowanie' : d.sketchy ? 'Krzywo, ale stoisz' : 'Wylądowane', d.points);
       this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
       for (const q of this.spots) if (Math.hypot(d.x - q.start[0], d.z - q.start[1]) < q.r + 15 && q.ok(d)) { const v = q.val[0](d), old = this.spotBest[q.id]; if (old === undefined || v > old) { this.spotBest[q.id] = v; this.naWyzwanie?.(q.id); ui.toast(old === undefined ? `Wyzwanie zaliczone: ${q.name}` : `Nowy rekord miejsca: ${num(v, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}`); } }
       ui.score(s.score, this.best, s.combo); ui.progress(GOALS.filter(([id]) => s.done.has(id)).length, GOALS.length); this.save(); zaplac(portfel, s.done, this.spotBest); this.card();
-    } else if (type === 'bail') { this.falls++; const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
+    } else if (type === 'bail') { this.falls++; const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, tip, 'bail'); ui.gleba(d.points); ui.score(s.score, this.best, 1); }
     else if (type === 'catch' && !d.auto) ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
     else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', `o ${num(d.off, 2)} s`, 'small bail');
     else if (type === 'grind') ui.call(d.name, '', 'small');

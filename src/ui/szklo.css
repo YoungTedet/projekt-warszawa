@@ -1,0 +1,5 @@
+/* Szkło rysuje karta (src/szklo-glsl.js), więc panel oddaje jej tło i cień. Lista jak w PANELE (szklo.js). */
+#hud.szklane :is(.skate .wyspa, .skate .kropla, .skate .card, .chwyt, .footboard, .misja .mowa, .misja .wybor, .misja .dalej, .misja .stan, .misja .czat, .misja .klawisze, .misja .zbite div, .misja .odp button) { background: none; box-shadow: none; text-shadow: 0 0 6px #0006, 0 1px 1px #0005; }
+#hud.szklane :is(kbd, .wybor em, .wybor .tu, .mowa i) { text-shadow: none; }
+#hud.szklane .misja .odp button:is(:hover, .tu) { background: #fff; }
+#hud.szklane .misja.kino::before { opacity: .45; }

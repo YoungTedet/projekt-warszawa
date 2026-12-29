@@ -29,7 +29,7 @@ class Rozmowca { constructor(p, a) { this.p = p; this.a = a; this.co = 'sit'; th
 export class ProtestONic extends Scena {
   // g jak w Scena, do tego ruch() → widok ruchu ulicznego (tłum) i karta(id).
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'malpka', K.IMIE, { stan: 'nowa', rekord: 0, razy: 0 }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.ep = new EkranProtestu(g.hud.root); this.root = new THREE.Group(); this.root.name = 'misja: protest'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.wolaT = 3; this.mowiDo = 0; this.t = 0; this.reakcje = new Map();
+    super(g, 'malpka', K.IMIE, { stan: 'nowa', rekord: 0, razy: 0 }); this.zaczepni = { L: K.IMIE.L }; if (odNowa) this.zapisz({ stan: 'nowa' }); this.ep = new EkranProtestu(g.hud.root); this.root = new THREE.Group(); this.root.name = 'misja: protest'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.wolaT = 3; this.mowiDo = 0; this.t = 0; this.reakcje = new Map();
     this.bryla = { id: 'protest: Leszek', y0: 0, y1: 1.8, rings: [[[-0.22, -0.22], [0.22, -0.22], [0.22, 0.22], [-0.22, 0.22]].map(([a, b]) => [LESZEK.x + a, LESZEK.z + b])], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(LESZEK.x, LESZEK.z, 0.6); g.walkers?.post((LESZEK.x + ROZMOWA[0]) / 2, (LESZEK.z + ROZMOWA[1]) / 2, 1.1); this.znak();
     this.krzyczy = 0; this.cisza = 9; this.unosi = 0; /* megafon: 0 przy udzie, 1 przy ustach */ this.stoiPoza = (t) => this.zMegafonem(DEFS.idle.pose((t / 9) % 1)); this.idziePoza = () => this.zMegafonem(DEFS.walkM.pose(this.faza % 1)); this.faza = 0;
   }

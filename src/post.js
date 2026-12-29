@@ -5,6 +5,7 @@ import { light, meter, toneBack } from './world/light.js';
 import { LOOK_GLSL } from './efekty.js';
 import { KOLORY_GLSL, wczytajKolory } from './kolory.js';
 import { kaluzeMapa } from './world/kaluze.js';
+import { ILE, SZKLO_FRAG, SZKLO_VERT } from './szklo-glsl.js';
 
 // Etap końcowy: zacienienie zakamarków (AO) z głębi, poświata jasnych punktów i lekka korekcja barw.
 // Scena trafia do bufora już po mapowaniu tonów i w sRGB (isXRRenderTarget), dokładnie tak jak na ekran, więc materiały się nie zmieniają.
@@ -93,22 +94,26 @@ export class Post {
     this.mMeter = mat(METER, { ...eye, tMap: v(null) }); this.tiles = new THREE.WebGLRenderTarget(16, 9, { depthBuffer: false }); this.tick = 0;
     this.back = new THREE.DataTexture(new Float32Array(256), 256, 1, THREE.RedFormat, THREE.FloatType); this.mTally = mat(TALLY, { tMap: v(this.tiles.texture), tBack: v(this.back), uBit: v(0) }); this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }); this.asked = [];
     this.mFinal = mat(FINAL(), { tShaft: v(null), uRays: v(new THREE.Vector4()), uSharp: v(0), uPx: v(new THREE.Vector2()), tMap: v(null), tAo: v(null), tBloom: v(null), uAo: v(1), uBloom: v(0), uLamps: worldUniforms.uLamps, uT: v(0), uPed: v(0) });
+    this.szklo = []; // szklane panele interfejsu z tej klatki (src/ui/szklo.js)
+    this.mSzklo = mat(SZKLO_FRAG, { tA: v(null), tB: v(null), tC: v(null), uKadr: v(new THREE.Vector3()), uPole: v(new THREE.Vector4()), uR: v(Array.from({ length: ILE }, () => new THREE.Vector4())), uQ: v(Array.from({ length: ILE }, () => new THREE.Vector2())), uN: v(0) }, { vertexShader: SZKLO_VERT, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+    this.quad4 = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mSzklo); this.quad4.frustumCulled = false;
     this.mLook = mat(FINAL(DEPTH, LOOK_GLSL + KOLORY_GLSL, 'if (uKal.w > 0.) c = kaluza(c); ', 'if (uKolory > 0.) c = mix(c, kolory(c), uKolory); if (uFilm > 0.) c = film(c); '), { ...this.mFinal.uniforms, ...eye, ...kaluzeMapa, uFilm: v(0), uKolory: v(0), tKolory: v(null), uAt: v(new THREE.Vector3()) });
   }
   resize(w, h) {
-    this.w = w; this.h = h; this.was = this.samples; [this.main, this.aoA, this.aoB, this.rayA, this.rayB, ...this.levels].forEach((t) => t?.dispose());
+    this.w = w; this.h = h; this.was = this.samples; [this.main, this.aoA, this.aoB, this.rayA, this.rayB, ...this.levels, ...(this.mgly ?? [])].forEach((t) => t?.dispose());
     const rt = (W, H, type = THREE.HalfFloatType, format = THREE.RGBAFormat) => new THREE.WebGLRenderTarget(Math.max(1, W), Math.max(1, H), { type, format, depthBuffer: false });
     const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
     this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: this.samples, depthTexture, colorSpace: THREE.SRGBColorSpace }); this.main.isXRRenderTarget = true; this.main.texture.internalFormat = 'RGBA8'; // jawnie, bo three dałoby teksturze SRGB8, a próbkom RGBA8, i kopiowanie by zawiodło
     const W = w >> 1, H = h >> 1; this.aoA = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat); this.aoB = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat);
     this.levels = [2, 3, 4, 5].map((k) => rt(w >> k, h >> k)); // poświata od ćwiartki: pierwszy poziom w połowie rozdzielczości kosztował najwięcej, a rozmycia nie było widać
+    this.mgly = [2, 3, 4, 5].map((k) => rt(w >> k, h >> k, THREE.UnsignedByteType)); for (const t of this.mgly) t.scissorTest = true; const S = this.mSzklo.uniforms; S.tA.value = this.mgly[0].texture; S.tB.value = this.mgly[1].texture; S.tC.value = this.mgly[3].texture;
     [this.rayA, this.rayB] = [0, 1].map(() => rt(w >> 2, h >> 2, THREE.UnsignedByteType, THREE.RedFormat)); this.mFinal.uniforms.uPx.value.set(1 / w, 1 / h); this.mFinal.uniforms.tShaft.value = this.rayB.texture;
     this.eye.tDepth.value = depthTexture; this.mAo[0].uniforms.uPx.value.set(1 / W, 1 / H); this.mBlur.uniforms.tAo.value = this.aoA.texture;
     Object.assign(this.mFinal.uniforms, { tMap: { value: this.main.texture }, tAo: { value: this.aoB.texture }, tBloom: { value: this.levels[0].texture } });
   }
   // Programy przejść wysłane razem, zanim któreś zostanie użyte. `lazy` gaśnie, gdy obraz jest już widoczny: wtedy przejścia rysują się zawsze.
   prepare() {
-    this.hold = true; const { r } = this, old = r.getRenderTarget(), list = [[this.mAo[this.ao === 1 ? 0 : 1], this.aoA], [this.mBlur, this.aoB], [this.mDown, this.levels[0]], [this.mUp, this.levels[0]], [this.mShaft, this.rayA], [this.mMeter, this.tiles], [this.mTally, this.dot], [this.mFinal, null], [this.mLook, null]];
+    this.hold = true; const { r } = this, old = r.getRenderTarget(), list = [[this.mAo[this.ao === 1 ? 0 : 1], this.aoA], [this.mBlur, this.aoB], [this.mDown, this.levels[0]], [this.mUp, this.levels[0]], [this.mShaft, this.rayA], [this.mMeter, this.tiles], [this.mTally, this.dot], [this.mFinal, null], [this.mLook, null], [this.mSzklo, null]];
     try { for (const [m, target] of list) { this.quad.material = m; r.setRenderTarget(target); r.compile(this.quad, this.cam); } } catch (e) { console.warn('Shadery obrazu przygotują się przy użyciu:', e.message); } finally { r.setRenderTarget(old); }
     ready(r, 15000).finally(() => { this.hold = false; });
   }
@@ -144,6 +149,13 @@ export class Post {
     }
     this.tick = this.wait || n < 17 ? n + 1 : 0;
   }
+  // Szklane panele: rozmyty obraz liczy się tylko pod nimi, a potem każda grupa paneli to jeden prostokąt na gotowym kadrze, więc reszta ekranu nic nie kosztuje.
+  panele() {
+    const G = this.szklo, { r, w, h } = this, U = w / innerWidth, d = this.mDown.uniforms, u = this.mSzklo.uniforms, Q = 34; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (const g of G) { x0 = Math.min(x0, g.x0); y0 = Math.min(y0, g.y0); x1 = Math.max(x1, g.x1); y1 = Math.max(y1, g.y1); }
+    this.mgly.forEach((t, i) => { const s = i ? this.mgly[i - 1] : this.main, k = (U * t.width) / w, z = 48 * k + 3, a = Math.max(0, Math.floor(x0 * k - z)), b = Math.max(0, Math.floor(t.height - y1 * k - z)); t.scissor.set(a, b, Math.max(1, Math.min(t.width, Math.ceil(x1 * k + z)) - a), Math.max(1, Math.min(t.height, Math.ceil(t.height - y0 * k + z)) - b)); d.tMap.value = s.texture; d.uPx.value.set(1 / s.width, 1 / s.height); d.uCut.value = 0; this.pass(this.mDown, t); });
+    u.uKadr.value.set(w, h, U); r.setRenderTarget(null);
+    for (const g of G) { g.p.forEach((p, i) => { u.uR.value[i].set(((p.x0 + p.x1) / 2) * U, ((p.y0 + p.y1) / 2) * U, ((p.x1 - p.x0) / 2) * U, ((p.y1 - p.y0) / 2) * U); u.uQ.value[i].set(p.r * U, p.al); }); u.uN.value = g.p.length; const X = 2 / innerWidth, Y = 2 / innerHeight; u.uPole.value.set((g.x0 - Q) * X - 1, 1 - (g.y1 + Q + 8) * Y, (g.x1 + Q) * X - 1, 1 - (g.y0 - Q) * Y); r.render(this.quad4, this.cam); }
+  }
   render() {
     const { r, camera, eye } = this;
     if (!this.enabled) { this.hold = false; r.setRenderTarget(null); r.render(this.scene, camera); return; }
@@ -160,7 +172,7 @@ export class Post {
     }
     const rays = this.rays();
     if (rays || (this.shafts && !this.ready)) { this.ready = true; const q = this.mShaft.uniforms; /* pierwszy raz na próbę: inaczej shader kompilowałby się przy pierwszym spojrzeniu w słońce */ q.uAspect.value = camera.aspect; q.tMap.value = this.main.texture; q.uStep.value = 0.6 / 64; this.pass(this.mShaft, this.rayA); q.tMap.value = this.rayA.texture; q.uStep.value = 0.6 / 8; this.pass(this.mShaft, this.rayB); }
-    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mirror || this.film || this.barwy ? this.look() : this.mFinal, null);
+    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mirror || this.film || this.barwy ? this.look() : this.mFinal, null); if (this.szklo.length) this.panele();
     r.autoClear = auto; r.info.autoReset = info;
   }
 }

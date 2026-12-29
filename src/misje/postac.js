@@ -46,7 +46,7 @@ export class Postac {
   usta() { const q = this.szyja(); return this.swiat([q[0] + 0.11, q[1] + 0.065, q[2]]); }
   oczy() { const q = this.szyja(); return this.swiat([q[0] + 0.07, q[1] + OCZY, q[2]]); }
   krok(dt) {
-    const f = this.f, D = f.data; this.t += dt; if (this.wraca) { this.siega = Math.max(0, this.siega - dt * 2.4); if (!this.siega) { this.wraca = false; this.cel = null; } } this.gest += clamp((this.mowi && !this.spokojneRece ? 1 : 0) - this.gest, -dt * 2.2, dt * 2.2);
+    const f = this.f, D = f.data; this.t += dt; this.kiedy = performance.now(); /* kiedy ostatnio żyła: imię nad głową ma tylko ktoś, kto naprawdę stoi */ if (this.wraca) { this.siega = Math.max(0, this.siega - dt * 2.4); if (!this.siega) { this.wraca = false; this.cel = null; } } this.gest += clamp((this.mowi && !this.spokojneRece ? 1 : 0) - this.gest, -dt * 2.2, dt * 2.2);
     if (typeof this.co === 'function') solve(this.co(this.t, this), D); else if (NA_ZYWO[this.co]) solve(NA_ZYWO[this.co](this), D); else { const c = CLIPS[this.co], u = (this.t - (c.once ? this.t0 : 0)) / c.dur; kosciKlipu(this.co, c.once ? Math.min(0.98, u) : u, D); }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.czas); const e = ease(this.k), W = this.was; for (let i = 0; i < N; i++) D[i] = W[i] + (D[i] - W[i]) * e; }
     // Głowa: niezależnie od tułowia patrzy na wskazany punkt, z ograniczeniem szyi.
