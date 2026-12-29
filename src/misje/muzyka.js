@@ -5,7 +5,7 @@ import { EkranMuzyki } from '../ui/misja-muzyka.js';
 
 const CZEKA = 9; // s: tyle czeka na start filmu, zanim zaproponuje jazdę bez muzyki
 export class Muzyka {
-  constructor(g, film) { this.g = g; this.film = film; this.ekran = new EkranMuzyki(g.hud.root); this.chce = false; this.gra = false; this.zle = null; this.blok = false; this.yt = new YouTube(this.ekran.film, { koniec: () => this.chce && this.pusc(), blad: () => this.zepsute('Tego filmu nie da się tu odtworzyć.'), gra: () => { this.gra = true; this.blok = false; this.cicho(); this.oddajKlawisze(); if (!this.wolno) this.yt.stop(); }, stoi: () => { this.gra = false; this.cicho(); }, blokada: () => { this.blok = true; } }); }
+  constructor(g, film, ekran = new EkranMuzyki(g.hud.root)) { this.g = g; this.film = film; this.ekran = ekran; this.chce = false; this.gra = false; this.zle = null; this.blok = false; this.yt = new YouTube(this.ekran.film, { koniec: () => this.chce && this.pusc(), blad: () => this.zepsute('Tego filmu nie da się tu odtworzyć.'), gra: () => { this.gra = true; this.blok = false; this.cicho(); this.oddajKlawisze(); if (!this.wolno) this.yt.stop(); }, stoi: () => { this.gra = false; this.cicho(); }, blokada: () => { this.blok = true; this.cicho(); } }); }
   zepsute(t) { this.zle = t; this.gra = false; this.cicho(); }
   cicho() { const m = this.g.sound?.mixer; if (m) m.gra = this.gra; } // miasto cichnie jak przy radiu
   oddajKlawisze() { setTimeout(() => { document.activeElement?.blur?.(); window.focus(); }, 0); } // po kliknięciu w film klawisze trafiałyby do niego
@@ -14,7 +14,7 @@ export class Muzyka {
   // Karta przed misją. Scena daje wybór przyciskami (pad, klawisze, mysz), a kliknięcie w sam film też znaczy „tak”.
   *zapytaj(scena) {
     const E = this.ekran, radio = this.g.controls?.telefon?.radio; this.chce = false; this.zle = null; this.blok = false; this.zaczete = false; this.wolno = true; E.pokaz('karta'); E.napis('Łączę się z YouTube…'); let tytul = '';
-    this.yt.pokaz(this.film).then(() => { const t = () => { tytul = this.yt.p?.getVideoData?.().title ?? ''; }; t(); setTimeout(t, 1200); this.gotowe = true; }, () => this.zepsute('YouTube nie odpowiada.')); this.gotowe = false;
+    this.yt.pokaz(this.film).then(() => { const t = () => { tytul = this.yt.p?.getVideoData?.()?.title ?? ''; }; t(); setTimeout(t, 1200); this.gotowe = true; }, () => this.zepsute('YouTube nie odpowiada.')); this.gotowe = false;
     const w = this.wybieraj(scena, ['Włącz i jedź', 'Bez muzyki'], () => E.napis(this.zle ? `${this.zle} Możesz jechać bez muzyki.` : this.gotowe ? tytul || 'Film z YouTube' : 'Łączę się z YouTube…')), k = yield* w; if (k === 1) return this.zamknij();
     if (radio?.gra) radio.pauza(); this.chce = true;
     if (!this.gra) { if (!this.zle) { this.pusc(); let t = 0; while (!this.gra && !this.zle && !this.blok && t < (wymagaKliku() ? 1.6 : CZEKA)) { E.napis('Włączam…'); t += yield; } if (!this.gra && !this.zle) yield* this.wybieraj(scena, ['Jedź bez muzyki'], () => E.napis(this.zle ?? 'Przeglądarka prosi o kliknięcie w film, wtedy zagra.')); } }
