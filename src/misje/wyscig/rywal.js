@@ -2,16 +2,18 @@
 import { punkt, META, wrap } from './trasa.js';
 import { BUCH } from './jazda.js';
 const { sqrt, abs, min, max, exp, sin, cos, sign } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-export const R = { V: 12.35, sport: 13.75, sportOd: META - 210, przysp: 4.4, ham: 8, boczne: 10.5, luz: 7, blisko: 0.3, wolniej: 0.02, szybciej: 0.0072 }; // luz: ile metrów przewagi zostawia bez zwalniania
+export const R = { V: 12.35, sport: 12.7, sportOd: META - 210, przysp: 4.4, ham: 8, boczne: 8.6, luz: 7, blisko: 0.3, wolniej: 0.02, szybciej: 0.0072 }; // luz: ile metrów przewagi zostawia bez zwalniania
+export const TRAWA = [[61, 67], [80, 97], [1178, 1193]]; // m: tu oś trasy ścina trawnik, więc zwalnia i on, tak jak gracz (sprawdza test)
 export class Rywal {
   // pomoc 0–1: po przegranych jedzie trochę wolniej; styl: 'spokojnie' | 'ostro' (od słów Oskara)
   constructor({ pomoc = 0, styl = 'spokojnie', omija = [], buchy = [] } = {}) { this.pomoc = pomoc; this.styl = styl; this.omija = omija; this.plan = [...buchy]; this.staw(0, 1.1); }
-  staw(s, off) { const q = punkt(s, off); Object.assign(this, { s, off, v: 0, x: q.x, z: q.z, ang: q.ang, tor: q.ang, pochyl: 0, slepy: 0, buchT: 0, potkn: 0, sport: false, y: 0, droga: 0, kier: 0 }); return this; }
+  staw(s, off) { const q = punkt(s, off); Object.assign(this, { s, off, v: 0, x: q.x, z: q.z, ang: q.ang, tor: q.ang, pochyl: 0, slepy: 0, buchT: 0, potkn: 0, sport: false, chwial: false, y: 0, droga: 0, kier: 0 }); return this; }
   krok(dt, gracz, zdarza = () => {}) {
-    const przewaga = this.s - gracz.s, top0 = (this.s > R.sportOd ? R.sport : R.V) * (this.styl === 'ostro' ? 1.015 : 1) * (1 - 0.055 * this.pomoc); if (this.s > R.sportOd && !this.sport) { this.sport = true; zdarza('sport'); }
-    const guma = przewaga > R.luz ? max(0.55, 1 - (przewaga - R.luz) * R.wolniej * (1 + this.pomoc)) : przewaga < -4 ? min(1.13, 1 + (-przewaga - 4) * R.szybciej * (1 - 0.6 * this.pomoc)) : 1;
+    const przewaga = this.s - gracz.s, top0 = (this.s > R.sportOd ? R.sport - 1.7 * this.pomoc : R.V) * (this.styl === 'ostro' ? 1.015 : 1) * (1 - 0.055 * this.pomoc); if (this.s > R.sportOd && !this.sport) { this.sport = true; zdarza('sport'); }
+    if (!this.chwial && this.s > META - 95 && this.s < META && przewaga > 5) { this.chwial = true; this.potkn = 1.5 + 0.6 * this.pomoc; zdarza('chwieje'); } // w trybie sport kierownica lata i jemu: ostatnia szansa dla goniącego
+    const luz = this.sport ? 1.5 : R.luz, guma = przewaga > luz ? max(0.5, 1 - (przewaga - luz) * R.wolniej * (this.sport ? 1.5 : 1) * (1 + this.pomoc)) : przewaga < -4 ? min(1.13, 1 + (-przewaga - 4) * R.szybciej * (1 - this.pomoc)) : 1;
     let cel = top0 * guma; for (let d = 0; d < 34; d += 2) { const k = abs(punkt(this.s + d).k), w = sqrt(R.boczne / max(0.004, k)); cel = min(cel, sqrt(w * w + 2 * R.ham * 0.7 * d)); }
-    this.slepy = max(0, this.slepy - dt); if (this.slepy > 0) cel *= BUCH.zwalnia; this.potkn = max(0, this.potkn - dt); if (this.potkn > 0) cel *= 0.3; if (this.s > META) cel = max(0, min(cel, (META + 8 - this.s) * 1.6));
+    if (TRAWA.some(([a, b]) => this.s > a && this.s < b)) cel = min(cel, 7.6 - 0.8 * this.pomoc); this.slepy = max(0, this.slepy - dt); if (this.slepy > 0) cel *= BUCH.zwalnia; this.potkn = max(0, this.potkn - dt); if (this.potkn > 0) cel *= 0.3; if (this.s > META) cel = max(0, min(cel, (META + 8 - this.s) * 1.6));
     this.v += clamp(cel - this.v, -R.ham * dt, R.przysp * dt); this.s += this.v * dt; this.droga += this.v * dt;
     if (this.plan.length && this.s > this.plan[0]) { this.plan.shift(); this.buchT = BUCH.trwa; } if (this.buchT > 0 && (this.buchT -= dt) <= 0) zdarza('chmura');
     // Pas: w zakręcie do środka, przy wydarzeniu tam, gdzie każe opis, na prostej trochę zajeżdża drogę.

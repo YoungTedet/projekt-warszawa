@@ -60,6 +60,6 @@ export const PRZEGRANA = [
 ];
 export const TOWARZYSKI = [q('D', 'Oskar! Oliwier zostawił Kukirina i numer. Mówi, że chce rewanżu dla zabawy.'), { wybor: [{ ...q('O', 'Dawaj go tu.'), wynik: 'tak' }, { ...q('O', 'Innym razem.'), wynik: 'nie' }] }];
 // W trakcie jazdy, dymki nad głową.
-export const JAZDA = { prowadzi: ['I co, gdzie jesteś?', 'Pomachaj mojemu tyłowi!', 'Mama ci pozwoliła tak szybko?'], traci: ['Ej! Tak nie wolno!', 'To mój tor!', 'Zaraz cię mam!'], chmura: ['Arbuz mrożony, na zdrowie!'], slepy: ['Nic nie widzę!', 'Kto tu nadymił?!'], sport: ['TRYB SPORT! NARA!'], gleba: ['Hahaha! Leży!'], obok: ['Z drogi, deskarzu!'] };
+export const JAZDA = { prowadzi: ['I co, gdzie jesteś?', 'Pomachaj mojemu tyłowi!', 'Mama ci pozwoliła tak szybko?'], traci: ['Ej! Tak nie wolno!', 'To mój tor!', 'Zaraz cię mam!'], chmura: ['Arbuz mrożony, na zdrowie!'], slepy: ['Nic nie widzę!', 'Kto tu nadymił?!'], sport: ['TRYB SPORT! NARA!'], chwieje: ['O nie, nie, nie, kierownica!'], gleba: ['Hahaha! Leży!'], obok: ['Z drogi, deskarzu!'] };
 export const lagodna = (q, tak) => (tak && q.lag ? { ...q, tekst: q.lag } : q);
 export const wszystkie = () => [SKEJCI, SKEJCI_CZEKAJA, BROKULY, HULAJKA, ZNOWU, WYGRANA, PO_WYGRANEJ, PRZEGRANA, TOWARZYSKI, WOLA].flat(3);
