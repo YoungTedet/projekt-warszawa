@@ -10,12 +10,14 @@ import { STALI } from '../../people/obsada.js';
 import { NEAR, project } from '../../ui/dymki.js';
 import { EkranProtestu } from '../../ui/misja-protest.js';
 import { compile } from '../../world/shaders.js';
+import { wczytajZestaw } from '../../world/modele.js';
 import { Postac } from '../postac.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
 import { ILE, OGOLNIK, Protest, RYTM, TEMATY, haslo, mruczy } from './hasla.js';
 import { Pochod } from './pochod.js';
 import { KONTRA, LESZEK, PALAC, ROZMOWA, TRASA, startProtestu } from './miejsce.js';
 import { Transparenty } from './transparenty.js';
+import { PALCE, W_DLONI, rezyser } from '../statysta/pozy.js';
 import * as K from './kwestie.js';
 
 const { cos, sin, hypot, atan2, min, max, exp, abs, PI } = Math, los = (l) => l[Math.floor(Math.random() * l.length)], wrap = (a) => atan2(sin(a), cos(a)), WCZYTAJ = 65, WIDAC = 90, WOLA_CO = 12, TEMPO = 2.2, PYTANIE = 34, WERBUJE = 13, KRAWEZNIK = 329, NAGRODA = 150; // KRAWEZNIK: x, za który bez 12 osób się nie wchodzi
@@ -28,7 +30,7 @@ export class ProtestONic extends Scena {
   constructor(g, { odNowa = false } = {}) {
     super(g, 'protest', K.IMIE, { stan: 'nowa', rekord: 0, razy: 0 }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.ep = new EkranProtestu(g.hud.root); this.root = new THREE.Group(); this.root.name = 'misja: protest'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.wolaT = 3; this.mowiDo = 0; this.t = 0; this.reakcje = new Map();
     this.bryla = { id: 'protest: Leszek', y0: 0, y1: 1.8, rings: [[[-0.22, -0.22], [0.22, -0.22], [0.22, 0.22], [-0.22, 0.22]].map(([a, b]) => [LESZEK.x + a, LESZEK.z + b])], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(LESZEK.x, LESZEK.z, 0.6); g.walkers?.post((LESZEK.x + ROZMOWA[0]) / 2, (LESZEK.z + ROZMOWA[1]) / 2, 1.1); this.znak();
-    this.krzyczy = 0; this.stoiPoza = (t) => this.zMegafonem(DEFS.idle.pose((t / 9) % 1)); this.idziePoza = () => this.zMegafonem(DEFS.walkM.pose(this.faza % 1)); this.faza = 0;
+    this.krzyczy = 0; this.cisza = 9; this.unosi = 0; /* megafon: 0 przy udzie, 1 przy ustach */ this.stoiPoza = (t) => this.zMegafonem(DEFS.idle.pose((t / 9) % 1)); this.idziePoza = () => this.zMegafonem(DEFS.walkM.pose(this.faza % 1)); this.faza = 0;
   }
   get wygrana() { return this.zapis.stan === 'wygrana'; }
   get wToku() { return false; }
@@ -40,7 +42,7 @@ export class ProtestONic extends Scena {
   async osoba(id) { const f = await gracz(STALI[id], this.g.renderer), m = KTO[id], kto = new Postac(f), grupa = new THREE.Group(); f.mesh.name = `protest: ${id}`; grupa.add(f.mesh); this.root.add(grupa); kto.staw(m.x, 0, m.z, m.ang); kto.robi(id === 'jolanta' ? 'crossed' : 'idle', 0); this.l[id] = { kto, grupa }; const l = []; grupa.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(this.g.renderer, l, this.g.camera, this.g.scene, this.g.target()); return kto; }
   async wczytaj() { this.l = {}; this.osoby = { L: await this.osoba('leszek') }; this.gotowy = true; }
   // Reszta osób i rzeczy: w czasie pierwszej rozmowy.
-  async reszta() { this.T ??= new Transparenty(this.g.scene); const l = []; this.T.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(this.g.renderer, l, this.g.camera, this.g.scene, this.g.target()); this.osoby.J ??= await this.osoba('jolanta'); this.osoby.U ??= await this.osoba('urzednik'); return true; }
+  async reszta() { if (!this.T) { const m = await wczytajZestaw('plan'); if (!m) throw new Error('brak megafonu'); this.T ??= new Transparenty(this.g.scene, m.Megaphone_01); } const l = []; this.T.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(this.g.renderer, l, this.g.camera, this.g.scene, this.g.target()); this.osoby.J ??= await this.osoba('jolanta'); this.osoby.U ??= await this.osoba('urzednik'); return true; }
   krok(dt, me, deska) {
     this.t += dt; this.znak(); this.podpowiedz = null; const d = hypot(me.x - LESZEK.x, me.z - LESZEK.z); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((e) => { console.warn('Protest:', e.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); });
     if (this.K) { this.K.krok(dt, me.x, me.z); this.T?.krok(dt, this.t, this.K, (p) => this.aktor(p), this.kontra ?? []); if (!this.g.walkers.people.some((p) => p.marsz)) { this.K = null; this.kontra = null; this.T.chowaj(); } }
@@ -56,13 +58,16 @@ export class ProtestONic extends Scena {
   // ---------- wejście i wyjście ----------
   zagadaj() { if (this.scena || !this.gotowy || !this.podpowiedz) return false; this.podpowiedz = null; this.bryla.off = true; return this.zacznij(this.scenariusz(), { z: this.osoby.L, stoi: ROZMOWA, deska: { x: ROZMOWA[0] - 0.7, z: ROZMOWA[1] + 0.8, dir: PI / 2 } }); }
   koniec() { const z = this.z; if (!(z instanceof Postac)) this.z = this.osoby.L; super.koniec(); }
-  poScenie() { this.lStoi = this.marsz = false; this.idzie = false; this.chodzi = false; this.ep.pokaz(false); this.T?.mow([0, 0, 0], 0, 0, false); this.T?.bij([0, 0, 0], 0, false); this.K?.rozwiaz(); for (const p of this.kontra ?? []) if (p.marsz) this.K.pusc(p); this.P = null; this.reakcje.clear(); for (const { kto } of Object.values(this.l)) { kto.mowi = 0; kto.nastroj = null; } this.osoby.L.robi('idle'); }
+  poScenie() { this.lStoi = this.marsz = false; this.idzie = false; this.chodzi = false; this.ep.pokaz(false); this.megafon(); this.T?.bij([0, 0, 0], 0, false); this.K?.rozwiaz(); for (const p of this.kontra ?? []) if (p.marsz) this.K.pusc(p); this.P = null; this.reakcje.clear(); for (const { kto } of Object.values(this.l)) { kto.mowi = 0; kto.nastroj = null; } this.osoby.L.robi('idle'); }
   ruch(dt) {
-    this.t += dt; const m = this.g.mover; this.krzyczy = max(0, this.krzyczy - dt); if (this.K) { this.K.krok(dt, m.x, m.z); if (this.marsz && !this.lStoi) this.leszekIdzie(dt); } this.zyje(dt); this.root.visible = true; if (this.K && this.T) { this.T.krok(dt, this.t, this.K, (p) => this.aktor(p), this.kontra); this.rzeczy(); }
+    this.t += dt; const m = this.g.mover; this.krzyczy = max(0, this.krzyczy - dt); this.cisza = this.krzyczy > 0 ? 0 : this.cisza + dt; this.unosi = clamp(this.unosi + (this.cisza < 2 ? dt / 0.22 : -dt / 0.5)); if (this.K) { this.K.krok(dt, m.x, m.z); if (this.marsz && !this.lStoi) this.leszekIdzie(dt); } this.zyje(dt); this.root.visible = true; if (this.K && this.T) { this.T.krok(dt, this.t, this.K, (p) => this.aktor(p), this.kontra); this.rzeczy(); }
   }
 
   // ---------- pozy ----------
-  zMegafonem(P) { const k = clamp(this.krzyczy / 0.25), m = 0.01 * sin(this.t * 9) * k, to = [0.3 + (0.17 - 0.3) * k, 1.12 + (1.42 - 1.12) * k + m, 0.2 + (0.13 - 0.2) * k]; return { ...P, armR: { to, pole: [-0.35, -0.7, 0.9], handM: palm(1, [0.55, 0.8, -0.2], [0.1, 0, -1]) } }; }
+  zMegafonem(P) { return { ...P, armR: rezyser(this.t, { krzyczy: this.unosi }, this.ja).armR }; }
+  // Megafon idzie za dłonią, więc kładzie się go dopiero po policzeniu kości Oskara. Między okrzykami zostaje przy ustach, opada po dwóch sekundach ciszy.
+  klatka(dt) { super.klatka(dt); this.megafon(); }
+  megafon() { const on = !!this.marsz && this.idzie, J = this.ja, m = this.T?.megafon; if (J) J.chwyt = on ? PALCE : null; if (!m) return; m.visible = on; if (on) J.wDloni(m, W_DLONI); }
   zBebnem(P) { const f = (this.faza0 ?? 0) / RYTM.takt * RYTM.uderzen, u = f - Math.floor(f), h = 0.2 * sin(clamp(u) * PI), nr = Math.floor(f) % 2; const reka = (s, on) => ({ to: [0.33, 1.13 + (on ? h : 0.05), s * 0.13], pole: [-0.4, -0.6, s], handM: palm(s, [0.9, -0.25, -s * 0.2], [0, -1, 0]) }); return { ...P, armR: reka(1, nr === 0), armL: reka(-1, nr === 1) }; }
   // Leszek idzie z boku przodu kolumny, a pilnując końca: za ostatnim rzędem.
   leszekIdzie(dt) {
@@ -77,7 +82,7 @@ export class ProtestONic extends Scena {
   }
   zRola(P) { return this.P?.dobosz ? this.zBebnem(P) : P; }
   rzeczy() {
-    const T = this.T, J = this.ja, k = clamp(this.krzyczy / 0.25), on = !!this.marsz && this.idzie, h = J.swiat([0.33 + (0.25 - 0.33) * k, 1.2 + (1.555 - 1.2) * k, 0.19 + (0.02 - 0.19) * k]); T.mow(h, J.ang, k * 0.12 - (1 - k) * 0.5, on); const L = this.osoby.L; T.bij(L.swiat([0.3, 1.0, 0]), L.ang, !!this.marsz && !!this.P?.dobosz);
+    const T = this.T; const L = this.osoby.L; T.bij(L.swiat([0.3, 1.0, 0]), L.ang, !!this.marsz && !!this.P?.dobosz);
   }
 
   // ---------- kamera ----------

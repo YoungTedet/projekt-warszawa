@@ -37,6 +37,11 @@ export class Postac {
   lokal(p) { const c = Math.cos(this.ang), s = Math.sin(this.ang), k = this.f.a.tall || 1, dx = p[0] - this.x, dz = p[2] - this.z; return [(dx * c + dz * s) / k, (p[1] - this.y) / k, (-dx * s + dz * c) / k]; }
   swiat(q) { const c = Math.cos(this.ang), s = Math.sin(this.ang), k = this.f.a.tall || 1; return [this.x + (q[0] * c - q[2] * s) * k, this.y + q[1] * k, this.z + (q[0] * s + q[2] * c) * k]; }
   szyja() { const D = this.f.data, o = 2 * 12, b = [0, J.neckY, 0]; return [0, 4, 8].map((r) => D[o + r] * b[0] + D[o + r + 1] * b[1] + D[o + r + 2] * b[2] + D[o + r + 3]); }
+  // Kładzie przedmiot w prawej dłoni: idzie za kością, więc zostaje w palcach przy każdym ruchu i przejściu. w: { M, p } położenie przedmiotu w układzie dłoni w spoczynku, wiersz po wierszu; `chwyt` zgina palce (kciuk … mały, rozstawienie).
+  wDloni(o, { M, p }) {
+    const D = this.f.data, k = 9 * 12, c = Math.cos(this.ang), s = Math.sin(this.ang), t = this.f.a.tall || 1, R = [0, 4, 8].map((r) => [0, 1, 2, 3].map((j) => (D[k + r] * (j < 3 ? M[0][j] : p[0]) + D[k + r + 1] * (j < 3 ? M[1][j] : p[1]) + D[k + r + 2] * (j < 3 ? M[2][j] : p[2]) + (j < 3 ? 0 : D[k + r + 3])) * (j < 3 ? 1 : t)));
+    this.mD ??= new THREE.Matrix4(); this.mD.set(...R[0].map((v, j) => v * c - R[2][j] * s + (j < 3 ? 0 : this.x)), ...R[1].map((v, j) => v + (j < 3 ? 0 : this.y)), ...R[0].map((v, j) => v * s + R[2][j] * c + (j < 3 ? 0 : this.z)), 0, 0, 0, 1); this.mD.decompose(o.position, o.quaternion, (this.vD ??= new THREE.Vector3()));
+  }
   // Gdzie są usta; tu dochodzi puszka.
   usta() { const q = this.szyja(); return this.swiat([q[0] + 0.11, q[1] + 0.065, q[2]]); }
   oczy() { const q = this.szyja(); return this.swiat([q[0] + 0.07, q[1] + OCZY, q[2]]); }
@@ -48,7 +53,7 @@ export class Postac {
     const q = this.szyja(), o = 3 * 12, tulow = Math.atan2(-D[2 * 12 + 8], D[2 * 12]); let want = null; if (this.wzrok) { const w = sub(this.lokal(this.wzrok), [q[0], q[1] + OCZY, q[2]]); want = [clamp(wrap(-Math.atan2(w[2], w[0]) - tulow), -1.2, 1.2) + tulow, clamp(-Math.atan2(w[1], Math.hypot(w[0], w[2])), -0.5, 0.95)]; }
     if (want) { const g = this.glowa, z = 1 - Math.exp(-dt * 6); if (!this.patrzy) { this.patrzy = true; } g[0] += (want[0] - g[0]) * z; g[1] += (want[1] - g[1]) * z; const R = euler([g[0], g[1] - 0.05, 0.03 * Math.sin(this.t * 0.7)]), b = app(R, [0, J.neckY, 0]); for (let r = 0; r < 3; r++) { D[o + r * 4] = R[0][r]; D[o + r * 4 + 1] = R[1][r]; D[o + r * 4 + 2] = R[2][r]; D[o + r * 4 + 3] = q[r] - b[r]; } } else this.patrzy = false;
     const a = f.a, usta = this.mowi ? clamp(Math.abs(Math.sin(this.t * 12.5)) * (0.62 + 0.38 * Math.sin(this.t * 4.3)) * clamp(1.6 + 2.4 * Math.sin(this.t * 1.9)), 0, 1) * 0.8 : 0; a.talk = this.mowi ? { says: true } : null; a.open = (a.open ?? 0) + (usta - (a.open ?? 0)) * Math.min(1, dt * 24); a.smile = (a.smile ?? 0) + ((this.nastroj === 'smiech' ? 0.9 : 0.05) - (a.smile ?? 0)) * Math.min(1, dt * 5);
-    f.grip = [0, this.siega > 0.6 && this.trzyma ? 0.6 : 0]; f.write(); f.update(dt); if (this.oczami) this.bezGlowy(q);
+    f.grip = [0, this.chwyt ?? (this.siega > 0.6 && this.trzyma ? 0.6 : 0)]; f.write(); f.update(dt); if (this.oczami) this.bezGlowy(q);
   }
   bezGlowy(szyja) { const g = this.oczami, a = this.f.tex.image.data, b = g.tex.image.data, k = 3 * 12; b.set(a); for (let r = 0; r < 3; r++) { b[k + r * 4] = b[k + r * 4 + 1] = b[k + r * 4 + 2] = 0; b[k + r * 4 + 3] = THREE.DataUtils.toHalfFloat(szyja[r] - (r === 1 ? 0.03 : 0)); } g.tex.needsUpdate = true; g.grip = this.f.grip; g.update(0.016); }
   // Ustawia grupę, w której leży siatka postaci.

@@ -182,7 +182,7 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 
 ## Plan filmowy (Poly Haven, CC0)
 
-`public/modele/plan.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `plan`): `vintage_video_camera`, `portable_searchlight`, `folding_wooden_stool` i `Megaphone_01` z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Kartony to `cardboard_box_01`, który był już w grze.
+`public/modele/plan.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `plan`): `vintage_video_camera`, `portable_searchlight`, `folding_wooden_stool` i `Megaphone_01` (także megafon Oskara w „Proteście o nic”) z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Kartony to `cardboard_box_01`, który był już w grze.
 
 ## Składniki kebaba (KayKit, CC0)
 
