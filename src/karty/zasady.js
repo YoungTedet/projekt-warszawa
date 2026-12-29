@@ -10,9 +10,9 @@ export const kopia = (x) => JSON.parse(JSON.stringify(x));
 let ID = 1;
 const kartaGry = (k) => ({ k, id: ID++, add: 0 });
 const nic = () => {};
-// działania stałe liczą się w G.sila, dopóki karta leży: aura (dla innych), licz (dla siebie za inne karty), stale (dla siebie o danej porze)
+// działania stałe liczą się w G.sila, dopóki karta leży: aura (dla innych), korek (cel ma siłę 0), licz (dla siebie za inne karty), stale (dla siebie o danej porze)
 const STALE = {};
-for (const k in KARTY) for (const e of KARTY[k].e || []) if (['aura', 'licz', 'stale'].includes(e.co)) (STALE[k] ??= []).push(e);
+for (const k in KARTY) for (const e of KARTY[k].e || []) if (['aura', 'licz', 'stale', 'korek'].includes(e.co)) (STALE[k] ??= []).push(e);
 
 // Statysta gra cudzą rolę: `jako` to karta, której działania powtarza.
 const dziala = (c) => STALE[c.jako ?? c.k], robota = (c) => KARTY[c.jako ?? c.k].e || [];
@@ -30,14 +30,16 @@ export const G = {
   premia: (k, r) => (KARTY[k].p.includes(r) ? USTAW.premia : 0),
   // siła = baza + zmiany + pora dnia + działania stałe odkrytych kart na tym stole. Karta c może jeszcze być w ręce.
   sila(s, r, c, g) {
-    const K = KARTY[c.k], t = s.stoly[r]; let v = K.s + c.add + (c.bezPory ? 0 : G.premia(c.k, r)); g ??= t.rz[0].includes(c) ? 0 : 1;
+    const K = KARTY[c.k], t = s.stoly[r]; let v = K.s + c.add - (K.spada || 0) * (c.wiek || 0) + (c.bezPory ? 0 : G.premia(c.k, r)); g ??= t.rz[0].includes(c) ? 0 : 1;
     if (dziala(c) && !c.drugi) for (const e of dziala(c)) {
       if (e.pora != null && e.pora !== r) continue; if (e.co === 'stale') v += e.n; if (e.co !== 'licz') continue;
       let ile = 0; for (const h of [0, 1]) for (const d of t.rz[h]) if (d !== c && G.pasuje(e, d, g === h)) ile++; v += Math.min(e.max ?? 99, ile * e.n);
     }
     for (const h of [0, 1]) for (const d of t.rz[h]) if (d !== c && !d.zak && dziala(d)) for (const e of dziala(d)) if (e.co === 'aura' && (e.pora == null || e.pora === r) && !(e.n < 0 && K.odporna) && G.pasuje(e, c, g === h, true)) v += e.n;
-    return Math.max(0, v);
+    return G.wKorku(s, r, c, g) ? 0 : Math.max(0, v);
   },
+  // korek: dopóki po drugiej stronie leży taka karta, siła tej wynosi 0 (kart odpornych to nie rusza)
+  wKorku(s, r, c, g) { if (KARTY[c.k].odporna) return false; const t = s.stoly[r]; return [0, 1].some((h) => t.rz[h].some((d) => d !== c && !d.zak && !d.drugi && dziala(d)?.some((e) => e.co === 'korek' && G.pasuje(e, c, g === h, true)))); },
   // czy karta c pasuje do celu e; swoja = czy leży po stronie karty, która działa; sam = pytamy o samą kartę, choćby zakrytą
   pasuje(e, c, swoja, sam) {
     if (e.zakryta ? !(c.zak || c.byla) : c.zak && !sam) return false;
@@ -75,7 +77,7 @@ export const G = {
      gdy: pas (rywal spasował), przegrywa, pora (numer), jest / brak (cel, który musi albo nie może leżeć na stole)
      lub: { jest, n } zmienia liczbę, gdy leży dana karta */
   cele(s, r, g, c, e) {
-    const t = s.stoly[r], wrogo = e.co === 'wyrzuc' || e.co === 'zabierz' || e.co === 'ustaw' || e.co === 'sklej' || e.n < 0;
+    const t = s.stoly[r], wrogo = e.co === 'wyrzuc' || e.co === 'zabierz' || e.co === 'ustaw' || e.co === 'sklej' || e.co === 'korek' || e.n < 0;
     const l = [g, 1 - g].flatMap((h) => t.rz[h].filter((d) => d !== c && G.pasuje(e, d, h === g) && !(wrogo && KARTY[d.k].odporna) && !(e.co === 'wyrzuc' && KARTY[d.k].siedzi) && !(e.zPora && (d.bezPory || !G.premia(d.k, r)))).map((d) => [h, d]));
     if (!e.ile || l.length < 2) return l; if (e.ile === 'ost') return [l.at(-1)];
     const v = l.map(([h, d]) => G.sila(s, r, d, h)); return [l[v.indexOf(e.ile === 'najs' ? Math.max(...v) : Math.min(...v))]];
@@ -95,6 +97,7 @@ export const G = {
     for (const e of robota(c)) {
       if (e.co === 'stale' || (e.pora != null && e.pora !== r)) continue;
       if (e.co === 'aura') { const l = G.cele(s, r, g, c, e); if (l.length && !e.zakryta) krok(`${ja}: ${zn(e.n)} dla ${l.length > 3 ? `${l.length} kart` : `kart: ${lista(l)}`}.`); continue; }
+      if (e.co === 'korek') { const l = G.cele(s, r, g, c, e); if (l.length) krok(`${ja} blokuje ulicę. W korku: ${lista(l)}.`); continue; }
       if (e.co === 'licz') { const x = Math.min(e.max ?? 99, G.cele(s, r, g, c, e).length * e.n); if (x) krok(`${ja}: ${zn(x)}.`); continue; }
       if (!G.spelnia(s, r, g, c, e.gdy)) continue; const n = G.ileN(s, r, g, c, e);
       if (e.co === 'dobierz') { if (s.final) continue; let ile = 0; while (ile < (n || 1)) { const j = G.dobierana(s, g, e); if (j < 0) break; s.reka[g].push(s.talia[g].splice(j, 1)[0]); ile++; } if (ile) krok(`${ja}: ${g ? 'rywal dobiera' : 'dobierasz'} ${ile === 1 ? 'kartę' : 'dwie karty'}${!g && ile === 1 ? `: ${N(s.reka[0].at(-1))}` : ''}.`); continue; }
@@ -116,7 +119,7 @@ export const G = {
     if (s.r < 2) {
       const z = t.rz.some((l) => l.some((c) => c.zak));
       krok(`${PORY[s.r]}: na razie ${G.suma(s, s.r, 0)} do ${G.suma(s, s.r, 1)}${z ? ', ale nie wszystko widać' : ''}.`);
-      const n = G.stol(1 - t.zacz); n.rz = t.rz.map((l) => l.filter((c) => KARTY[c.k].zostaje && !c.zak && !c.byl && !c.drugi).map((c) => ({ ...c, byl: true })));
+      const n = G.stol(1 - t.zacz); n.rz = t.rz.map((l) => l.filter((c) => KARTY[c.k].zostaje && !c.zak && (!c.byl || KARTY[c.k].zostaje === 'gra') && !c.drugi).map((c) => ({ ...c, byl: true, wiek: (c.wiek || 0) + 1 })));
       for (const g of [0, 1]) for (const c of t.rz[g]) if (KARTY[c.k].wraca && !c.zak && !c.drugi) { s.reka[g].push(kartaGry(c.k)); krok(`${KARTY[c.k].n} wraca ${g ? 'na rękę rywala' : 'Ci na rękę'}.`); }
       s.stoly.push(n); s.r++; s.widok = s.r; s.pas = [!s.reka[0].length, !s.reka[1].length]; s.tura = n.zacz; if (s.pas[s.tura]) s.tura = 1 - s.tura;
       krok(`${s.r === 1 ? 'Druga runda: złota godzina.' : 'Trzecia runda: noc.'}${n.rz.flat().length ? ` Na stole zostaje: ${n.rz.flat().map((c) => KARTY[c.k].n).join(', ')}.` : ''}`);
@@ -150,9 +153,9 @@ export const G = {
       if (e.co === 'dobierz') { if (!zak && G.dobierana(s, g, e) >= 0) v += 3.5 * (n || 1); continue; } if (e.co === 'podejrzyj') { if (!zak && t.rz[1 - g].some((d) => d.zak && !d.wid)) v += 1.5; continue; }
       if (e.co === 'para') { if (!zak && s.talia[g].length) v += s.talia[g].length < 2 ? 3.5 : r === 2 && s.pas[1 - g] ? 4 : 1.5; continue; }
       if (e.co === 'dostaw') { v += KARTY[e.karta].s + G.premia(e.karta, r); continue; } if (e.co === 'sam') { v += n; continue; }
-      for (const [h, d] of G.cele(s, r, g, c, e)) { const z = h === g ? 1 : -1; v += e.co === 'wyrzuc' ? -z * G.sila(s, r, d, h) : e.co === 'ustaw' ? -z * (G.sila(s, r, d, h) - n) : e.co === 'sklej' ? USTAW.premia : e.co === 'zabierz' ? 2 * n : z * n; }
+      for (const [h, d] of G.cele(s, r, g, c, e)) { const z = h === g ? 1 : -1; v += e.co === 'wyrzuc' || e.co === 'korek' ? -z * G.sila(s, r, d, h) : e.co === 'ustaw' ? -z * (G.sila(s, r, d, h) - n) : e.co === 'sklej' ? USTAW.premia : e.co === 'zabierz' ? 2 * n : z * n; }
     }
-    if (KARTY[c.k].wraca && !zak && r < 2) v += 3; if (KARTY[c.k].zostaje && !zak && r < 2) v += 3;
+    if (KARTY[c.k].wraca && !zak && r < 2) v += 3; if (KARTY[c.k].zostaje && !zak && r < 2) v += KARTY[c.k].zostaje === 'gra' ? 5 * (2 - r) : 3;
     return v;
   },
   szacuj(s, g) { const q = s.stoly[s.r], z = (h) => q.rz[h].reduce((a, c) => a + (c.zak ? (h === g ? G.sila(s, s.r, c, h) + 1 : c.wid ? G.sila(s, s.r, c, h) : 6.5) : G.sila(s, s.r, c, h)), 0); return z(g) - z(1 - g); },

@@ -121,10 +121,11 @@ export class Miasto {
 
 // Jedna osoba sterowana pozą z kodu (gracz): najdokładniejsza siatka, własna tekstura kości i tylko te obrazy, których używa, więc jest gotowa przed resztą miasta.
 // Tego oczekują rider.js i player/body.js: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`. Bez `renderer` (testy w Node) zostaje sama siatka.
+const STARE = 429; // obrazy t1–t429 mają wszyscy, następne numery obsady to pliki n1…; t430–t451 są tylko gracza
 export async function gracz(id, renderer = null, { base = `${import.meta.env?.BASE_URL ?? '/'}miasto/`, plik = null, wersja = 0 } = {}) { // wersja: 0 pełna, 1 i 2 lżejsze (scripts/miasto/lzej.mjs)
   const { buf, info, P } = plik ?? (await otworz(`${base}m/${id}${wersja ? `-${wersja}` : ''}.dat`)), porcje = new Porcje(renderer), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new ((buf.byteLength - P.idx[0]) / P.idx[1] >= 4 ? Uint32Array : Uint16Array)(P.idx[1]), 1, porcje), 1)); // lżejsze siatki mają numery wierzchołków w dwóch bajtach
   const o = info.osoba, M = g.attributes.aMeta.array, nowe = new Map(), numer = (w) => { if (!w) return 0; if (!nowe.has(w)) nowe.set(w, nowe.size + 1); return nowe.get(w); }; for (let i = 0; i < M.length; i += 4) { const w = numer(M[i] + 256 * (M[i + 1] >> 1)); M[i] = w; M[i + 1] = 0; }
-  const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}m/t${w}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
+  const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}m/${w > STARE && id !== GRACZ_WPIS.id ? `n${w - STARE}` : `t${w}`}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
   return new Osoba(id, g, { tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps });
 }
 export class Osoba {

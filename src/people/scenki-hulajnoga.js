@@ -19,21 +19,21 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => v 
 const c3 = (s) => new THREE.Color(s).toArray();
 function rura(a, b, r, kolor, n = 10) { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); const m = A.addScaledVector(d, 0.5); g.translate(m.x, m.y, m.z); return paint(g, ...kolor); }
 // Rama: grube opony, wahacze, szeroki podest, dwie rury kolumny, wyświetlacz. Bez logo.
-function rama() {
+export function rama() {
   const czarny = c3('#17181b'), guma = c3('#0d0d0e'), akcent = c3('#d4471f'), stal = c3('#6c7076'), l = [paint(box(0.62, 0.075, 0.23, -0.06, 0.15, 0), ...czarny), paint(box(0.56, 0.006, 0.2, -0.07, 0.19, 0), ...guma), paint(box(0.5, 0.02, 0.236, -0.06, 0.135, 0), ...akcent), paint(box(0.16, 0.02, 0.1, -0.46, 0.27, 0), ...czarny), paint(box(0.012, 0.03, 0.09, -0.545, 0.26, 0), ...c3('#b3130f'))];
   for (const z of [-0.075, 0.075]) l.push(rura([-0.3, 0.16, z], [-0.52, KOLO, z], 0.018, stal), rura([0.42, 0.33, z * 0.9], [0.5, KOLO, z], 0.02, akcent)); // wahacz i widelec
   l.push(rura([0.22, 0.17, 0], [0.43, 0.33, 0], 0.034, czarny), rura([0.455, 0.3, 0], [0.375, 1.14, 0], 0.026, czarny), rura([0.375, 1.15, -0.3], [0.375, 1.15, 0.3], 0.014, czarny), rura([0.375, 1.15, 0.18], [0.375, 1.15, 0.31], 0.019, guma), rura([0.375, 1.15, -0.31], [0.375, 1.15, -0.18], 0.019, guma), paint(box(0.06, 0.035, 0.09, 0.4, 1.175, 0), ...czarny), paint(box(0.05, 0.06, 0.075, 0.475, 0.62, 0), ...c3('#f1efe4')));
   return mergeGeometries(l.map((g) => g.toNonIndexed()));
 }
-function kolo() { const l = [paint(new THREE.TorusGeometry(KOLO - 0.042, 0.042, 12, 28), ...c3('#0d0d0e')), paint(cyl(0.062, 0.062, 0.07, 18, 0, 0, 0).rotateX(Math.PI / 2), ...c3('#5d6167'))]; for (let i = 0; i < 5; i++) l.push(paint(box(0.012, 0.05, 0.076, 0, 0.032, 0).rotateZ((i * 2 * Math.PI) / 5), ...c3('#17181b'))); return mergeGeometries(l.map((g) => g.toNonIndexed())); }
+export function kolo() { const l = [paint(new THREE.TorusGeometry(KOLO - 0.042, 0.042, 12, 28), ...c3('#0d0d0e')), paint(cyl(0.062, 0.062, 0.07, 18, 0, 0, 0).rotateX(Math.PI / 2), ...c3('#5d6167'))]; for (let i = 0; i < 5; i++) l.push(paint(box(0.012, 0.05, 0.076, 0, 0.032, 0).rotateZ((i * 2 * Math.PI) / 5), ...c3('#17181b'))); return mergeGeometries(l.map((g) => g.toNonIndexed())); }
 // Brokuł: wysoka czapa loków, szersza od głowy, nad krótko obciętymi bokami. Środek układu = środek czaszki (y = 1,635 m), +x = twarz; czoło siatki m20 kończy się na x ≈ 0,12, czubek na y ≈ 0,147.
-function brokul(kolor) {
-  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, kula = (x, y, z, R, q, i) => { const g = new THREE.IcosahedronGeometry(R, 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = P.getX(k) / R, b = P.getY(k) / R, c = P.getZ(k) / R, w = 1 + 0.13 * Math.sin(a * 5 + i) * Math.sin(b * 5 + i * 2) + 0.09 * Math.sin(c * 9 + a * 6 + i * 3); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(x, y, z); l.push(paint(g, C.r * q, C.g * q, C.b * q)); };
+export function brokul(kolor, ile = 120, detal = 2) { // ile, detal: uproszczona wersja dla tłumu (misja z wyścigiem)
+  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, kula = (x, y, z, R, q, i) => { const g = new THREE.IcosahedronGeometry(R, detal), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = P.getX(k) / R, b = P.getY(k) / R, c = P.getZ(k) / R, w = 1 + 0.13 * Math.sin(a * 5 + i) * Math.sin(b * 5 + i * 2) + 0.09 * Math.sin(c * 9 + a * 6 + i * 3); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(x, y, z); l.push(paint(g, C.r * q, C.g * q, C.b * q)); };
   kula(0.012, 0.1, 0, 0.108, 0.55, 1); // ciemny środek, żeby między lokami nie było widać czaszki
-  for (let i = 0; i < 120; i++) { const t = Math.sqrt((i + 0.5) / 120), a = i * 2.39996, up = Math.sqrt(1 - t * t * 0.86), g = 0.92 + r() * 0.16; kula(0.022 + Math.cos(a) * t * 0.146 * g, 0.045 + up * 0.165 * g, Math.sin(a) * t * 0.138 * g, 0.026 + r() * 0.014, 0.55 + 0.55 * up + r() * 0.4, i); }
+  for (let i = 0; i < ile; i++) { const t = Math.sqrt((i + 0.5) / ile), a = i * 2.39996, up = Math.sqrt(1 - t * t * 0.86), g = 0.92 + r() * 0.16; kula(0.022 + Math.cos(a) * t * 0.146 * g, 0.045 + up * 0.165 * g, Math.sin(a) * t * 0.138 * g, (0.026 + r() * 0.014) * Math.sqrt(120 / ile) ** 0.8, 0.55 + 0.55 * up + r() * 0.4, i); }
   return mergeGeometries(l.map((g) => (g.index ? g.toNonIndexed() : g)));
 }
-const siatka = (g, name) => { const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
+export const siatka = (g, name) => { const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
 
 export class Hulajnoga {
   constructor(scene, s) {

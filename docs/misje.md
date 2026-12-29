@@ -224,3 +224,24 @@ Nagroda: 150 zł i karta „Protest o nic” za dotarcie, 50 zł premii za znies
 Pliki w `src/misje/protest/`: `hasla.js` (zasady bez three.js), `pochod.js` (kolumna ludzi; osoba w marszu ma pole `marsz` w `walkers.js`), `protest.js` (przebieg, kamera, dźwięk), `transparenty.js`, `kwestie.js` (teksty), `miejsce.js` (trasa). Wskaźniki: `src/ui/misja-protest.js`. Nowa grupa = wpis w `TEMATY`, jej spory w `SPORY` i odpowiedź urzędnika w `DAJE`. Test `npm run test:protest` przechodzi trasę pięcioma botami: rozsądny zbiera tłum, uparty (sam zakaz), zachłanny (dopisuje wszystko i nie godzi) i bierny go nie zbierają.
 
 Gotowe rozwiązania: omijanie się ludzi w pochodzie to ORCA, które już jest w grze (`src/people/orca.js`), transparenty i ręce trzymających pochodzą z wiecu na Patelni, a megafon z Poly Haven. Bibliotek do symulacji grup i poglądów nie dokładaliśmy, bo cała zasada to jedna tabela sporów i dwa liczniki.
+
+## 9. Brokuły na Zagrodzie (misja poboczna)
+
+Skatepark Zagroda zajęły „brokuły” na Kukirinach. Domino, Dany i Majka wołają Oskara, on każe brokułom wypierdalać, a kończy się wyścigiem z Oliwierem 67km/h 9cm. Skrót: `?misja=wyscig` albo menu, zakładka Miasto. Wszyscy w misji mają po 18-19 lat.
+
+Jazda:
+
+1. **Gaz i hamulec** (RT, LT albo W, S). Na samym gazie ok. 45 km/h, na turbo 50.
+2. **Poślizg** (B w zakręcie albo spacja) rzuca tył na bok i ładuje turbo w trzech stopniach, zależnie od długości. Turbo włącza X albo Shift.
+3. **Tunel** 2-11 m za rywalem oraz przejazd tuż obok kogoś też ładują turbo.
+4. **Chybotanie**: przy pełnej prędkości kierownica zaczyna latać. Trzeba odpuścić turbo albo prowadzić delikatnie, inaczej gleba.
+5. **Buch** (Y albo Q): trochę turbo i chmura, w której ten z tyłu nic nie widzi i zwalnia, ale przez sekundę jedzie się jedną ręką. **Po trzecim** zaczyna się faza (8,5 s): falujący, podwójny obraz, uginające się domy, spóźniona kierownica, wielkie gołębie, ludzie z brokułami zamiast głów i trzech Oliwierów. Działanie zmienia się tylko w `BUCH` (`jazda.js`), obraz w `faza.js`. Nic nie miga szybciej niż raz na sekundę.
+6. **Podskok** (A albo E) i rampa.
+
+Trasa ma 1,24 km: Zagroda, plac przed Pałacem, Marszałkowska, budowa teatru i z powrotem do skateparku. Wszystko na niej jest wyreżyserowane w `ZDARZENIA` (`zdarzenia.js`): gołębie, biegacze, wycieczka, niesiona szyba, kurier z paczkami, rampa, turystka cofająca się do zdjęcia, auto wyjeżdżające tyłem, dostawczak pod prąd, taksówka, kartony, robotnicy, ulica z autami i widzowie na mecie. Czas zdarzenia liczy się od chwili, gdy dojedzie do niego gracz, więc każdy numer rozgrywa się tuż przed nim. Zwykłych przechodniów i aut na trasie wtedy nie ma. Ostatnie 210 m Oliwier jedzie w trybie sport.
+
+Po przegranej można od razu wziąć rewanż, a z każdą porażką Oliwier jest trochę słabszy. Nagroda: 200 albo 300 zł, zależnie od tego, jak Oskar rozmawiał, i legendarna karta „Kukirin” (zostaje na stole do końca partii, co rundę traci 2 siły).
+
+Pliki w `src/misje/wyscig/`: `jazda.js` (fizyka i progi `J`), `rywal.js` (Oliwier, `R`), `trasa.js`, `zdarzenia.js`, `slupki.js`, `miejsce.js` (bez three.js), `wyscig.js` (przebieg), `widok.js`, `jezdziec.js`, `sprzet.js`, `pozy.js`, `faza.js`, `dzwiek.js`, `kwestie.js` (teksty). Wskaźniki: `src/ui/misja-wyscig.js`. Trasę liczy `node scripts/wyscig-trasa.mjs` z punktów w `punkty.js`. Test `npm run test:wyscig` jedzie całą trasę botami: dobrym, przeciętnym i nieuważnym.
+
+Gotowe rozwiązania: silniki pojazdów (Rapier, cannon-es, Bullet) wymagałyby drugiej kopii miasta dla zderzeń, a otwarte wyścigi w three.js mają auta na płaskim torze, więc jazda jest własna i liczy zderzenia z `CollisionWorld`. Model hulajnogi, fryzura „na brokuła” i upadek pochodzą z tego, co już było w grze, a pomysł na obraz w fazie (klatka gry przerobiona w osobnym WebGL) z misji „Nagraj mi to”.

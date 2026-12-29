@@ -62,7 +62,7 @@ export class Skaterzy {
   krok(dt, t, C) {
     if (!C.ready) return; if (this.cx === undefined || Math.hypot(C.x - this.cx, C.z - this.cz) > 40) this.byl = false; this.cx = C.x; this.cz = C.z; let n = 0, brak = false;
     for (const m of this.miejsca) {
-      const d = Math.hypot(m.x - C.x, m.z - C.z); if (!m.live) { if (d > NEAR) continue; if (tory() && jest('tPiatkaB') && jest('nWaitB') && (!this.byl || !widac(m, C))) this.postaw(m); else { brak = true; continue; } } else if (d > FAR && !widac(m, C)) { this.zdejmij(m); continue; }
+      if (this.bez === m.id) { if (m.live) this.zdejmij(m); continue; } /* misja z wyścigiem: skatepark zajęty, skejtów nie ma */ const d = Math.hypot(m.x - C.x, m.z - C.z); if (!m.live) { if (d > NEAR) continue; if (tory() && jest('tPiatkaB') && jest('nWaitB') && (!this.byl || !widac(m, C))) this.postaw(m); else { brak = true; continue; } } else if (d > FAR && !widac(m, C)) { this.zdejmij(m); continue; }
       for (const s of m.jazda) { this.jedzie(m, s, dt, t); n = this.deska(n, s.a.nr, s.D); } const cel = m.jazda.reduce((b, s) => (s.stan === 'jazda' && (!b || s.p.kolega) ? s : b), null)?.a;
       for (const s of m.stoi) { this.siedzi(s.a, dt, t, cel); } if (m.kumpel) this.kumpel(m, dt, t, cel);
       for (const s of m.idzie) { this.idzie(m, s, dt, t); n = this.wDloni(n, s.a); }

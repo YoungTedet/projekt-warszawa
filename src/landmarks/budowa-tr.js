@@ -1,4 +1,4 @@
-// Budowa teatru na placu Centralnym od środka: trzy wejścia w parkanie i przeszkody do jazdy. Jeden opis dla kolizji, krawędzi do ślizgu, rysunku i testu; bez three.js.
+// Budowa teatru na placu Centralnym od środka: cztery wejścia w parkanie i przeszkody do jazdy. Jeden opis dla kolizji, krawędzi do ślizgu, rysunku i testu; bez three.js.
 // Układ (wymyślony, wszystko z placu budowy): osie jak w decor/plac-centralny.js, środek 151, −48, kąt 70: u rośnie na południe (do placu), v na zachód (do Pałacu).
 // Części mają kształt z spoty-czesci.js (`wlasny`): x wzdłuż części, z w poprzek. Rysunek: decor/budowa-tr.js, funkcja o nazwie `co`.
 import { SITE, hoarding, HOARD_H } from './muzeum-sztuki.js';
@@ -12,7 +12,7 @@ export const { w: naBudowe, l: zBudowy } = osie(BUDOWA);
 // Odcinek parkanu `i` podzielony na przęsła: a początek, d kierunek, M długość przęsła, n ile ich jest.
 export const przesla = (i) => { const a = SITE[i], b = SITE[(i + 1) % SITE.length], kind = hoarding(i), L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / (kind === 'k' ? 2.5 : 2))); return { a, b, kind, H: HOARD_H[kind], L, n, M: L / n, d: [(b[0] - a[0]) / L, (b[1] - a[1]) / L] }; };
 // Wejścia: odcinek parkanu i, otwarte przęsła od–do (bez `do`). Od Pałacu wjeżdżają ciężarówki, od placu odsunięto dwa przęsła, od Muzeum w miejscu panelu stoi rampa. `wolne` = metry prostej drogi za wejściem.
-export const WEJSCIA = [{ id: 'brama', i: 2, od: 33, do: 36, wolne: 11 }, { id: 'przejscie', i: 22, od: 2, do: 4, wolne: 5.5 }, { id: 'rampa', i: 16, od: 27, do: 29, wolne: 8 }];
+export const WEJSCIA = [{ id: 'brama', i: 2, od: 33, do: 36, wolne: 11 }, { id: 'przejscie', i: 22, od: 2, do: 4, wolne: 5.5 }, { id: 'rampa', i: 16, od: 27, do: 29, wolne: 8 }, { id: 'ulica', i: 10, od: 0, do: 3, wolne: 5, skos: true }]; // „ulica”: zdjęty narożny panel od strony obelisku, tędy wraca wyścig z brokułami (src/misje/wyscig)
 export const otwarte = (i, k) => WEJSCIA.some((q) => q.i === i && k >= q.od && k < q.do);
 // Stojące kawałki odcinka [od, do] w metrach od jego początku.
 export const stojace = (i) => { const { n, M } = przesla(i), o = []; for (let k = 0; k < n; k++) if (!otwarte(i, k)) { const q = o.at(-1); if (q && Math.abs(q[1] - k * M) < 1e-6) q[1] = (k + 1) * M; else o.push([k * M, (k + 1) * M]); } return o; };
