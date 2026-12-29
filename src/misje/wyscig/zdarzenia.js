@@ -21,10 +21,10 @@ export const ZDARZENIA = [
   { id: 'kartony', s: 962, omija: -2.0, aktorzy: [...Array.from({ length: 9 }, (_, i) => ({ co: 'karton', k: [[-9, (i % 2) * 0.3, -0.2 + (i % 3) * 0.62], [9, (i % 2) * 0.3, -0.2 + (i % 3) * 0.62]], h: 0.26 + Math.floor(i / 3) * 0.5, w: 0.5 })), os('idle', [[-9, 1.2, -3.4], [9, 1.2, -3.4]], { stoi: 'gape', ziarno: 0.66, krzyk: ['Ja to dopiero ułożyłem!'] })] },
   { id: 'rura', s: 1091, omija: 1.3, aktorzy: [os('walkBag', [[-6, 0, -5.8], [0, 0, -0.9], [2, 0, -0.9], [7, 0, -4]], { robotnik: true, ziarno: 0.52, krzyk: ['Tu się buduje, a nie jeździ!'] }), os('shoo', [[-9, 8, 2.1], [9, 8, 2.1]], { robotnik: true, stoi: 'shoo', ziarno: 0.77, krzyk: ['Kask! Gdzie kask?!', 'Wypad z budowy!'] })] },
   // `kat`: ulica biegnie skosem do trasy, więc klatki są w jej osiach: [czas, metry wzdłuż ulicy, metry w prawo od jej środka].
-  { id: 'ulica', s: 1176, kat: 168, omija: 0, aktorzy: [auto('suv', [[-4, -34, 1.5], [-0.9, 4.5, 1.5], [1.6, 34, 1.5]], { klakson: -1.4 }), auto('hatchback', [[-4, 34, -1.7], [-1.2, 7.6, -1.7], [-0.4, 5.4, -1.7], [2.2, 5.4, -1.7], [6, -34, -1.7]], { klakson: -0.8, swiatla: true })] },
+  { id: 'ulica', s: 1176, kat: 168, omija: 0, aktorzy: [auto('suv', [[-4, -34, 1.5], [-0.9, 4.5, 1.5], [1.6, 34, 1.5]], { klakson: -1.4 }), auto('hatchback', [[-4, 34, -1.7], [-1.2, 10.8, -1.7], [-0.4, 8.8, -1.7], [2.2, 8.8, -1.7], [6, -34, -1.7]], { klakson: -0.8, swiatla: true })] },
   { id: 'meta', s: 1234, omija: 0, aktorzy: [[-3.6, 1], [-3.2, -1.4], [3.1, 0.4], [3.4, -2.2], [-3.4, 3.4], [3.3, 3]].map(([off, ds], i) => os('idle', [[-9, ds, off], [9, ds, off]], { stoi: ['clap', 'shout', 'clap', 'photo', 'shout', 'clap'][i], ziarno: 0.12 + i * 0.137, twardy: true, krzyk: ['Dawaj, Oskar!', 'OSKAR! OSKAR!', 'Cisnij!'] })) },
 ];
-export const OMIJA = ZDARZENIA.map((z) => ({ s: z.s, off: z.omija }));
+export const OMIJA = [...ZDARZENIA.map((z) => ({ s: z.s, off: z.omija })), { s: 353, off: -1.2 }, { s: 402, off: 1.4 }, { s: 1058, off: -1.7 }].sort((a, b) => a.s - b.s); // trzy ostatnie: stały mebel, róg wieży i słupek na samej osi
 const WCZESNIEJ = 7; // s: tyle przed dojazdem gracza zaczyna się numer
 // Pozycja aktora w chwili t.
 export function wChwili(k, t) { let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const a = k[i], b = k[min(k.length - 1, i + 1)], u = clamp((t - a[0]) / max(0.01, b[0] - a[0])); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; }
@@ -34,7 +34,7 @@ let los = 7; const rnd = () => (los = (los * 16807) % 2147483647) / 2147483647;
 export class Rezyser {
   // wolne(x, z) → czy da się tam stać; zdarza(co, dane): krzyk, klakson, szyba, karton, styk, golebie
   constructor({ wolne = () => true, zdarza = () => {} } = {}) {
-    this.zdarza = zdarza; this.zd = ZDARZENIA.map((z) => ({ ...z, t: -99, gra: false, po: false, l: z.aktorzy.map((a, i) => ({ ...a, z, i, live: false, x: 1e6, z_: 1e6 })) })); this.wolne = wolne; this.tlo(); this.aktorzy = [...this.zd.flatMap((z) => z.l), ...this.przechodnie]; this.zeruj();
+    this.zdarza = zdarza; this.zd = ZDARZENIA.map((d) => { const z = { ...d, t: -99, gra: false, po: false }; z.l = d.aktorzy.map((a, i) => ({ ...a, z, i, live: false, x: 1e6, z_: 1e6 })); return z; }); this.wolne = wolne; this.tlo(); this.aktorzy = [...this.zd.flatMap((z) => z.l), ...this.przechodnie]; this.zeruj();
   }
   // Statyści w tle: idą brzegiem trasy, każdy ma swój odcinek; ruszają, gdy gracz jest 90 m przed nimi.
   tlo() {

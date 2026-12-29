@@ -7,6 +7,7 @@ const P = Array.from({ length: N }, (_, i) => ({ x: OS[i * 4] / 10, z: OS[i * 4 
 P.forEach((p, i) => { const a = P[max(0, i - 1)], b = P[min(N - 1, i + 1)]; p.a = atan2(b.z - a.z, b.x - a.x); });
 P.forEach((p, i) => { const a = P[max(0, i - 2)], b = P[min(N - 1, i + 2)]; p.k = wrap(b.a - a.a) / ((min(N - 1, i + 2) - max(0, i - 2)) * KROK); }); // krzywizna: + w prawo
 export const DL = (N - 1) * KROK;
+export const START_S = 32; // wcześniej trasa przecina płytkie niecki Zagrody, więc linia startu jest za nimi
 export const META = DL - 9; // za metą zostaje kawałek na hamowanie
 // Punkt trasy: { x, z, ang, k krzywizna, l, r wolne miejsce w lewo i w prawo }.
 export function punkt(s, off = 0) { const f = max(0, min(N - 1.001, s / KROK)), i = floor(f), t = f - i, a = P[i], b = P[i + 1], ang = a.a + wrap(b.a - a.a) * t, m = (k) => a[k] + (b[k] - a[k]) * t, za = s < 0 ? s : s > DL ? s - DL : 0; return { x: m('x') - sin(ang) * off + cos(ang) * za, z: m('z') + cos(ang) * off + sin(ang) * za, ang, k: m('k'), l: m('l'), r: m('r') }; }
