@@ -20,7 +20,7 @@ export function createHud({ onTime, onFly, onGraphics, onStart }) {
   return {
     root, canvas: $('.map canvas'),
     help: (open) => root.classList.toggle('helping', open ?? !root.classList.contains('helping')),
-    chwyt(t, sub = '') { if (lap.hidden !== !t) lap.hidden = !t; if (t) { set(lap.firstChild, t); set(lap.lastChild, sub); } }, // co można złapać; null chowa
+    chwyt(t, sub = '', gora = false) { lap.classList.toggle('gora', gora); /* na hulajnodze dół ekranu zajmuje licznik */ if (lap.hidden !== !t) lap.hidden = !t; if (t) { set(lap.firstChild, t); set(lap.lastChild, sub); } }, // co można złapać; null chowa
     setTime: (label) => set($('.time'), label),
     setMode: (flying, y, board) => set($('.fly'), board ? 'Na desce' : flying ? `Lot, ${Math.round(y)} m` : 'Pieszo'),
     setStreet: (name) => { set($('.sign'), name); $('.sign').hidden = !name; },
