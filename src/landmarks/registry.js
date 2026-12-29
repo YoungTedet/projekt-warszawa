@@ -1,4 +1,5 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
+import { przerwyFangora } from './fangora.js';
 import { autoGrat, zwolnijLokal } from './autograt.js';
 import { baked, zwolnijBaked } from './baked.js';
 import { Places } from '../audio-places.js';
@@ -95,6 +96,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(zloteTarasy.osm[0])) furnishTarasy(city); // zagłębiony plac przed szklanym dachem
   if (byGroup.has(palacKultury.osm[0])) furnishKino(city); // kino letnie „Odlot” na południe od Pałacu
   if (byGroup.has(palacKultury.osm[0])) furnishZnaki(city); // ławka, drogowskazy i tablice ze spacerów
+  if (byGroup.has(palacKultury.osm[0])) przerwyFangora(city); // żywopłoty przy ul. Fangora z przejściami co 3 m
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków
