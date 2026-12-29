@@ -129,6 +129,7 @@ const SIMPLE = { hydrant: readyWall('hydrant', BUILD.hydrant(), null, 'zeliwo'),
 const FRAMES = ['#1b1c1f', '#2a3550', '#7a1f22', '#c9cbca', '#2f5a4a', '#8a6a35', '#3b3d42'].map((c) => new THREE.Color(c)), RENT = new THREE.Color('#d8dfe2');
 const FLEET = [[0.10, 0.42, 0.20], [0.62, 0.50, 0.04], [0.60, 0.12, 0.05]]; // hulajnogi trzech zmyślonych wypożyczalni
 const pick = (x, z, n) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % n;
+export const flota = (x, z) => `#${new THREE.Color().setRGB(...FLEET[pick(x / 9, z / 9, 3)]).getHexString()}`; // barwa wypożyczalni, do której należy hulajnoga (src/player/najem.js)
 
 export function buildStreet(tile, streets = []) {
   if (typeof document === 'undefined') return [];

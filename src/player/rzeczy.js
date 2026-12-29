@@ -49,18 +49,23 @@ export class Rzeczy {
         if (lezy) { const z = h.om; h.kat = LEZY; h.om = -z * 0.2; this.on('upadła', h, { v: Math.min(1, z / 7) }); if (z < 1.6) { h.om = 0; h.stan = 'ślizg'; } }
       }
       const leci = Math.hypot(h.vx, h.vz); if (leci > 0 || h.va) { // sunie po chodniku, dopóki nie wytraci pędu
-        const X = h.x + h.vx * dt, Z = h.z + h.vz * dt; if (this.world.hits(X, Z, h.y, 0.22, 0.3, 0, 0.1)) { h.vx *= -0.2; h.vz *= -0.2; } else { h.x = X; h.z = Z; }
+        const X = h.x + h.vx * dt, Z = h.z + h.vz * dt; if (this.world.hits(X, Z, h.y, 0.22, 0.3, 0, 0.1)) { h.vx *= -0.2; h.vz *= -0.2; } else { h.x = X; h.z = Z; if (h.poza) h.y = Math.max(h.y - 4 * dt, this.world.floor(X, Z, h.y, 0.3)); /* zostawiona na schodach zsuwa się w dół */ }
         const tarcie = Math.max(0, 1 - ((h.kat > 1 ? 5.5 : 2) * dt) / Math.max(leci, 0.01)); h.vx *= tarcie; h.vz *= tarcie; h.a += h.va * dt; h.va *= Math.exp(-dt * 3); if (Math.abs(h.va) < 0.02) h.va = 0; h.ver++;
       }
       if (h.stan === 'ślizg' && Math.hypot(h.vx, h.vz) < 0.02 && !h.va) { h.vx = h.vz = 0; h.stan = 'leży'; h.od = this.t; h.lezaca = null; this.on('leży', h); }
+      if (h.stan === 'stoi' && h.poza && this.t - h.od > PORZADEK.czas * 4 && Math.hypot((me?.x ?? h.x) - h.x, (me?.z ?? h.z) - h.z) > PORZADEK.daleko && !this.widac?.(h.x, h.z)) this.wstan(h); // obsługa wypożyczalni odwozi ją na miejsce
       if (h.stan === 'leży') {
         const d = me ? Math.hypot(me.x - h.x, me.z - h.z) : 0;
-        if (!h.lezaca && d > 1.7) { const nx = -Math.sin(h.a) * h.strona * 0.5, nz = Math.cos(h.a) * h.strona * 0.5, r = { x: h.x + nx, z: h.z + nz, a: h.a, len: 1, w: 0.9 }; h.lezaca = { id: 'mebel', y0: 0, y1: 0.2, rings: [rogi(r)] }; this.world.add(h.lezaca); } // można ją przeskoczyć
+        if (!h.lezaca && d > 1.7) { const nx = -Math.sin(h.a) * h.strona * 0.5, nz = Math.cos(h.a) * h.strona * 0.5, r = { x: h.x + nx, z: h.z + nz, a: h.a, len: 1, w: 0.9 }; h.lezaca = { id: 'mebel', y0: h.y || 0, y1: (h.y || 0) + 0.2, rings: [rogi(r)] }; this.world.add(h.lezaca); } // można ją przeskoczyć
         if (this.t - h.od > PORZADEK.czas && d > PORZADEK.daleko && !(this.widac?.(h.x, h.z))) this.wstan(h);
       }
     }
   }
-  wstan(h) { if (h.lezaca) h.lezaca.off = true; h.lezaca = null; [h.x, h.z, h.a] = h.dom; Object.assign(h, { stan: 'stoi', kat: 0, om: 0, vx: 0, vz: 0, va: 0, ver: h.ver + 1 }); h.solid.off = false; this.ruch.delete(h); this.on('stoi', h); }
+  // Wypożyczona hulajnoga (src/player/najem.js): znika z chodnika, a po zejściu stoi tam, gdzie ją zostawiono, i znowu da się ją przewrócić.
+  najblizsza(x, z, y = 0, r = 1.5) { let best = null, top = r; for (const h of this.hulajnogi) { if ((h.stan !== 'stoi' && h.stan !== 'leży') || Math.abs(h.x - x) > r + 1 || Math.abs(h.z - z) > r + 1 || Math.abs((h.y || 0) - y) > 0.6) continue; const d = odRzeczy(h, x, z).d; if (d < top) { top = d; best = h; } } return best; }
+  wypozycz(h) { h.wlasna ??= h.solid; h.solid.off = true; if (h.lezaca) h.lezaca.off = true; h.lezaca = null; this.ruch.delete(h); Object.assign(h, { stan: 'jedzie', kat: 0, om: 0, vx: 0, vz: 0, va: 0, ver: h.ver + 1 }); }
+  zostaw(h, x, z, y, a) { const s = { id: 'mebel', y0: y, y1: y + h.h, rings: [rogi(h, x, z, a)] }; this.world.add(s); Object.assign(h, { x, z, y, a, solid: s, stan: 'stoi', poza: true, od: this.t, ver: h.ver + 1 }); this.ruch.add(h); }
+  wstan(h) { if (h.lezaca) h.lezaca.off = true; h.lezaca = null; if (h.poza) { h.solid.off = true; h.solid = h.wlasna; h.poza = h.oplacona = false; h.y = 0; } [h.x, h.z, h.a] = h.dom; Object.assign(h, { stan: 'stoi', kat: 0, om: 0, vx: 0, vz: 0, va: 0, ver: h.ver + 1 }); h.solid.off = false; this.ruch.delete(h); this.on('stoi', h); }
 
   // ---------- ławki i płyty ----------
   // Czego dosięga gracz: najbliższa rzecz przed nim. Zwraca { r, zajeta } albo null.

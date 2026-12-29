@@ -21,7 +21,7 @@ export function createHud({ onStart }) {
   return {
     root, canvas: $('.map canvas'),
     help: (open) => root.classList.toggle('helping', open ?? !root.classList.contains('helping')),
-    chwyt(t, sub = '') { if (lap.hidden !== !t) lap.hidden = !t; if (t) { podpowiedz(lap.firstChild, t); set(lap.lastChild, sub); } }, // co można złapać; null chowa
+    chwyt(t, sub = '', gora = false) { lap.classList.toggle('gora', gora); /* na hulajnodze dół ekranu zajmuje licznik */ if (lap.hidden !== !t) lap.hidden = !t; if (t) { podpowiedz(lap.firstChild, t); set(lap.lastChild, sub); } }, // co można złapać; null chowa
     setStreet: (name) => { set($('.sign'), name); $('.sign').hidden = !name; },
   };
 }

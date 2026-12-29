@@ -35,9 +35,9 @@ export class RzeczyWidok {
   update(dt) {
     let cien = false; for (const r of this.model.plyty) { if (r.stan === 'stoi' && (r.pokaz ?? r.y) > r.y + 1e-3) { r.spada = (r.spada ?? 0) + 9.8 * dt; r.pokaz = Math.max(r.y, r.pokaz - r.spada * dt); if (r.pokaz === r.y) { r.spada = 0; this.model.on('spadła', r); } r.ver++; } else if (r.stan === 'niesie') { r.pokaz = 0.62; r.spada = 0; } else if (r.byla !== r.ver) r.pokaz = r.y; if (r.byla !== r.ver) { this.ustawPlyte(r); cien = true; if (r.stan === 'stoi') przykryj(); } }
     for (const r of [...this.model.hulajnogi, ...this.model.chwytne]) {
-      if (r.typ === 'płyta' || r.byla === r.ver || (r.byla === undefined && !r.ver)) continue; if (r.typ === 'hulajnoga' && r.stan === 'stoi') { this.oddaj(r); r.byla = r.ver; continue; }
+      if (r.typ === 'płyta' || r.byla === r.ver || (r.byla === undefined && !r.ver)) continue; if (r.typ === 'hulajnoga' && r.stan === 'stoi' && !r.poza) { this.oddaj(r); r.byla = r.ver; continue; }
       const q = this.mam.get(r) ?? this.zabierz(r); if (!q) { if ((this.bezWzoru.get(r) ?? 0) > 200) r.byla = r.ver; continue; }
-      O.position.set(r.x, r.y + (r.stan === 'niesie' ? 0.035 : 0), r.z); O.quaternion.setFromAxisAngle(Y, -r.a); if (r.typ === 'hulajnoga') { const s = r.strona ?? 1; O.quaternion.multiply(Q.setFromAxisAngle(X, s * r.kat)); O.position.y += 0.03 * Math.sin(r.kat); } O.scale.set(q.sx, 1, 1); O.updateMatrix(); q.m.setMatrixAt(q.nr, O.matrix); q.m.instanceMatrix.needsUpdate = true; r.byla = r.ver; cien = true;
+      O.position.set(r.x, r.y + (r.stan === 'niesie' ? 0.035 : 0), r.z); O.quaternion.setFromAxisAngle(Y, -r.a); if (r.typ === 'hulajnoga') { const s = r.strona ?? 1; O.quaternion.multiply(Q.setFromAxisAngle(X, s * r.kat)); O.position.y += 0.03 * Math.sin(r.kat); } if (r.stan === 'jedzie') O.scale.setScalar(0); else O.scale.set(q.sx, 1, 1); O.updateMatrix(); q.m.setMatrixAt(q.nr, O.matrix); q.m.instanceMatrix.needsUpdate = true; r.byla = r.ver; cien = true;
     }
     if (cien) this.sky.touch();
   }
