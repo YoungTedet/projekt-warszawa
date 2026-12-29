@@ -12,13 +12,13 @@ const PAL = [['#f4f0e4', '#c23a2e'], ['#fff6c9', '#1c2f5c'], ['#f7f7f3', '#1f5a3
 const col = (g, h) => paint(g, ...new THREE.Color(h).toArray());
 
 export class Transparenty {
-  constructor(scene) {
-    this.root = new THREE.Group(); this.root.name = 'protest: rzeczy'; this.root.userData.place = 'both'; scene.add(this.root); this.v = [0, 0, 0]; this.o = new THREE.Object3D(); this.klatki = clipTexture().image;
+  // tuba: megafon z zestawu „plan” (Poly Haven, CC0), ten sam, który trzyma reżyser w „Statyście”.
+  constructor(scene, tuba) {
+    this.megafon = new THREE.Mesh(tuba.g, tuba.m); this.megafon.scale.setScalar(tuba.s); this.root = new THREE.Group(); this.root.name = 'protest: rzeczy'; this.root.userData.place = 'both'; scene.add(this.root); this.v = [0, 0, 0]; this.o = new THREE.Object3D(); this.klatki = clipTexture().image;
     this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.g = this.cv.getContext('2d'); this.mapa = new THREE.CanvasTexture(this.cv); this.mapa.colorSpace = THREE.SRGBColorSpace; this.mapa.anisotropy = 8; this.g.fillStyle = '#fff'; this.g.fillRect(0, 0, W, H); SMIESZNE.forEach((t, i) => this.komorka(3 + i, t)); KONTRY.forEach((t, i) => this.komorka(12 + i, t, ['#1d1d1f', '#f4f0e4']));
     this.kije = signs(this.mapa, ILE, true, { W, H, CW, CH, bialy: [3.5 * CW, 3.5 * CH] }); this.kije.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.bc = document.createElement('canvas'); this.bc.width = 2048; this.bc.height = 512; this.bt = new THREE.CanvasTexture(this.bc); this.bt.colorSpace = THREE.SRGBColorSpace; this.bt.anisotropy = 8;
     { const przod = new THREE.PlaneGeometry(1, 1, 24, 2).rotateY(PI / 2), tyl = new THREE.PlaneGeometry(1, 1, 24, 2).rotateY(-PI / 2).translate(-0.01, 0, 0); this.baner = new THREE.Mesh(mergeGeometries([przod, tyl]), new THREE.MeshLambertMaterial({ map: this.bt })); this.kij = [0, 1].map(() => new THREE.Mesh(made('drewno', col(cyl(0.016, 0.016, 1.5, 8, 0, 0, 0), '#b08a5c')), propMaterial)); this.baza = Float32Array.from(this.baner.geometry.attributes.position.array); }
-    this.megafon = new THREE.Mesh(mergeGeometries([made('plastik', col(new THREE.CylinderGeometry(0.095, 0.03, 0.2, 20, 1, true).rotateZ(-PI / 2).translate(0.13, 0, 0), '#e9e6dc')), made('plastik', col(new THREE.CylinderGeometry(0.03, 0.035, 0.09, 16).rotateZ(-PI / 2), '#c23a2e')), made('plastik', col(new THREE.CylinderGeometry(0.088, 0.028, 0.19, 20, 1, false).rotateZ(-PI / 2).translate(0.124, 0, 0), '#2a2b2e')), made('plastik', col(new THREE.BoxGeometry(0.028, 0.11, 0.024).translate(0, -0.07, 0), '#2a2b2e'))].map((g) => (g.index ? g.toNonIndexed() : g))), propMaterial);
     this.beben = new THREE.Mesh(mergeGeometries([made('lakier', col(cyl(0.19, 0.19, 0.22, 24, 0, 0, 0), '#c23a2e')), made('plotno', col(cyl(0.186, 0.186, 0.006, 24, 0, 0.113, 0), '#f1eee5')), made('stal', col(cyl(0.196, 0.196, 0.018, 24, 0, 0.1, 0), '#c9ccce')), made('stal', col(cyl(0.196, 0.196, 0.018, 24, 0, -0.1, 0), '#c9ccce'))].map((g) => (g.index ? g.toNonIndexed() : g))), propMaterial);
     ['kije', 'baner', 'megafon', 'beben'].forEach((k) => { const m = this[k]; m.name = `protest ${k}`; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.root.add(m); }); for (const m of this.kij) { m.frustumCulled = false; m.castShadow = true; this.root.add(m); } this.baner.visible = this.megafon.visible = this.beben.visible = false; this.kije.count = 0; this.szer = 0;
   }
@@ -43,8 +43,6 @@ export class Transparenty {
     const q = K.na(K.S - PIERWSZY + 0.42, (this.q ??= {})), P = (this.poz ??= { x: q.x, z: q.z, ang: q.ang }), k = 1 - Math.exp(-dt * 5), d = Math.atan2(sin(q.ang - P.ang), cos(q.ang - P.ang)); P.x += (q.x - P.x) * k; P.z += (q.z - P.z) * k; P.ang += d * k; let y = 0; for (const p of pierwsi) y += (p.y || 0) / pierwsi.length; const B = this.baner, ruch = K.v > 0.2 ? 1 : 0.35; B.position.set(P.x, y + 1.18, P.z); B.rotation.set(0, -P.ang, 0); B.scale.set(1, WYS, sz); const A = B.geometry.attributes.position, b = this.baza; for (let i = 0; i < A.count; i++) { const z = b[i * 3 + 2], w = 1 - (2 * z) ** 2; A.setX(i, b[i * 3] + w * (0.05 + 0.05 * ruch * sin(t * 3.1 + z * 9) + 0.025 * ruch * sin(t * 5.3 - z * 17 + b[i * 3 + 1] * 3))); } A.needsUpdate = true; B.geometry.computeVertexNormals();
     this.kij.forEach((m, i) => { const s = (i ? 1 : -1) * (sz / 2); m.position.set(P.x - sin(P.ang) * s, y + 0.98, P.z + cos(P.ang) * s); });
   }
-  // Megafon przy ustach albo przy piersi; punkt i kierunek podaje misja.
-  mow(p, ang, pochyl, on) { const m = this.megafon; m.visible = on; if (on) { m.position.set(...p); m.rotation.set(0, -ang, pochyl, 'YXZ'); } }
   bij(p, ang, on) { const m = this.beben; m.visible = on; if (on) { m.position.set(...p); m.rotation.set(0, -ang, -0.3, 'YXZ'); } }
   chowaj() { this.kije.count = 0; for (const m of [this.baner, this.megafon, this.beben, ...this.kij]) m.visible = false; this.poz = null; }
 }
