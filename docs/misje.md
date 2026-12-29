@@ -130,7 +130,9 @@ Pliki w `src/misje/randka/`: `drzewko.js` (teksty), `zasady.js` (co robi wybór,
 
 Osoby są w `STALI`: `gracjan`, `lucja` (A03), `kelner`, `magda`, `piekarz`, `piekarka`. Lokal stoi przy Żurawiej 32/34, bo prawdziwy Baken (Żurawia 6/12) leży poza mapą; wystrój jest wymyślony, na podstawie opisu w prasie (otwarta kuchnia, obsługa w białych koszulkach).
 
-Sprawdzone gotowe rozwiązania: silniki dialogów (ink, YarnBound) dawałyby to samo co jeden plik z drzewkiem, a doszłaby biblioteka; TalkingHead (mimika) wymaga postaci z kształtami twarzy, których nasze nie mają. Krzesło, tablica, filiżanki, croissanty, ciasto i rośliny to gotowe modele Poly Haven (`docs/modele.md`). Głosów jeszcze nie ma, są napisy.
+Sprawdzone gotowe rozwiązania: silniki dialogów (ink, YarnBound) dawałyby to samo co jeden plik z drzewkiem, a doszłaby biblioteka; TalkingHead (mimika) wymaga postaci z kształtami twarzy, których nasze nie mają. Krzesło, tablica, filiżanki, croissanty, ciasto i rośliny to gotowe modele Poly Haven (`docs/modele.md`).
+
+**Głosy** (wybór Tadeusza z 29.12.2026, ElevenLabs, model eleven_v4): Gracjan to Igor, Łucja Kinga, kelner Matt, Oskar Wiktor, a Magdę (pięć kwestii) czyta Nikola. Nagrania leżą w `glosy/randka/`, a `do-nagrania.json` obok ma dla każdej kwestii tekst do syntezatora ze wskazówkami, `opis.json` długości i uwagi. Odtwarza je `src/audio/kwestie.js` (wspólne dla misji): nazwa pliku to skrót treści (`nazwa()`), więc po zmianie tekstu w `drzewko.js` kwestia idzie na samych napisach, a `npm run test:randka` wypisze, co nagrać od nowa. Usta idą z głośnością nagrania (`Postac.nagranie`), przechodnie cichną (`mixer.scena()`), SMS-y i opisy nie mają głosu. Następna misja: własny `import.meta.glob` jak w `randka/nagrania.js`, potem `gotuj()`, `czekaj()`, `graj()` i `cicho()`.
 
 ## 5. Nagraj mi to (misja poboczna)
 
