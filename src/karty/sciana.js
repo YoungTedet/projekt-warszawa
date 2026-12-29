@@ -11,7 +11,7 @@ export class Sciana {
     Object.assign(this, { okno, ruszaj, html, klasa, jasnosc, ids, blok: [], ramka: [0, 0, 0, 0], gdzie: new Map(), kafle: new Map(), wybrany: null, ukryte: new Set() });
     this.cel = { x: 0, y: 0, s: 1, w: 0, dx: 0, dy: 0 }; this.poz = { ...this.cel }; this.v = { x: 0, y: 0, s: 0, w: 0, dx: 0, dy: 0 }; this.patrz = [0, 0]; this.prz = [0, 0]; this.wolna = false; this.zegar = 0;
     const s = (this.el = document.createElement('div')); s.className = 'al-sciana'; okno.append(s); this.pasy = []; this.blask = s.appendChild(document.createElement('i')); this.blask.className = 'al-blask';
-    for (const id of ids) { const k = document.createElement('div'); k.className = 'al-k'; k.dataset.id = id; k.innerHTML = html(id); s.append(k); this.kafle.set(id, { el: k, html: k.innerHTML, k: '', o: -1, wid: true }); }
+    for (const id of ids) { const k = document.createElement('div'); k.className = 'al-k'; k.dataset.id = id; const h = html(id), tr = document.createElement('div'); tr.className = 'al-tr'; tr.innerHTML = h; k.append(tr); s.append(k); this.kafle.set(id, { el: k, tr, html: h, k: '', o: -1, wid: true }); }
   }
   // Wymiary z okna: domyślnie mieści się ok. pięciu rzędów.
   rozmiar() {
@@ -36,11 +36,11 @@ export class Sciana {
     for (const [id, K] of this.kafle) { const [c, r] = this.gdzie.get(id) ?? [0, 0], d = Math.hypot(c - this.poz.x, r - this.poz.y); if (ruch) K.el.style.setProperty('--zw', `${Math.min(420, d * 38).toFixed(0)}ms`); K.c = c; K.r = r; K.el.style.transform = this.miejsce(c, r, id === this.wybrany ? this.w * 0.22 : 0); } this.widocznosc(true); this.swiec();
   }
   // Kafelki po zmianie kolekcji albo talii; podmienia tylko to, co się zmieniło.
-  odswiez() { for (const [id, K] of this.kafle) { const h = this.html(id); if (h !== K.html) K.el.innerHTML = K.html = h; } this.swiec(); }
+  odswiez() { for (const [id, K] of this.kafle) { const h = this.html(id); if (h !== K.html) K.tr.innerHTML = K.html = h; } this.swiec(); }
   // Jasność kafelków i światło za wybranym.
   swiec() {
     const w = this.wybrany && this.gdzie.get(this.wybrany), B = (this.wBloku = new Set(this.blok));
-    for (const [id, K] of this.kafle) { const d = w ? Math.hypot(K.c - w[0], K.r - w[1]) : Infinity, o = this.ukryte.has(id) ? 0 : this.jasnosc(id, id === this.wybrany ? 0 : d, B.has(id)), k = `al-k ${this.klasa(id)}${id === this.wybrany ? ' tu' : ''}${B.has(id) ? '' : ' al-poza'}`; if (K.o !== o) K.el.style.opacity = K.o = o; if (K.k !== k) K.el.className = K.k = k; }
+    for (const [id, K] of this.kafle) { const d = w ? Math.hypot(K.c - w[0], K.r - w[1]) : Infinity, o = this.ukryte.has(id) ? 0 : this.jasnosc(id, id === this.wybrany ? 0 : d, B.has(id)), k = `al-k ${this.klasa(id)}${id === this.wybrany ? ' tu' : ''}${B.has(id) ? '' : ' al-poza'}`; if (K.o !== o) K.tr.style.opacity = K.o = o; if (K.k !== k) K.el.className = K.k = k; }
     const b = this.blask.style; if (w) { b.transform = this.miejsce(w[0], w[1], -this.w * 0.3); b.setProperty('--blask', BLASK[KARTY[this.wybrany].r]); } b.opacity = w && !this.ukryte.has(this.wybrany) ? 1 : 0;
   }
   // ---------- wybór ----------
@@ -82,6 +82,6 @@ export class Sciana {
   // Fala od wybranego miejsca: wejście („wejscie”) albo błysk po ładnej karcie.
   fala(id = null, { wejscie = false } = {}) {
     if (!this.ruszaj) return; const [c0, r0] = id ? this.gdzie.get(id) : [this.cel.x, this.cel.y];
-    for (const K of this.kafle.values()) { if (!K.wid || !K.o) continue; const d = Math.hypot(K.c - c0, K.r - r0), T = this.miejsce(K.c, K.r, 0); if (wejscie) K.el.animate([{ opacity: 0, transform: this.miejsce(c0 + (K.c - c0) * 1.35, r0 + (K.r - r0) * 1.35, this.w * 2.4) }, { opacity: K.o, transform: K.el.style.transform }], { duration: 760, delay: 60 + d * 55, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }); else if (d > 0.1) K.el.animate([{ transform: T, opacity: K.o }, { transform: this.miejsce(K.c, K.r, this.w * 0.42 / (1 + d * 0.3)), opacity: Math.min(1, K.o + 0.45), offset: 0.35 }, { transform: T, opacity: K.o }], { duration: 620, delay: d * 60, easing: 'ease-in-out' }); }
+    for (const K of this.kafle.values()) { if (!K.wid || !K.o) continue; const d = Math.hypot(K.c - c0, K.r - r0), T = this.miejsce(K.c, K.r, 0); if (wejscie) K.el.animate([{ opacity: 0, transform: this.miejsce(c0 + (K.c - c0) * 1.35, r0 + (K.r - r0) * 1.35, this.w * 2.4) }, { opacity: 1, transform: K.el.style.transform }], { duration: 760, delay: 60 + d * 55, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }); else if (d > 0.1) K.el.animate([{ transform: T, opacity: K.o }, { transform: this.miejsce(K.c, K.r, this.w * 0.42 / (1 + d * 0.3)), opacity: Math.min(1, K.o + 0.45), offset: 0.35 }, { transform: T, opacity: K.o }], { duration: 620, delay: d * 60, easing: 'ease-in-out' }); }
   }
 }
