@@ -1,0 +1,790 @@
+{
+ "misja": "Szachista",
+ "data": "2026-12-29",
+ "model": "eleven_v4",
+ "ustawienia": {
+  "stability": 0.35,
+  "similarity_boost": 0.75,
+  "language_code": "pl"
+ },
+ "glosy": {
+  "Tentacion X": [
+   "Dawid - Upbeat, Natural and Direct",
+   "jFuC9cNVx2OxelAYNQBf"
+  ],
+  "Jonasz": [
+   "Jakub - Laid-back and Charismatic",
+   "fLZhk4WU3IP6iEe0HEPQ"
+  ],
+  "Oskar": [
+   "Wiktor - Hoarse and Moody",
+   "Mmjvne5i15kUnfr4fQF3"
+  ]
+ },
+ "format": "mono, 44,1 kHz, mp3 64 kb/s; mowa −19 LUFS, ściszona (118) −24, krzyk −16",
+ "kredyty_razem": 1875,
+ "sekundy_razem": 299,
+ "uwagi": [
+  "zgodnosc_slow: podobieństwo liter tekstu i zapisu lokalnego faster-whisper large-v3-turbo; „Czad” zamiast „Czat” i „Oskar” zamiast „Oskaaar” obniżają wynik.",
+  "kredyty_razem nie obejmuje 415 kredytów na próbki; kwestie z polem z_probki wzięte z próbek.",
+  "27: początek brzmi jak „No jak” zamiast „To jak”. 21: przed „Mat” krótkie prychnięcie.",
+  "f0_hz: mediana wysokości głosu; przy bardzo krótkich kwestiach bywa niedokładna albo pusta."
+ ],
+ "pliki": [
+  {
+   "nr": "01",
+   "plik": "o-0fdrb1u.mp3",
+   "postac": "Oskar",
+   "sekundy": 9.6,
+   "kredyty": 80,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 148
+  },
+  {
+   "nr": "02",
+   "plik": "t-114ggc9.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.79,
+   "kredyty": 0,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 193,
+   "z_probki": "t2-02"
+  },
+  {
+   "nr": "03",
+   "plik": "o-1d2p4gj.mp3",
+   "postac": "Oskar",
+   "sekundy": 4.69,
+   "kredyty": 38,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 172
+  },
+  {
+   "nr": "04",
+   "plik": "t-15ss3o8.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 7.3,
+   "kredyty": 48,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.99,
+   "f0_hz": 195
+  },
+  {
+   "nr": "05",
+   "plik": "o-0wn248h.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.36,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120
+  },
+  {
+   "nr": "06",
+   "plik": "t-1po1x26.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 6.8,
+   "kredyty": 36,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 158
+  },
+  {
+   "nr": "07",
+   "plik": "o-0gcv48u.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.65,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 208
+  },
+  {
+   "nr": "08",
+   "plik": "t-1xvjiad.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 7.02,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": "10",
+   "plik": "t-0kooh3p.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 6.94,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 168
+  },
+  {
+   "nr": "11",
+   "plik": "t-0ldzv2q.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.84,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 152
+  },
+  {
+   "nr": "12",
+   "plik": "t-13cfsf8.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 3.72,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 147
+  },
+  {
+   "nr": "13",
+   "plik": "o-0lltlk5.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.53,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 145
+  },
+  {
+   "nr": "14",
+   "plik": "t-0orf5ql.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.24,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 195
+  },
+  {
+   "nr": "15",
+   "plik": "o-0upplwm.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.71,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 205
+  },
+  {
+   "nr": "16",
+   "plik": "t-1eads0i.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.22,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 133
+  },
+  {
+   "nr": "20",
+   "plik": "t-0sit0fp.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.29,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.96,
+   "f0_hz": 117
+  },
+  {
+   "nr": "21",
+   "plik": "o-1adkchy.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.93,
+   "kredyty": 5,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.55,
+   "f0_hz": 114
+  },
+  {
+   "nr": "22",
+   "plik": "t-1pm2v45.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.59,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 155
+  },
+  {
+   "nr": "23",
+   "plik": "o-1m6mbsd.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.52,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": "24",
+   "plik": "t-0qt8dfl.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 1.28,
+   "kredyty": 0,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 128,
+   "z_probki": "t2-24"
+  },
+  {
+   "nr": "25",
+   "plik": "o-1mmvyf1.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.28,
+   "kredyty": 9,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 121
+  },
+  {
+   "nr": "26",
+   "plik": "t-0phhfz2.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 2.33,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 165
+  },
+  {
+   "nr": "27",
+   "plik": "o-1hjkfz7.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.25,
+   "kredyty": 28,
+   "podejscia": 2,
+   "zgodnosc_slow": 0.94,
+   "f0_hz": 178
+  },
+  {
+   "nr": "28",
+   "plik": "t-1aulz52.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.55,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 144
+  },
+  {
+   "nr": "29",
+   "plik": "o-135u9hs.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.42,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 139
+  },
+  {
+   "nr": "30",
+   "plik": "t-1g95651.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.89,
+   "kredyty": 0,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 213,
+   "z_probki": "t2-30"
+  },
+  {
+   "nr": "31",
+   "plik": "o-1n42x5z.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.64,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 142
+  },
+  {
+   "nr": "32",
+   "plik": "o-1xm8o9y.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.15,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 127
+  },
+  {
+   "nr": "33",
+   "plik": "t-14a0nf5.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.0,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 128
+  },
+  {
+   "nr": "34",
+   "plik": "t-1lgrlzf.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.3,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 133
+  },
+  {
+   "nr": "35",
+   "plik": "t-1x4dhtq.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.34,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 165
+  },
+  {
+   "nr": "36",
+   "plik": "o-0u937wc.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.88,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 208
+  },
+  {
+   "nr": "40",
+   "plik": "t-16fvrt6.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 7.24,
+   "kredyty": 46,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 170
+  },
+  {
+   "nr": "41",
+   "plik": "t-01o5zby.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.94,
+   "kredyty": 36,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": "42",
+   "plik": "t-18ht5n3.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.46,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 187
+  },
+  {
+   "nr": "43",
+   "plik": "t-0820nlf.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.92,
+   "kredyty": 38,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": "44",
+   "plik": "t-1m3nuh1.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 4.05,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 125
+  },
+  {
+   "nr": "70",
+   "plik": "t-0c7mhun.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 2.96,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 314
+  },
+  {
+   "nr": "71",
+   "plik": "t-0ziwlfh.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 3.98,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.97,
+   "f0_hz": 248
+  },
+  {
+   "nr": "72",
+   "plik": "t-051a0ko.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 3.45,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 320
+  },
+  {
+   "nr": "80",
+   "plik": "j-1ek89el.mp3",
+   "postac": "Jonasz",
+   "sekundy": 2.81,
+   "kredyty": 0,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.95,
+   "f0_hz": 320,
+   "z_probki": "j1-80"
+  },
+  {
+   "nr": "81",
+   "plik": "j-0lnemdh.mp3",
+   "postac": "Jonasz",
+   "sekundy": 2.4,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.95,
+   "f0_hz": 320
+  },
+  {
+   "nr": "82",
+   "plik": "j-17nc49y.mp3",
+   "postac": "Jonasz",
+   "sekundy": 2.84,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 195
+  },
+  {
+   "nr": "83",
+   "plik": "o-1g3gm75.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.92,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 162
+  },
+  {
+   "nr": "84",
+   "plik": "j-1h6xcd4.mp3",
+   "postac": "Jonasz",
+   "sekundy": 6.72,
+   "kredyty": 46,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 150
+  },
+  {
+   "nr": "85",
+   "plik": "o-0o4yw97.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.78,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 143
+  },
+  {
+   "nr": "86",
+   "plik": "j-16sj9st.mp3",
+   "postac": "Jonasz",
+   "sekundy": 3.27,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 130
+  },
+  {
+   "nr": "87",
+   "plik": "o-1luwe7v.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.83,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": "88",
+   "plik": "j-0buphqo.mp3",
+   "postac": "Jonasz",
+   "sekundy": 4.44,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": "89",
+   "plik": "o-1w2tttu.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.53,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 110
+  },
+  {
+   "nr": "90",
+   "plik": "o-0fiignj.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.74,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 170
+  },
+  {
+   "nr": "91",
+   "plik": "j-0zoutd1.mp3",
+   "postac": "Jonasz",
+   "sekundy": 7.6,
+   "kredyty": 0,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 174,
+   "z_probki": "j1-91"
+  },
+  {
+   "nr": "92",
+   "plik": "j-1y8jh3n.mp3",
+   "postac": "Jonasz",
+   "sekundy": 3.43,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 122
+  },
+  {
+   "nr": "93",
+   "plik": "o-107epp0.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.26,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 158
+  },
+  {
+   "nr": "94",
+   "plik": "j-1b3qiq8.mp3",
+   "postac": "Jonasz",
+   "sekundy": 5.08,
+   "kredyty": 35,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 158
+  },
+  {
+   "nr": "95",
+   "plik": "o-0anky7k.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.78,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.95,
+   "f0_hz": 139
+  },
+  {
+   "nr": "96",
+   "plik": "j-00mx4xd.mp3",
+   "postac": "Jonasz",
+   "sekundy": 6.77,
+   "kredyty": 48,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.99,
+   "f0_hz": 225
+  },
+  {
+   "nr": "97",
+   "plik": "j-0ezh4zj.mp3",
+   "postac": "Jonasz",
+   "sekundy": 1.62,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120
+  },
+  {
+   "nr": "98",
+   "plik": "o-0leb5hq.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.88,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 164
+  },
+  {
+   "nr": "99",
+   "plik": "j-0l1khnu.mp3",
+   "postac": "Jonasz",
+   "sekundy": 1.61,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": "100",
+   "plik": "o-16vphlm.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.54,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 140
+  },
+  {
+   "nr": "101",
+   "plik": "j-07myebb.mp3",
+   "postac": "Jonasz",
+   "sekundy": 2.0,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 225
+  },
+  {
+   "nr": "102",
+   "plik": "o-02r3nxv.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.61,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 163
+  },
+  {
+   "nr": "103",
+   "plik": "j-1a769wf.mp3",
+   "postac": "Jonasz",
+   "sekundy": 5.27,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 167
+  },
+  {
+   "nr": "104",
+   "plik": "o-1s9l80k.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.48,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 139
+  },
+  {
+   "nr": "105",
+   "plik": "j-1vyc5x7.mp3",
+   "postac": "Jonasz",
+   "sekundy": 2.58,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.95,
+   "f0_hz": 320
+  },
+  {
+   "nr": "110",
+   "plik": "o-1th4hz5.mp3",
+   "postac": "Oskar",
+   "sekundy": 4.54,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": "111",
+   "plik": "t-0na9pjg.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 6.23,
+   "kredyty": 42,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 129
+  },
+  {
+   "nr": "112",
+   "plik": "o-0i5508v.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.27,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 114
+  },
+  {
+   "nr": "113",
+   "plik": "t-1n09qit.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 8.08,
+   "kredyty": 49,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.99,
+   "f0_hz": 165
+  },
+  {
+   "nr": "114",
+   "plik": "o-0w0x61y.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.6,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 119
+  },
+  {
+   "nr": "115",
+   "plik": "t-0fprwih.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 7.25,
+   "kredyty": 35,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 132
+  },
+  {
+   "nr": "116",
+   "plik": "o-1hc5q33.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.95,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 188
+  },
+  {
+   "nr": "117",
+   "plik": "t-0csgnkb.mp3",
+   "postac": "Tentacion X",
+   "sekundy": 5.03,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 133
+  },
+  {
+   "nr": "118",
+   "plik": "j-02d7iu5.mp3",
+   "postac": "Jonasz",
+   "sekundy": 6.4,
+   "kredyty": 57,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  }
+ ]
+}
