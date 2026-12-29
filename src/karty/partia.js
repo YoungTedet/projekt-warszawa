@@ -58,6 +58,7 @@ export class Partia {
   get mojaTalia() { return this.mojeTalie[this.nrTalii]; }
   taliaRywala() { return TALIE[this.rywal.talia]?.k ?? this.rywal.talia; }
   pozycje() {
+    if (this.faza === 'para') return this.dwie.map((c, i) => ({ id: c.k, zrob: () => this.wezPare?.(i) }));
     if (this.faza === 'karty') return this.taliaRywala().map((id) => ({ id, zrob: () => this.przedPowrot() }));
     if (this.faza === 'po') { const w = this.wynik, r = this.portfel.stac(this.stawka); return [{ html: `<b>${w.wynik === 'wygrana' ? 'Jeszcze raz' : 'Rewanż'}</b>${this.stawka ? `<em>o ${zl(this.stawka)}</em>` : ''}`, nie: !r, zrob: () => this.przed2() }, { html: '<b>Zmień talię</b><em>albo stawkę</em>', zrob: () => this.przed() }, { html: '<b>Wstań od stołu</b>', zrob: () => this.zamknij() }]; }
     const t = this.mojaTalia, s = this.stawka, stac = this.portfel.stac(s), obrot = (n, d, ile) => (n + d + ile) % ile;
@@ -75,7 +76,7 @@ export class Partia {
   panel() {
     if (this.faza === 'gra') return; const P = (this.lista = this.pozycje()), F = this.faza, D = this.d; this.poz = Math.max(0, Math.min(P.length - 1, this.poz)); const d = D.panel; d.hidden = false; D.stol.hidden = D.menu.hidden = true; D.dalej.hidden = true; d.className = `pk-panel pk-${F}`;
     const guz = (p, i) => `<button data-p="${i}" class="${i === this.poz ? 'on' : ''}" ${p.nie ? 'aria-disabled="true"' : ''}><span>${p.html}</span>${p.strzalki ? '<i data-d="-1">◀</i><i data-d="1">▶</i>' : ''}</button>`, rzad = (l) => `<div class="pk-szereg">${l.map((id) => `<div>${mala(id)}</div>`).join('')}</div>`; D.podglad.innerHTML = ''; this.pokazana = undefined;
-    if (F === 'karty') d.innerHTML = `<div class="pk-siatka">${P.map((p, i) => `<button data-p="${i}" class="pk-k${i === this.poz ? ' on' : ''}" aria-label="${KARTY[p.id].n}"><div class="pk-obr">${mala(p.id)}</div></button>`).join('')}</div>`;
+    if (F === 'karty' || F === 'para') d.innerHTML = `<div class="pk-siatka">${P.map((p, i) => `<button data-p="${i}" class="pk-k${i === this.poz ? ' on' : ''}" aria-label="${KARTY[p.id].n}"><div class="pk-obr">${F === 'para' ? karta(p.id) : mala(p.id)}</div></button>`).join('')}</div>`;
     else if (F === 'przed') {
       const naj = [...this.mojaTalia.k].sort((a, b) => KARTY[b].r - KARTY[a].r || KARTY[b].c - KARTY[a].c).slice(0, 6);
       d.innerHTML = `<div class="pk-wizytowka px-ram"><h2>${esc(this.rywal.imie)}</h2><p>${esc(this.rywal.opis ?? '')}</p><p class="pk-poz">Poziom: ${POZIOM[this.rywal.poziom] ?? 'średni'}</p><hr><p>Karta zagrana w swojej porze ma +${USTAW.premia}.</p><p>Trzecia karta w każdej rundzie leży zakryta do końca partii.</p></div><div class="pk-wybory px-ram">${P.map(guz).join('')}</div>${rzad(naj)}`;
@@ -85,7 +86,7 @@ export class Partia {
     this.poPozycji(); this.glowa();
   }
   naPozycje(i) { if (i === this.poz) return; this.poz = i; this.dzwiek('krok'); this.poPozycji(); } // bez rysowania od nowa: podmieniony przycisk nie dostałby kliknięcia
-  poPozycji() { this.d.panel.querySelectorAll('[data-p]').forEach((q) => q.classList.toggle('on', +q.dataset.p === this.poz)); if (this.faza === 'karty') this.opiszKarte(this.lista[this.poz].id); else this.d.opis.textContent = this.faza === 'przed' ? this.dopowiedz() : this.podsumowanie; }
+  poPozycji() { this.d.panel.querySelectorAll('[data-p]').forEach((q) => q.classList.toggle('on', +q.dataset.p === this.poz)); if (this.faza === 'karty' || this.faza === 'para') this.opiszKarte(this.lista[this.poz].id); else this.d.opis.textContent = this.faza === 'przed' ? this.dopowiedz() : this.podsumowanie; }
   mocne() { const s = this.s, g = s.koniec ? s.wynik : 1; return s.stoly.flatMap((t, r) => t.rz[g].filter((c) => !c.zak && !c.byl).map((c) => [G.sila(s, r, c, g), c.k])).sort((a, b) => b[0] - a[0]).slice(0, 6).map((x) => x[1]); } // najmocniejsze karty zwycięzcy
   przed2() { // z panelu do gry: pierwsza talia trafia do kolekcji, stawka na stół
     const t = this.mojeTalie[this.nrTalii]; if (!this.portfel.wydaj(this.stawka, `Stawka: ${this.rywal.imie}`)) return; this.zapisz(this.stawka); if (t.start) { this.kolekcja().start(t.start); this.mojeTalie = this.talie(); this.nrTalii = 0; }
@@ -100,9 +101,15 @@ export class Partia {
   czekaj(ms) { return new Promise((r) => { const t = setTimeout(r, ms * this.tempo); this.pomin = () => { clearTimeout(t); r(); }; }); }
   async wykonaj(g, id) { // jeden ruch: silnik liczy go od razu, a ekran pokazuje krok po kroku
     const nr = this.nr, q = kopia(this.s), kroki = [], c = id == null ? null : q.reka[g].find((x) => x.id === id), zakryta = c && G.nastZakryta(q, g); this.zajete = true; this.pod = this.pewne = null;
-    const krok = (m) => kroki.push([kopia(q), m]); if (id == null) G.pasuj(q, g, krok); else G.zagraj(q, g, id, krok); this.naRuch?.({ kto: g ? 'rywal' : 'gracz', karta: c?.k ?? null, zakryta: !!zakryta, pas: id == null });
-    for (const [s, m] of kroki) { if (nr !== this.nr) return false; const ile = (x) => x.stoly.reduce((a, t) => a + t.rz[0].length + t.rz[1].length, 0), przed = this.s; this.s = s; this.msg = this.popraw(m); this.dzwiek(s.final ? (/Odkrywamy/.test(m) ? 'szelest' : /ukrywał|zakryta/.test(m) ? 'karta' : 'krok') : ile(s) > ile(przed) ? 'karta' : 'krok'); this.rysuj(); await this.czekaj(s.final ? 1250 : /^(Druga|Trzecia) runda/.test(m) ? 1500 : 850); }
+    const krok = (m) => kroki.push([kopia(q), m]); if (id == null) G.pasuj(q, g, krok); else G.zagraj(q, g, id, krok, !g); this.naRuch?.({ kto: g ? 'rywal' : 'gracz', karta: c?.k ?? null, zakryta: !!zakryta, pas: id == null });
+    for (;;) { for (const [s, m] of kroki.splice(0)) { if (nr !== this.nr) return false; const ile = (x) => x.stoly.reduce((a, t) => a + t.rz[0].length + t.rz[1].length, 0), przed = this.s; this.s = s; this.msg = this.popraw(m); this.dzwiek(s.final ? (/Odkrywamy/.test(m) ? 'szelest' : /ukrywał|zakryta/.test(m) ? 'karta' : 'krok') : ile(s) > ile(przed) ? 'karta' : 'krok'); this.rysuj(); await this.czekaj(s.final ? 1250 : /^(Druga|Trzecia) runda/.test(m) ? 1500 : 850); }
+      if (nr !== this.nr) return false; if (!q.para) break; this.s = kopia(q); const i = await this.para(q.para.dwie); if (nr !== this.nr) return false; G.wybierz(q, i, krok); }
     if (nr !== this.nr) return false; this.s = q; this.zajete = false; this.msg = ''; if (!this.moja(this.wybor)) this.wybor = q.reka[0][Math.min(this.nrWReku ?? 0, q.reka[0].length - 1)]?.id ?? null; if (q.koniec) { await this.czekaj(300); if (nr === this.nr) this.rozlicz(q.wynik ? 'przegrana' : 'wygrana'); return false; } return true;
+  }
+  // Tinderówa: dwie karty na środku, w prawo ta dla gracza, w lewo ta dla rywala. Pasowanie i wstawanie czekają na wybór.
+  para(dwie) {
+    return new Promise((r) => { this.faza = 'para'; this.dwie = dwie; this.poz = 0; this.dzwiek('karta'); this.panel(); this.powiedz('W prawo, w lewo. Którą bierzesz? Druga trafia do ręki rywala.');
+      this.wezPare = async (i) => { if (this.faza !== 'para' || !this.wezPare) return; this.wezPare = null; this.dzwiek('gotowa'); if (this.ruszaj && this.tempo) { const T = 460 * this.tempo; [...this.d.panel.querySelectorAll('[data-p]')].forEach((e, j) => { const z = j === i ? 1 : -1; e.dataset.los = z; e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${z * 90}%, 6%) rotate(${z * 16}deg)`, opacity: 0 }], { duration: T, easing: this.krokow(9), fill: 'forwards' }); }); await new Promise((q) => setTimeout(q, T)); } if (this.faza !== 'para') return; this.faza = 'gra'; this.d.panel.hidden = true; this.d.stol.hidden = this.d.menu.hidden = false; this.pokazana = undefined; r(i); }; });
   }
   popraw(m) { return m.replace(/^Rywal: /, `${this.rywal.imie}: `).replace(/^Rywal (kładzie|pasuje|ukrywał)/, `${this.rywal.imie} $1`); }
   moja(id) { return this.s.reka[0].find((c) => c.id === id); }
@@ -182,7 +189,7 @@ export class Partia {
   zatwierdz() { if (this.faza === 'wejscie') return; if (this.faza === 'gra') { if (this.zajete) return this.pomin?.(); return this.zagraj(); } const w = this.lista[this.poz]; if (w?.nie) return this.dzwiek('odloz'); if (w?.zrob) w.zrob(); else if (w?.zmien) this.naPozycje(3); }
   obejrzyj(r) { const s = this.s; if (this.zajete || !s?.stoly[r]) return; this.pod = r === s.r ? null : r; this.dzwiek('karta'); this.rysuj(); }
   ruch(x, y) {
-    if (this.faza === 'wejscie') return; const N = this.lista?.length; if (this.faza === 'karty') { const G2 = [...this.d.panel.querySelectorAll('[data-p]')], wRzedzie = G2.filter((q) => q.offsetTop === G2[0].offsetTop).length, i = this.poz + x + y * wRzedzie; if (i >= 0 && i < N) this.naPozycje(i); return; }
+    if (this.faza === 'wejscie') return; const N = this.lista?.length; if (this.faza === 'para') { if (x) this.naPozycje(x > 0 ? 1 : 0); return; } if (this.faza === 'karty') { const G2 = [...this.d.panel.querySelectorAll('[data-p]')], wRzedzie = G2.filter((q) => q.offsetTop === G2[0].offsetTop).length, i = this.poz + x + y * wRzedzie; if (i >= 0 && i < N) this.naPozycje(i); return; }
     if (this.faza !== 'gra') { if (y) this.naPozycje((this.poz + y + N) % N); else if (this.lista[this.poz]?.zmien) { this.lista[this.poz].zmien(x); this.panel(); } return; }
     const s = this.s, t = s.stoly[this.runda], R = [t.rz[1], t.rz[0], s.reka[0]]; let i = R.findIndex((l) => l.some((c) => c.id === this.wybor)); if (i < 0) i = 2; let j = Math.max(0, R[i].findIndex((c) => c.id === this.wybor)); if (x) j = R[i].length ? (j + x + R[i].length) % R[i].length : 0;
     if (y) { const e = this.karty.get(this.wybor)?.getBoundingClientRect(), sx = e ? e.left + e.width / 2 : 0; let n = i + y; while (R[n] && !R[n].length) n += y; if (!R[n]) return; i = n; j = R[i].map((c, q) => { const b = this.karty.get(c.id)?.getBoundingClientRect(); return [b ? Math.abs(b.left + b.width / 2 - sx) : 1e9, q]; }).sort((a, b) => a[0] - b[0])[0][1]; } const c = R[i][j]; if (this.pewne) { this.pewne = null; this.mowTure(); } if (c) this.wskaz(c.id, this.przez);
@@ -191,7 +198,7 @@ export class Partia {
     if (!this.on) return false; const c = e.code, r = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }[c]; if (this.przez !== 'klawiatura') { this.przez = 'klawiatura'; this.podpowiedzi(); } if (r) { this.ruch(...r); return true; } if (e.repeat) return true;
     if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') this.zatwierdz(); else if (c === 'KeyP') this.pasuj(); else if (c === 'KeyV') this.przelacz(); else if (/^Digit[123]$/.test(c) && this.faza === 'gra') this.obejrzyj(+c.at(-1) - 1); else if (c === 'Escape' || c === 'Backspace') this.wstan(); return true;
   }
-  wstan() { if (this.faza === 'karty') return this.przedPowrot(); if (this.faza === 'wejscie') return; if (this.faza !== 'gra') return this.zamknij(); if (this.pod != null) { this.pod = null; return this.rysuj(); } this.poddaj(); }
+  wstan() { if (this.faza === 'karty') return this.przedPowrot(); if (this.faza === 'wejscie' || this.faza === 'para') return; if (this.faza !== 'gra') return this.zamknij(); if (this.pod != null) { this.pod = null; return this.rysuj(); } this.poddaj(); }
   pad(p, now) {
     if (this.rodzaj !== p.kind) this.rodzaj = p.kind; if (p.any && this.przez !== 'pad') { this.przez = 'pad'; this.podpowiedzi(); } if (p.hit(B.A)) return this.zatwierdz(); if (p.hit(B.B)) return this.wstan(); if (p.hit(B.X)) return this.przelacz(); if (this.faza === 'gra') { if (p.hit(B.Y)) return this.pasuj(); if (p.hit(B.LB)) return this.obejrzyj(Math.max(0, this.runda - 1)); if (p.hit(B.RB)) return this.obejrzyj(Math.min(this.s.r, this.runda + 1)); }
     const x = p.on(B.LEFT) || p.lx < -0.55 ? -1 : p.on(B.RIGHT) || p.lx > 0.55 ? 1 : 0, y = p.on(B.UP) || p.ly > 0.55 ? -1 : p.on(B.DOWN) || p.ly < -0.55 ? 1 : 0; if (!x && !y) { this.powt = 0; return; } if (this.powt && now < this.powt) return; this.ruch(y ? 0 : x, y); this.powt = now + (this.powt ? 130 : 340);

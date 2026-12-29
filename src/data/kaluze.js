@@ -39,7 +39,7 @@ export function rozlej(city, ground, at) {
   for (const t of T) {
     for (const p of t.paths) if (p.x) { const l = punkty(p.p); for (let i = 1; i < l.length; i++) { const n = Math.ceil(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) / 2) || 1; for (let k = 0; k <= n; k++) { const q = [l[i - 1][0] + ((l[i][0] - l[i - 1][0]) * k) / n, l[i - 1][1] + ((l[i][1] - l[i - 1][1]) * k) / n]; wpisz(pasy, ...q, q); } } }
     for (const [l, n] of [[t.zebra, 3], [t.tact, 4]]) for (let i = 0; i < (l?.length ?? 0); i += n) wpisz(pasy, l[i] / 100, l[i + 1] / 100, [l[i] / 100, l[i + 1] / 100]);
-    for (const b of t.buildings) if (b.y0 >= 220 || b.k || b.gaps) dachy.solid([punkty(b.r[0])], 'dach');
+    for (const b of t.buildings) if (b.y0 >= 220 || b.k || b.gate) dachy.solid([punkty(b.r[0])], 'dach');
     for (const f of t.kerbs ?? []) { const v = []; let X = 0, Z = 0; for (let i = 1; i < f.length; i += 4) { X += f[i]; Z += f[i + 1]; v.push([X / 100, Z / 100, f[i + 2] / 100]); } for (let i = 1; i < v.length; i++) for (let k = 0, n = Math.ceil(Math.hypot(v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1]) / 8) || 1; k <= n; k++) wpisz(linie, v[i - 1][0] + ((v[i][0] - v[i - 1][0]) * k) / n, v[i - 1][1] + ((v[i][1] - v[i - 1][1]) * k) / n, [v, i - 1]); }
   }
   for (const s of city.solids ?? []) if (s.canopy || s.y0 >= 2.2) dachy.solid(s.rings, 'dach');

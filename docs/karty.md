@@ -44,7 +44,7 @@ Kwota i powód same pokazują się w prawym górnym rogu (`portfel-hud.js`). Za 
 
 | Plik | Co robi |
 |---|---|
-| `src/karty/dane.js` | 50 kart, klasy i talie startowe. Karta z polem `zMisji` jest tylko nagrodą za misję, więc nie ma jej w paczkach ani w sklepie. Pole `e` to działania karty w partii. |
+| `src/karty/dane.js` | 51 kart, klasy i talie startowe. Karta z polem `zMisji` jest tylko nagrodą za misję, więc nie ma jej w paczkach ani w sklepie. Pole `e` to działania karty w partii. |
 | `src/karty/opisy.js` | Teksty na kartach oraz opis przyszłej ilustracji (`i`). |
 | `src/karty/rysuj.js`, `karta.css` | Karta w HTML: `karta()`, `mala()`, `tyl()`. Wymiary w `cqw`, więc działa w każdym rozmiarze. |
 | `src/karty/kolekcja.js` | Kolekcja, paczki i talie w `localStorage` (`warszawa3d.karty`). Bez DOM. |
@@ -67,5 +67,7 @@ Nowa karta: wpis w `dane.js` i `opisy.js`, obrazek `public/img/karty/<id>.webp` 
 - Czcionka nowoczesnego wyglądu: Nunito, SIL OFL 1.1, z paczki Fontsource.
 
 Działanie `powtorz` (Statysta): karta bierze działania ostatniego odkrytego Typa po swojej stronie, także stałe, i pamięta go w polu `jako`.
+
+Działanie `para` (Tinderówa): dwie ostatnie karty talii trafiają do `s.para`. Gdy gra człowiek (`G.zagraj(…, pytaj = true)`), silnik czeka, `Partia.para()` pokazuje obie karty, a ruch kończy `G.wybierz(s, 0 | 1)`. Bot wybiera sam (`G.ktora`). Zagrana jako zakryta nic nie robi, bo po ostatniej rundzie nikt już nie dobiera.
 
 Pole `zMisji: 'nazwa misji'` w `dane.js`: kartę daje tylko misja, więc nie ma jej w paczkach ani w sklepie, a album mówi, za co się ją dostaje.

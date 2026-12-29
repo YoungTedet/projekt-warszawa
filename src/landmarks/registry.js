@@ -1,5 +1,6 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
 import { autoGrat, zwolnijLokal } from './autograt.js';
+import { baked, zwolnijBaked } from './baked.js';
 import { Places } from '../audio-places.js';
 import { rozlej } from '../data/kaluze.js';
 import palacKultury, { clearPalac } from './palac-kultury.js';
@@ -106,6 +107,7 @@ export function applyLandmarks(city) {
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   if (byGroup.has(palacKultury.osm[0])) lawkaSzachisty(city); // ławka z pierwszej misji (src/misje)
   if (byGroup.has(palacKultury.osm[0])) autoGrat(city); // sklep z misji z zepsutym autem zajmuje lokal przy Świętokrzyskiej
+  const jestBaked = byGroup.has(palacKultury.osm[0]) && baked(city); // śniadaniownia z misji „Randka w ciemno” przy Żurawiej
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
   if (byGroup.has(palacKultury.osm[0])) ustawKamery(city); // na latarniach, które settle() już przesunęło
@@ -113,6 +115,7 @@ export function applyLandmarks(city) {
   plantCity(city); // rośliny omijają meble, więc dopiero po settle()
   const places = new Places(city); city.kaluze = rozlej(city, ground, (x, z) => places.at(x, z)); // na samym końcu: woda omija wszystko, co stoi
   if (byGroup.has(palacKultury.osm[0])) zwolnijLokal(city);
+  if (jestBaked) zwolnijBaked(city);
   return city;
 }
 

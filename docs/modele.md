@@ -186,6 +186,10 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 
 `public/modele/scenografia.glb` (te same skrypty, ostatni argument `scenografia`): czajnik `vintage_electric_kettle`, `ArmChair_01`, `Television_01`, `hand_truck`, `WetFloorSign_01`, `portable_generator`, `flood_lights`, `croissant`, `plastic_thermos`, `strawberry_chocolate_cake`, `tea_set_01`, `clipboard`, `vintage_suitcase`, `wooden_crate_02`, `painted_wooden_table` i `ornate_mirror_01` z Poly Haven, licencja CC0 (https://polyhaven.com). Ściana mieszkania, namiot, tor kamery, kaloryfer, tyczka i blenda są zrobione w kodzie, bo na wolnej licencji nie znalazłem pasujących.
 
+## Śniadaniownia „Baked” (Poly Haven, CC0)
+
+`public/modele/baked.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `baked`): `painted_wooden_chair_01`, `croissant`, `carrot_cake`, `jug_01`, `ceramic_vase_01`, `wooden_cutting_board`, `lemon` oraz filiżanka, spodek i talerz z `tea_set_01`. Nazwy w skrypcie są nazwami modeli na polyhaven.com, licencja CC0 (https://polyhaven.com/license), pobrane z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Tablica `standing_chalkboard_01`, skrzynie `planter_box_02` i rośliny `potted_plant_04` były już w grze. Jajecznicę, naleśniki, telefony i terminal składa `src/misje/randka/aktorzy.js`, bo takich drobnych modeli na wolnej licencji nie było.
+
 ## Buda z kebabem (Poly Haven, Google Scanned Objects, MakeHuman)
 
 - **`public/modele/kebab.json`** (0,5 MB): bułki `hamburger_buns`, deska `wooden_cutting_board` i cebula `yellow_onion` z [Poly Haven](https://polyhaven.com) (CC0, pobrane z kopii `zuujis-cc0/polyhaven-models-food-and-kitchen` na GitHubie), ścierka `Cole_Hardware_Dishtowel_Red` z [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) (Google LLC, CC BY 4.0, z kopii `kevinzakka/mujoco_scanned_objects`; siatka uproszczona), ręka z kośćmi palców z [MakeHuman](https://github.com/makehumancommunity/makehuman) (`base.obj` i domyślny szkielet, CC0).

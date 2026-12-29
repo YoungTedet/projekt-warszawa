@@ -114,24 +114,23 @@ Sprawdzone gotowe rozwiązania: otwarte projekty gry w kubki to małe gry 2D (np
 
 ## 4. Randka w ciemno (misja poboczna)
 
-Na placu Centralnym Gracjan (27 lat, naprawia windy) zaczepia Oskara, bo zaraz ma randkę. Obok mechaniki szukania i naprawiania to zupełnie inna gra: Oskar siedzi na ławce naprzeciwko, widzi parę z własnych oczu i podpowiada Gracjanowi przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest pomarańczowy znak zapytania, dopóki misja czeka.
+Znajomy Oskara, Gracjan (27 lat, programista w korpo), pisze SMS-a: jest spóźniony na randkę z Łucją (26) w śniadaniowni „Baked” i nic nie ogarnia. Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania na Żurawiej.
 
-1. **Podpowiedzi.** Paula mówi zdanie, a gracz ma 11 s na jedną z trzech podpowiedzi (LB, RB, RT albo 1, 2, 3). To samo zdanie pada z różną miną i od miny zależy, która podpowiedź jest dobra. Y (C) przybliża jej twarz.
-2. **Trema.** Rośnie od złych podpowiedzi i ciszy. Od 62 Gracjan zaczyna przekręcać słowa, przy 100 ucieka. X (Z) uspokaja go, trzy razy na randkę.
-3. **Telefon.** Mimo podpowiedzi Gracjan dwa razy sięga po telefon, żeby zapytać Geminiego. X (Z) w ciągu 2,8 s i chowa, inaczej czyta odpowiedź na głos.
-4. **Wpadka.** Gemini odzywa się na głos i Paula pyta, czemu Gracjan z nim gada. Trzy pytania i trzy wytłumaczenia, a na końcu słuchawka: można kazać mu ją wyjąć i wtedy resztę widać tylko po minach.
-5. **Zakończenia:** sześć (`KONCE` w `kwestie.js`), dwa wygrane (150 i 120 zł oraz Gracjan w Kontaktach), jedno pół na pół (40 zł) i trzy przegrane. Po przegranej Gracjan znowu czeka na placu. Nagrodę za wygraną dostaje się raz.
+**Drzewko** (`drzewko.js`) powstało razem z Tadeuszem: każda odpowiedź prowadzi gdzie indziej, w jednej randce jest około 30 pytań. Teksty zmieniaj tylko tam. `G:` Gracjan, `P:` Łucja, `K:` kelner, `S:` Oskar, `B:` Magda, `*` opis, `?flaga:` kwestia tylko wtedy, gdy coś wcześniej padło; `r` i `p` zmieniają paski, `ryz` to próg, od którego mocny tekst siada, `auto` dzieje się, gdy minie czas.
 
-Od rozmowy na początku też coś zależy (`skutek`): kto uspokoi Gracjana, zaczyna z mniejszą tremą, a kto poprosi o schowanie telefonu, tylko raz musi go pilnować.
+1. **Rizz i Przypał.** Dwa paski od 0 do 100. Dobra randka to Rizz od 80 i Przypał do 50. Przypał 100 kończy randkę.
+2. **Czas.** Na podpowiedź jest 10 s, w gorących chwilach 4–6 s. Kto nie zdąży, temu Gracjan sam robi przypał. LB, RB, RT albo 1, 2, 3; Y (C) przybliża twarz Łucji.
+3. **Telefon.** Gracjan wyciąga pod stołem Geminiego. X (Z) to „Stary, schowaj ten telefon”: do 1,7 s zdąży, do 3,2 s prawie.
+4. **Kelner.** Po piątym pytaniu podchodzi do Oskara. Trzeba coś zamówić, bo inaczej wyprasza i misja jest przegrana. W tym czasie Oskar nie słyszy Gracjana.
+5. **Zakończenia:** sześć. Wygrana to „grasz już do pustej bramki”, SMS po dziesięciu minutach, 150 zł, karta „Tinderówa” i Gracjan w Kontaktach (raz). Po przegranej można grać od nowa.
 
-Pliki w `src/misje/randka/`: `randka.js` (przebieg, kamera), `gra.js` (zasady i progi, bez three.js), `kwestie.js` (teksty), `miejsce.js` (ławki i miejsca), `pozy.js` (pozy i miny), `mina.js` (mimika). Test: `npm run test:randka`; boty pilnują trudności: kto czyta z miny, wygrywa, kto się czasem myli, wygrywa w ponad połowie prób, a kto strzela, prawie nigdy.
+Randka jest zawsze w dzień (umówili się na dziesiątą), a po niej wraca pora gracza (`pora(null)`).
 
-- `mina.js` rusza kącikami ust i brwiami jednej osoby w shaderze, bo siatki osób nie mają kształtów mimiki. Działa dla każdej osoby wczytanej przez `gracz()`.
-- `polprofil()` obraca głowę w pół drogi między drugą osobą a Oskarem, bo z profilu miny nie widać.
-- Ławek `PARA` i `OSKAR` nikt nie zajmuje (`scenes.js`) i nie da się ich przesunąć (`collision.js`).
-- Osoby: M109 (`gracjan`) i M144 (`paula`) w `STALI`, więc nie chodzą w tłumie.
+Pliki w `src/misje/randka/`: `drzewko.js` (teksty), `zasady.js` (co robi wybór, bez DOM), `rezyseria.js` (kto co robi przy kwestii `KWESTIE`, w miejscu drzewka `WEJDZ` i po wyborze `WYBOR`), `pozy.js` (nastroje i krótkie czynności nakładane na pozę: łyk, kęs, śmiech, telefon), `aktorzy.js` (`Aktor` chodzi, siada i gra czynności, `Stol` prowadzi filiżanki, talerze i telefony), `mina.js` (uśmiech, brwi), `miejsce.js` (osie lokalu, stoliki, trasy), `randka.js` (przebieg i kamera). Ekran: `src/ui/misja-randka.js`. Lokal: `src/landmarks/baked.js` i `decor/baked.js`. Test: `npm run test:randka` (także wzorce w `KWESTIE`: po zmianie tekstu może się okazać, że ruch stracił swoją kwestię).
 
-Sprawdzone gotowe rozwiązania: silniki dialogów [ink](https://github.com/inkle/ink) i [YarnBound](https://www.npmjs.com/package/yarn-bound) prowadzą rozgałęziony tekst, ale nie znają pada, czasu na odpowiedź ani min, a rozmowy z wyborem mamy już w `scena.js`. Gotowa mimika do three.js, na przykład [TalkingHead](https://github.com/met4citizen/TalkingHead), potrzebuje modelu z kształtami twarzy, których nasze postacie nie mają. Głosów jeszcze nie ma, są napisy.
+Osoby są w `STALI`: `gracjan`, `lucja` (A03), `kelner`, `magda`, `piekarz`, `piekarka`. Lokal stoi przy Żurawiej 32/34, bo prawdziwy Baken (Żurawia 6/12) leży poza mapą; wystrój jest wymyślony, na podstawie opisu w prasie (otwarta kuchnia, obsługa w białych koszulkach).
+
+Sprawdzone gotowe rozwiązania: silniki dialogów (ink, YarnBound) dawałyby to samo co jeden plik z drzewkiem, a doszłaby biblioteka; TalkingHead (mimika) wymaga postaci z kształtami twarzy, których nasze nie mają. Krzesło, tablica, filiżanki, croissanty, ciasto i rośliny to gotowe modele Poly Haven (`docs/modele.md`). Głosów jeszcze nie ma, są napisy.
 
 ## 5. Nagraj mi to (misja poboczna)
 

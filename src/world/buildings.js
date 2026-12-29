@@ -286,14 +286,14 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
         for (const k of w.bays) {
           if ((k - w.bays[0]) % every !== shift || !clear(w.spot(k, 1.3)) || !clear(w.spot(k - 0.4, 1.2)) || !clear(w.spot(k + 0.4, 1.2))) continue;
           const g = m.get(k) ?? 0; if (g === 3 && w.side === 'y') continue; if (!g) m.set(k, 4); // nad lokalem i bramą okno balkonowe też jest, ale parter zostaje swój
-          const [x, z] = w.spot(k), local = inQuarter(x, z) && (x < 0 || w.side === 's' || !!b.gaps), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, w.floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, w.floors) : w.floors;
+          const [x, z] = w.spot(k), local = inQuarter(x, z) && (x < 0 || w.side === 's' || !!b.gate), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, w.floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, w.floors) : w.floors;
           for (let f = from; f < to; f++) mb.balconies.push({ x, z, y: y0 + f * w.fh, a: w.a, w: Math.min(era === ERA.TENEMENT ? 1.75 : 2.7, w.bw * 0.94), kind, tint: Math.floor(seed * 997), plants: rnd(seed + k * 0.37 + f * 0.71, 17), col: b.x?.bc });
           if (local) for (let f = from; f < to; f++) mb.stuff.push({ on: kind, x, z, y: y0 + f * w.fh, a: w.a, w: w.bw, r: rnd(seed + k * 0.53 + f * 0.29 + w.L, 18) });
         }
       }
     }
   }
-  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, clear, yards: rings[0][0][0] < 0 || !!b.gaps });
+  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, clear, yards: rings[0][0][0] < 0 || !!b.gate });
   return marks;
 }
 

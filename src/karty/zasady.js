@@ -48,18 +48,31 @@ export const G = {
   },
   suma: (s, r, g) => s.stoly[r].rz[g].reduce((a, c) => a + (c.zak ? 0 : G.sila(s, r, c, g)), 0), // tylko odkryte
   nastZakryta: (s, g) => s.stoly[s.r].ile[g] === USTAW.zakryta - 1,
-  zagraj(s, g, id, krok = nic) {
+  // pytaj: przy działaniu `para` silnik zatrzymuje się na wyborze gracza (s.para), a kończy ruch dopiero G.wybierz
+  zagraj(s, g, id, krok = nic, pytaj = false) {
     const i = s.reka[g].findIndex((c) => c.id === id); if (i < 0) return s;
     const [c] = s.reka[g].splice(i, 1), t = s.stoly[s.r]; t.ile[g]++; t.rz[g].push(c);
     if (t.ile[g] === USTAW.zakryta) { c.zak = true; krok(g ? 'Rywal kładzie zakrytą kartę.' : `Kładziesz zakrytą kartę: ${KARTY[c.k].n}. Rywal jej nie widzi.`); }
-    else { krok(`${g ? 'Rywal' : 'Ty'}: ${KARTY[c.k].n}.`); G.efekt(s, s.r, g, c, krok); }
+    else { krok(`${g ? 'Rywal' : 'Ty'}: ${KARTY[c.k].n}.`); G.efekt(s, s.r, g, c, krok, pytaj); }
+    return s.para ? s : G.poRuchu(s, g, krok);
+  },
+  poRuchu(s, g, krok) {
     if (!s.reka[g].length) s.pas[g] = true;
     if (!s.pas[1 - g]) s.tura = 1 - g;
     return G.dalej(s, krok);
   },
+  // Tinderówa: karta nr `i` z s.para idzie na rękę tego, kto zagrał, druga do ręki przeciwnika.
+  para(s, i, krok) {
+    const { g, kto, dwie } = s.para, bierze = dwie[i], oddaje = dwie[1 - i]; s.para = null; s.reka[g].push(bierze); if (oddaje) s.reka[1 - g].push(oddaje);
+    const ja = KARTY[kto].n; if (!oddaje) return krok(g ? `${ja}: rywal dobiera ostatnią kartę.` : `${ja}: dobierasz ostatnią kartę: ${KARTY[bierze.k].n}.`);
+    krok(g ? `${ja}: rywal jedną kartę bierze, a Ty dostajesz drugą: ${KARTY[oddaje.k].n}.` : `${ja}: bierzesz kartę ${KARTY[bierze.k].n}, a ${KARTY[oddaje.k].n} trafia do rywala.`);
+  },
+  wybierz(s, i, krok = nic) { const { g } = s.para; G.para(s, i, krok); return G.poRuchu(s, g, krok); },
+  // Bot bierze kartę, która u niego da więcej, licząc też, co druga zrobi u przeciwnika.
+  ktora(s, g, [a, b]) { return b && G.naOko(s, g, b) - G.naOko(s, 1 - g, a) > G.naOko(s, g, a) - G.naOko(s, 1 - g, b) ? 1 : 0; },
   pasuj(s, g, krok = nic) { s.pas[g] = true; krok(g ? 'Rywal pasuje.' : 'Pasujesz.'); if (!s.pas[1 - g]) s.tura = 1 - g; return G.dalej(s, krok); },
   /* Działanie karty. e = { co, n, kto: moje|jego|oba, klasa, karta, bez, ile: najs|najsl|ost (bez pola: wszystkie), gdy }
-     raz, w chwili zagrania: dodaj, zabierz, wyrzuc, ustaw (siła równa n), sklej (cel traci premię za porę), dobierz, dostaw, podejrzyj, sam
+     raz, w chwili zagrania: dodaj, zabierz, wyrzuc, ustaw (siła równa n), sklej (cel traci premię za porę), dobierz, dostaw, podejrzyj, sam, para (dwie karty z talii: jedna dla Ciebie, druga dla rywala)
      cały czas, dopóki karta leży: aura, licz (z polem max), stale; powtorz: karta bierze działania ostatniego Twojego Typa (pole jako); z polem pora tylko w tej rundzie
      gdy: pas (rywal spasował), przegrywa, pora (numer), jest / brak (cel, który musi albo nie może leżeć na stole)
      lub: { jest, n } zmienia liczbę, gdy leży dana karta */
@@ -78,7 +91,7 @@ export const G = {
   dobierana: (s, g, e) => (e.klasa ? s.talia[g].findIndex((d) => [].concat(e.klasa).includes(KARTY[d.k].t)) : s.talia[g].length - 1),
   // Czyją rolę bierze Statysta: ostatni odkryty Typ po jego stronie, najpierw w tej rundzie, potem we wcześniejszych.
   rola(s, r, g, c) { for (let q = r; q >= 0; q--) { const l = s.stoly[q].rz[g], i = l.indexOf(c), d = (i < 0 ? l : l.slice(0, i)).filter((x) => KARTY[x.k].t === 'T' && !x.zak && !x.drugi && x.k !== c.k).at(-1); if (d) return d; } return null; },
-  efekt(s, r, g, c, krok) {
+  efekt(s, r, g, c, krok, pytaj) {
     if (c.drugi) return; const t = s.stoly[r], N = (d) => KARTY[d.k].n, ja = N(c), lista = (l) => l.map(([, d]) => N(d)).join(', '), zn = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
     if (!c.jako && robota(c).some((e) => e.co === 'powtorz')) { const d = G.rola(s, r, g, c); if (!d) { krok(`${ja}: nie ma kogo zagrać.`); return; } c.jako = d.k; krok(`${ja} gra rolę: ${N(d)}.`); }
     for (const e of robota(c)) {
@@ -88,6 +101,7 @@ export const G = {
       if (e.co === 'licz') { const x = Math.min(e.max ?? 99, G.cele(s, r, g, c, e).length * e.n); if (x) krok(`${ja}: ${zn(x)}.`); continue; }
       if (!G.spelnia(s, r, g, c, e.gdy)) continue; const n = G.ileN(s, r, g, c, e);
       if (e.co === 'dobierz') { if (s.final) continue; let ile = 0; while (ile < (n || 1)) { const j = G.dobierana(s, g, e); if (j < 0) break; s.reka[g].push(s.talia[g].splice(j, 1)[0]); ile++; } if (ile) krok(`${ja}: ${g ? 'rywal dobiera' : 'dobierasz'} ${ile === 1 ? 'kartę' : 'dwie karty'}${!g && ile === 1 ? `: ${N(s.reka[0].at(-1))}` : ''}.`); continue; }
+      if (e.co === 'para') { if (s.final || !s.talia[g].length) continue; const dwie = s.talia[g].splice(-2); s.para = { g, kto: c.k, dwie }; if (!pytaj || dwie.length < 2) G.para(s, G.ktora(s, g, dwie), krok); continue; }
       if (e.co === 'dostaw') { t.rz[e.kto === 'jego' ? 1 - g : g].push({ ...kartaGry(e.karta), drugi: true }); krok(`${ja}: obok siada kolejny.`); continue; }
       if (e.co === 'sam') { c.add += n; krok(`${ja}: ${zn(n)}.`); continue; }
       if (e.co === 'podejrzyj') { if (s.final) continue; const d = s.stoly.flatMap((q) => q.rz[1 - g]).filter((x) => x.zak && !x.wid).at(-1); if (d) { d.wid = true; krok(g ? `${ja} podejrzał Twoją zakrytą kartę: ${N(d)}.` : `${ja} podgląda zakrytą kartę rywala: ${N(d)}.`); } continue; }
@@ -137,6 +151,7 @@ export const G = {
     for (const e of robota(c)) {
       if (e.co === 'licz' || e.co === 'stale' || (e.pora != null && e.pora !== r) || !G.spelnia(s, r, g, c, e.gdy)) continue; const n = G.ileN(s, r, g, c, e);
       if (e.co === 'dobierz') { if (!zak && G.dobierana(s, g, e) >= 0) v += 3.5 * (n || 1); continue; } if (e.co === 'podejrzyj') { if (!zak && t.rz[1 - g].some((d) => d.zak && !d.wid)) v += 1.5; continue; }
+      if (e.co === 'para') { if (!zak && s.talia[g].length) v += s.talia[g].length < 2 ? 3.5 : r === 2 && s.pas[1 - g] ? 4 : 1.5; continue; }
       if (e.co === 'dostaw') { v += KARTY[e.karta].s + G.premia(e.karta, r); continue; } if (e.co === 'sam') { v += n; continue; }
       for (const [h, d] of G.cele(s, r, g, c, e)) { const z = h === g ? 1 : -1; v += e.co === 'wyrzuc' || e.co === 'korek' ? -z * G.sila(s, r, d, h) : e.co === 'ustaw' ? -z * (G.sila(s, r, d, h) - n) : e.co === 'sklej' ? USTAW.premia : e.co === 'zabierz' ? 2 * n : z * n; }
     }

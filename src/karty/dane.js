@@ -33,8 +33,9 @@ export const KARTY = {
   kibic:   { n: 'Kibic Legionu', t: 'T', r: 0, c: 6, s: 5, p: [1], o: 'Śpiewa do końca: +3, jeśli przegrywasz rundę, gdy go zagrywasz.', e: [{ co: 'sam', n: 3, gdy: { przegrywa: true } }] },
   statysta:{ n: 'Statysta', t: 'T', r: 2, c: 7, s: 7, p: [1], o: 'Wchodzi w cudzą rolę: powtarza działanie Twojego ostatnio zagranego Typa.', e: [{ co: 'powtorz' }], zMisji: 'Statysta' },
   protest: { n: 'Protest o nic', t: 'T', r: 2, c: 7, s: 4, p: [0], o: 'Pochód rośnie: +1 za każdego Typa na stole. Karty W ruchu rywala stoją w korku i mają siłę 0.', e: [{ co: 'licz', n: 1, klasa: 'T', kto: 'oba' }, { co: 'korek', kto: 'jego', klasa: 'R' }], zMisji: 'Ostatnia małpka' },
+  tinderowa: { n: 'Tinderówa', t: 'T', r: 2, c: 7, s: 6, p: [0], o: 'W prawo, w lewo: widzisz dwie losowe karty ze swojej talii. Jedną bierzesz na rękę, druga trafia do ręki rywala.', e: [{ co: 'para' }], zMisji: 'Randka w ciemno' },
 
-  kukirin: { n: 'Kukirin', t: 'R', r: 3, c: 9, s: 8, p: [2], o: 'Zostaje na stole do końca gry, ale bateria siada: co rundę ma o 2 siły mniej.', zostaje: 'gra', spada: 2, zMisji: 'Wyścig z brokułami' },
+  kukirin: { n: 'Kukirin', t: 'R', r: 3, c: 9, s: 8, p: [2], o: 'Zostaje na stole do końca gry, ale bateria siada: co rundę ma o 2 siły mniej.', zostaje: 'gra', spada: 2, zMisji: 'Brokuły na Zagrodzie' },
   oskar:   { n: 'Oskar na desce', t: 'R', r: 3, c: 9, s: 12, p: [2], o: 'Nie można go osłabić ani wyrzucić. +1 za każde Twoje Miejsce, bo wszędzie znajdzie spot.', odporna: true, e: [{ co: 'licz', n: 1, klasa: 'M' }] },
   m2:   { n: 'Druga linia metra', t: 'R', r: 1, c: 6, s: 2, p: [0], o: 'Dobierasz z talii Miejsce.', e: [{ co: 'dobierz', klasa: 'M' }] },
   tram:    { n: 'Tramwaj, który odjechał', t: 'R', r: 1, c: 5, s: 2, p: [0], o: 'Po rundzie wraca Ci na rękę. Zawsze będzie następny.', wraca: true },

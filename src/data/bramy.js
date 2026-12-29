@@ -1,5 +1,5 @@
 // Otwarte bramy: przejścia pod budynkami, które OSM zna jako tunnel=building_passage. Bez three.js, bo korzystają z tego też kolizje i testery.
-// openGates() dopisuje do bryły b.gaps = [{ i, a, b, h }] (krawędź pierwszego pierścienia, odcinek w metrach od jej początku, wysokość prześwitu)
+// openGates() dopisuje do bryły b.gaps = [{ i, a, b, h }] i b.gate (krawędź pierwszego pierścienia, odcinek w metrach od jej początku, wysokość prześwitu)
 // i b.gate = [indeks wlotu, indeks wylotu]. buildings.js nie rysuje tam ściany, collision.js dzieli bryłę (splitGate), wnętrze buduje world/bramy.js.
 // g – id bryły, line – oś przejścia od ulicy do podwórka (OSM, czasem przesunięta, żeby wlot nie wypadł na narożniku), w szerokość, h wysokość; reszta to wystrój.
 export const GATES = [

@@ -53,7 +53,7 @@ export class Ground {
       for (const r of t.roads) if (!r.up) line(r.p, r.w / 200, r.m ? 'droga wewnętrzna' : 'jezdnia'); for (const r of t.rails) line(r, RAIL, 'tor');
       for (const k of t.kerbs ?? []) { let x = 0, z = 0; const p = []; for (let i = 1; i < k.length; i += 4) p.push((x += k[i]), (z += k[i + 1])); line(p, 0.01, 'krawężnik'); }
       for (const a of t.areas) if (a.k === 'parking') this.solid(a.r.map(ring), 'parking');
-      for (const b of t.buildings) if (b.y0 < 220 && !b.k && !b.gaps) this.solid(b.r.map(ring), 'budynek');
+      for (const b of t.buildings) if (b.y0 < 220 && !b.k && !b.gate) this.solid(b.r.map(ring), 'budynek');
       for (const f of t.fences ?? []) for (const s of fenceSolids(f)) this.solid(s.rings, f.k === 'h' ? 'żywopłot' : 'płot lub murek');
       for (let i = 0; i < t.trees.length; i += 2) this.solid([ringOf(rect(t.trees[i] / 100, t.trees[i + 1] / 100, 0, [-0.2, 0.2, -0.2, 0.2]))], 'drzewo');
     }

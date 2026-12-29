@@ -1,156 +1,171 @@
-// Misja poboczna „Randka w ciemno”: Gracjan zaczepia Oskara na placu Centralnym, siada z Paulą na ławce, a Oskar z ławki naprzeciwko podpowiada mu przez słuchawkę. Która podpowiedź zadziała, widać tylko po minie Pauli.
-// Gracjan co jakiś czas sięga po telefon, żeby zapytać Geminiego, aż Paula to zauważa i trzeba się wytłumaczyć. Zasady: gra.js, teksty: kwestie.js, pozy i miny: pozy.js i mina.js, miejsca: miejsce.js, wspólna podstawa: ../scena.js. Opis: docs/misje.md.
+// Misja poboczna „Randka w ciemno”: Gracjan pisze SMS-a, że jest spóźniony na randkę w śniadaniowni „Baked”, a Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Łucja reaguje na każde słowo, paski Rizz i Przypał decydują o końcu.
+// Drzewko z tekstami: drzewko.js (pisane razem z Tadeuszem), zasady: zasady.js, kto co robi: rezyseria.js, ruchy: pozy.js, aktorzy i rekwizyty: aktorzy.js, miny: mina.js, miejsca: miejsce.js, ekran: src/ui/misja-randka.js. Opis: docs/misje.md.
 import * as THREE from 'three';
 import { B, nameOf } from '../../player/gamepad.js';
 import { portfel } from '../../gracz/portfel.js';
 import { kontakty } from '../../gracz/kontakty.js';
 import { gracz } from '../../people/miasto.js';
 import { STALI } from '../../people/obsada.js';
+import { EkranRandki } from '../../ui/misja-randka.js';
 import { compile } from '../../world/shaders.js';
-import { Postac } from '../postac.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
-import { BRYLA_G, CZEKA, GRACJAN, ON, ONA, OSKAR, PARA, PRZYCHODZI, SKRET, STAJE, naLawce, startRandki } from './miejsce.js';
-import { CZAS, Gra, NA_TELEFON } from './gra.js';
-import { dajMine } from './mina.js';
+import { ONA, OSKAR, POZEGNANIE, WEJSCIE, WYCHODZI, kat, startRandki, zeBaked } from './miejsce.js';
+import { Aktor, Stol } from './aktorzy.js';
+import { KONIEC, KWESTIE, ODCHODZI, WEJDZ, WYBOR, pije } from './rezyseria.js';
+import { K, LUDZIE, N, kwestia, nowyStan, widac, wygrana, zagraj } from './zasady.js';
 import * as Z from './pozy.js';
-import * as K from './kwestie.js';
 
-const { PI, hypot, exp, max, min } = Math, WCZYTAJ = 70, WIDAC = 110, SLYCHAC = 32, WOLA_CO = 9, los = (l) => l[Math.floor(Math.random() * l.length)], UCHO = [0.004, 1.592, -0.083]; // m: lewe ucho w pozycji wyjściowej, od strony Oskara
+const { hypot, exp, max, min, atan2, PI } = Math, WCZYTAJ = 60, WIDAC = 90, SMS_OD = 95, SCHOWA = [1.7, 3.2]; // s: ile czasu na „schowaj ten telefon”, żeby zdążyć od razu albo prawie
+const RAD = 180 / PI, ILE = Object.keys(K).length, SCHOWAJ = 'Stary, schowaj ten telefon';
 
 export class Randka extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'randka', K.IMIE, { stan: 'nowa', konce: [] }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.wolaT = 2; this.mowiDo = 0; this.nieMa = this.zapis.stan === 'zrobione'; this.miny = {}; this.cele = {}; this.telefonK = 0; this.start = {};
-    this.root = new THREE.Group(); this.root.name = 'randka'; this.root.visible = false; g.scene.add(this.root); this.bryla = { id: 'Gracjan', y0: 0, y1: 1.8, rings: [BRYLA_G], zywy: true, off: true }; g.collision.add(this.bryla); if (!this.nieMa) g.walkers?.post(GRACJAN.x, GRACJAN.z, 0.6); this.znak();
+    super(g, 'randka2', LUDZIE, { stan: 'nowa', konce: [] }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.er = new EkranRandki(this.ekran); this.root = new THREE.Group(); this.root.name = 'randka'; this.root.visible = false; g.scene.add(this.root); this.timery = []; this.gdzie = zeBaked(...WEJSCIE); this.znak();
   }
-  // Znak zapytania na minimapie, dopóki misja czeka. Każda misja poboczna dokłada i zdejmuje tylko swój.
-  znak() { const m = this.g.minimap(), on = !this.scena && !this.nieMa; if (!m) return; const jest = m.znaki.includes(this.mojZnak); this.mojZnak ??= { id: 'randka', x: GRACJAN.x, z: GRACJAN.z, typ: '?' }; if (on && !jest) m.znaki.push(this.mojZnak); else if (!on && jest) m.znaki = m.znaki.filter((q) => q !== this.mojZnak); }
-  menu() {
-    const s = this.zapis.stan, n = this.zapis.konce.length, ile = Object.keys(K.KONCE).length; return { label: 'Misja: randka w ciemno', sub: n ? `Odkryte zakończenia: ${n} z ${ile}. Wybierz, żeby zagrać jeszcze raz.` : 'Na placu Centralnym Gracjan szuka kogoś, kto podpowie mu na randce.', value: { nowa: 'nowa', znowu: 'można powtórzyć', zrobione: 'zaliczona' }[s],
-      act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; if (this.nieMa) { this.nieMa = false; this.zapisz({ stan: 'znowu' }); this.stanie(); } if (g.skate.active) g.toggleBoard(); g.goTo(...startRandki()); } };
-  }
+  get zaliczona() { return this.zapis.stan === 'zrobione'; }
+  // Znak zapytania na minimapie, dopóki misja czeka.
+  znak() { const m = this.g.minimap(), on = !this.scena && !this.zaliczona; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'randka'); if (on) m.znaki.push({ id: 'randka', x: this.gdzie[0], z: this.gdzie[1], typ: '?' }); }
+  menu() { const n = this.zapis.konce.length; return { label: 'Misja: randka w ciemno', sub: n ? `Odkryte zakończenia: ${n} z ${ILE}. Wybierz, żeby zagrać jeszcze raz.` : 'Gracjan (27) ma randkę z Łucją (26) w śniadaniowni „Baked” na Żurawiej i nic nie ogarnia.', value: { nowa: 'nowa', znowu: 'można powtórzyć', zrobione: 'zaliczona' }[this.zapis.stan], act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; this.znowu = true; if (g.skate.active) g.toggleBoard(); g.goTo(...startRandki()); } }; }
 
-  // ---------- wczytanie i życie na ulicy ----------
+  // ---------- poza sceną ----------
   wczytaj() {
     return (this.praca ??= (async () => {
-      const g = this.g, [a, b] = await Promise.all([gracz(STALI.gracjan, g.renderer), gracz(STALI.paula, g.renderer)]); this.G = this.osoba(a, 'G', 'Gracjan'); this.P = this.osoba(b, 'P', 'Paula'); this.osoby = { G: this.G, P: this.P }; this.rekwizyty();
-      const l = []; this.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(g.renderer, l, g.camera, g.scene, g.target()); this.stanie(); this.gotowa = true;
+      const g = this.g, l = await Promise.all(['gracjan', 'lucja', 'kelner', 'magda'].map((k) => gracz(STALI[k], g.renderer))), [G, P, Ke, B_] = l.map((f, i) => new Aktor(f, ['Gracjan', 'Łucja', 'Kelner', 'Magda'][i], this.root)); Object.assign(this, { G, P, K: Ke, B: B_ }); this.osoby = { G, P, K: Ke, B: B_ }; this.stol = await new Stol(this.root, this.osoby).wczytaj();
+      const s = []; this.root.traverse((o) => { if (o.isMesh) s.push(o); }); await compile(g.renderer, s, g.camera, g.scene, g.target()); this.gotowa = true;
     })().catch((e) => { console.warn('Randka:', e.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); }));
   }
-  osoba(f, k, nazwa) { this.miny[k] = dajMine(f); const p = new Postac(f); p.grupa = new THREE.Group(); f.mesh.name = nazwa; p.grupa.add(f.mesh); this.root.add(p.grupa); return p; }
-  rekwizyty() {
-    const T = (this.telefon = new THREE.Group()), m = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o }); T.name = 'telefon Gracjana'; T.add(new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.156, 0.009), m('#17181c'))); const e = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.146), new THREE.MeshBasicMaterial({ color: '#8fb4ff' })); e.position.z = 0.0052; T.add(e); T.visible = false; this.root.add(T);
-    this.sluchawka = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), m('#ffffff')); this.sluchawka.name = 'słuchawka Gracjana'; this.sluchawka.scale.set(1, 1.5, 0.8); this.root.add(this.sluchawka);
+  krok(dt, me) {
+    this.znak(); this.podpowiedz = null; const d = hypot(me.x - this.gdzie[0], me.z - this.gdzie[1]); if (d < WCZYTAJ) this.wczytaj(); if (this.root.visible) { this.root.visible = false; }
+    if (d < SMS_OD && !this.zaliczona && !this.napisal) { this.napisal = true; this.stuk(1250, 0.12, 0.3, 8); this.g.skate.ui.toast('SMS od: Gracjan. „stary jesteś?? mam randkę w baked i już jestem spóźniony”'); }
+    if (this.gotowa && d < 3.4 && Math.abs(me.y) < 0.6 && me.v < 1.5 && (!this.zaliczona || this.znowu)) this.podpowiedz = { co: 'odpisz', kto: 'Gracjan' };
   }
-  // Gracjan stoi sam i czeka na Oskara.
-  stanie() { if (!this.G) return; this.naRandce = false; this.G.staw(GRACJAN.x, 0, GRACJAN.z, PI * 0.75); this.G.robi('idle', 0); this.P.grupa.visible = false; this.G.grupa.visible = !this.nieMa; this.bryla.off = this.nieMa; this.telefonK = 0; this.sluchawka.visible = !this.nieMa; }
-  krok(dt, me, deska) {
-    this.znak(); this.podpowiedz = null; const dx = me.x - GRACJAN.x, dz = me.z - GRACJAN.z, d = hypot(dx, dz); if (d < WCZYTAJ && !this.nieMa) this.wczytaj(); if (!this.gotowa) return; this.root.visible = d < WIDAC && !this.nieMa; if (!this.root.visible) return;
-    const A = this.G; this.mowiDo -= dt; A.mowi = this.mowiDo > 0 ? 1 : 0; if (d < 26) { const r = Math.atan2(Math.sin(Math.atan2(dz, dx) - A.ang), Math.cos(Math.atan2(dz, dx) - A.ang)); if (Math.abs(r) > 0.6) this.obraca = true; if (this.obraca) { A.ang += Math.sign(r) * min(Math.abs(r), dt * 2.4); if (Math.abs(r) < 0.04) this.obraca = false; } } A.wzrok = d < 26 ? [me.x, me.y + 1.6, me.z] : null;
-    A.robi(this.mowiDo > 0 && d > 5 ? 'wola' : 'idle'); if (d < 45) this.ruszaj(dt);
-    if (d < SLYCHAC && d > 3 && (this.wolaT -= dt) < 0) { this.wolaT = WOLA_CO; this.wola(los(K.WOLA)); } if (d < 2.8 && !(deska && me.v > 1.5) && Math.abs(me.y) < 0.6) this.podpowiedz = K.IMIE.G;
-  }
-  wola(q) { const dur = czasKwestii(q.tekst) + 0.5; this.mowiDo = dur; this.g.captions()?.bubbles.say({ key: 'gracjan', group: 'gracjan', kto: K.IMIE.G, tekst: q.tekst, mood: 'krzyk', dur, src: () => { const [x, y, z] = this.G.oczy(); return { x, y, z, top: y + 0.24 }; } }); this.glos(q); }
-
-  // ---------- wejście i wyjście ----------
   zagadaj() {
-    if (!this.podpowiedz || this.scena || !this.gotowa) return false; const m = this.g.mover, A = this.G, d = hypot(m.x - A.x, m.z - A.z) || 1, ux = (m.x - A.x) / d, uz = (m.z - A.z) / d, x = A.x + ux * 1.35, z = A.z + uz * 1.35; A.ang = Math.atan2(uz, ux); this.podpowiedz = null; this.start = {};
-    const ok = this.zacznij(this.scenariusz(), { z: A, stoi: [x, z], deska: { x: x - uz * 0.7, z: z + ux * 0.7, dir: A.ang } }); this.znak(); return ok;
+    if (!this.podpowiedz || this.scena || !this.gotowa) return false; const m = this.g.mover, [bx, bz] = zeBaked(1, 0), a = atan2(bz - m.z, bx - m.x); this.podpowiedz = null; this.punktZ = { x: bx, z: bz, y: 0, ang: 0, mowi: 0, wzrok: null, oczy: () => [m.x + Math.cos(a) * 3, 1.5, m.z + Math.sin(a) * 3] };
+    const ok = this.zacznij(this.scenariusz(), { z: this.punktZ, stoi: [m.x, m.z], deska: { x: m.x - Math.sin(a) * 0.7, z: m.z + Math.cos(a) * 0.7, dir: a } }); this.znak(); return ok;
   }
-  poScenie() { this.ekran.el.classList.remove('randka'); this.stanie(); this.znak(); }
-  skutek(s) { this.start[s] = (this.start[s] ?? 0) + 1; }
+  poRozmowie() { return zeBaked(1, 0); }
+  poScenie() { this.g.pora?.(null); this.er.zamknij(); this.ekran.el.classList.remove('randka'); this.root.visible = false; this.naRandce = false; this.timery.length = 0; this.muzyka = this.dzwonek = 0; this.znowu = false; this.znak(); }
 
   // ---------- klatka ----------
-  ruch(dt) { if (this.naRandce) this.spojrzenia(dt); this.ruszaj(dt); }
-  // Postacie, mimika i rzeczy Gracjana w tej klatce.
-  ruszaj(dt) {
-    const k = 1 - exp(-dt * 6); for (const [n, p] of Object.entries(this.osoby)) { if (!p.grupa.visible) continue; const v = this.miny[n], c = this.cele[n] ?? [0.1, 0, 0, 0]; for (let i = 0; i < 4; i++) v[i] += ((p.mowi && i === 0 ? c[i] * 0.4 : c[i]) - v[i]) * k; p.krok(dt); p.naScene(p.grupa); }
-    const G = this.G, T = this.telefon, chce = G.co === Z.GRACJAN.telefon ? 1 : 0; this.telefonK = clamp(this.telefonK + (chce ? dt / 0.4 : -dt / 0.12)); T.visible = this.telefonK > 0.9; if (T.visible) { T.position.set(...G.swiat(Z.TELEFON)); T.lookAt(...G.oczy()); }
-    if (this.sluchawka.visible) { const D = G.f.data, o = 3 * 12, q = [0, 4, 8].map((r) => D[o + r] * UCHO[0] + D[o + r + 1] * UCHO[1] + D[o + r + 2] * UCHO[2] + D[o + r + 3]); this.sluchawka.position.set(...G.swiat(q)); }
+  zaraz(s, f) { this.timery.push({ t: s, f }); }
+  ruch(dt) {
+    if (!this.naRandce) return; for (const q of [...this.timery]) if ((q.t -= dt) <= 0) { this.timery.splice(this.timery.indexOf(q), 1); q.f(); } if (this.poKelnerze && !this.K.idzie) { const f = this.poKelnerze; this.poKelnerze = null; f(); }
+    this.zycie(dt); this.spojrzenia(dt); for (const p of Object.values(this.osoby)) if (p.grupa.visible) p.krok(dt); this.stol.klatka(dt, this.ja); this.dzwieki(dt);
   }
-  // Kto na co patrzy na ławce: Paula według miny, Gracjan na nią, a w panice na Oskara albo w ziemię.
+  // Drobne ruchy, gdy nic się nie dzieje: łyk, kęs, włosy za ucho, kiwnięcie, gdy druga osoba mówi.
+  zycie(dt) {
+    if (this.stoja) return; for (const k of ['P', 'G']) { const A = this[k], D = this.stol.gdzie; A.nuda = (A.nuda ?? 3) - dt; if (A.nuda > 0 || A.akc || A.mowi || !A.siedzi || A.siedzi.k < 1 || A.patrzyNa || this.lupa) continue; A.nuda = 5 + Math.random() * 6; if (this.jedza && D[`talerz${k}`] === 'stol' && Math.random() < 0.62) A.graj('jedz', this.stol.cel(k, 'talerz')); else if (this[k === 'P' ? 'G' : 'P'].mowi) A.graj('kiwa'); else if (['czeka', 'karta', 'zla'].includes(this.mina) && k === 'P') continue; else if (A.co === A.pozy.get(Z.GRACJAN.podStolem)) continue; else if (Math.random() < 0.6 && (D[`kubek${k}`] === 'stol' || k === 'P')) pije(this, k); else A.graj(k === 'P' ? 'wlosy' : 'ucho'); }
+  }
   spojrzenia(dt) {
-    const G = this.G, P = this.P, w = Z.MINA[this.mina].wzrok, t = (this.zegar = (this.zegar ?? 0) + dt), k = this.gra.trema / 100, dol = naLawce(PARA, ONA.u + 0.1, 0.9), bok = naLawce(PARA, 9, 7); G.trema = k; this.cele.P = this.sekundy > 0 ? Z.MINA[this.blysk].twarz : Z.MINA[this.mina].twarz; this.sekundy -= dt; this.cele.G = this.ulga > 0 ? [0.8, 0.4, 0.2, 0] : Z.TREMA(k); this.ulga -= dt;
-    P.wzrok = P.patrzyNa ?? (w === 'dol' ? (t % 7 < 1.1 ? G.oczy() : [dol[0], 0.3, dol[1]]) : w === 'bok' ? (t % 9 < 0.9 ? G.oczy() : [bok[0], 1.5, bok[1]]) : this.polprofil(P, G)); P.nastroj = Z.MINA[this.mina].usmiech ? 'smiech' : null;
-    G.wzrok = G.co === Z.GRACJAN.telefon ? G.swiat(Z.TELEFON) : G.patrzyNa ?? (k > 0.55 && t % 5 < 1.3 ? this.ja.oczy() : this.polprofil(G, P, 0.75)); this.ja.wzrok = P.oczy();
+    const { G, P } = this, t = (this.zegar = (this.zegar ?? 0) + dt), k = (G.trema = clamp(this.s.p / 100)), m = Z.NASTROJ[this.mina], sm = P.gra('smiech') || P.gra('smiechDlon'); P.cel4 = sm ? Z.NASTROJ.rozbawiona.twarz : m.twarz; P.nastroj = m.usmiech || sm ? 'smiech' : null; const zadowolony = this.s.r >= 60 && k < 0.4; G.cel4 = zadowolony ? [0.7, 0.35, 0.15, 0] : Z.TREMA(k); G.nastroj = G.gra('smiech') || zadowolony ? 'smiech' : null; this.B.cel4 = [0.7, 0.5, 0.1, 0]; this.K.cel4 = [0.4, 0.3, 0, 0];
+    if (P.idzie || !P.grupa.visible) P.wzrok = null; else if (this.stoja) P.wzrok = G.oczy(); else { const w = m.wzrok, stol = P.swiat([0.5, 0.75, 0]); P.wzrok = P.patrzyNa ?? (w === 'dol' ? (t % 7 < 1.6 ? G.oczy() : stol) : w === 'bok' ? (t % 8 < 1.6 ? G.oczy() : [...zeBaked(5, 7)].flatMap((v, i) => (i ? [1.4, v] : [v]))) : w === 'karta' ? P.swiat([0.42, 1.0, 0]) : w === 'telefon' ? P.swiat([0.42, 0.95, 0.04]) : P.gra('kradnij') || P.gra('jedz') ? stol : this.polprofil(P, G)); }
+    const pod = G.co === G.pozy.get(Z.GRACJAN.podStolem); G.wzrok = G.idzie ? null : pod ? G.swiat([0.42, 0.72, 0]) : G.patrzyNa ?? (G.gra('jedz') ? G.swiat([0.5, 0.75, 0]) : k > 0.55 && t % 6 < 1.1 ? G.swiat([0.5, 0.75, 0.1]) : P.grupa.visible && !P.idzie ? (this.stoja ? P.oczy() : this.polprofil(G, P, 0.8)) : P.grupa.visible ? P.oczy() : this.ja.oczy());
+    this.ja.wzrok = this.naCo2 ? this.K.oczy() : P.grupa.visible ? P.oczy() : G.oczy(); if (this.gestDo > 0 && (this.gestDo -= dt) <= 0) this.ja.gestO = null;
   }
-  // Kto patrzy na drugą osobę na ławce, tego z naprzeciwka widać tylko z profilu, a z profilu nie widać miny. Dlatego głowa staje w pół drogi między nią a Oskarem, jak w filmie.
-  polprofil(kto, naKogo, k = 0.52) { const a = kto.oczy(), kier = (b) => { const d = hypot(b[0] - a[0], b[2] - a[2]) || 1; return [(b[0] - a[0]) / d, (b[2] - a[2]) / d]; }, n = naKogo.oczy(), [gx, gz] = kier(n), [ox, oz] = kier(this.ja.oczy()); return [a[0] + gx * k + ox * (1 - k), n[1], a[2] + gz * k + oz * (1 - k)]; }
-  ustawMine(m) { this.mina = m; this.P.robi(Z.MINA[m].cialo, 0.6); }
+  // Kto patrzy na drugą osobę, tego Oskar widzi z profilu, a z profilu nie widać miny. Głowa staje w pół drogi, jak w filmie.
+  polprofil(kto, naKogo, k = 0.62) { const a = kto.oczy(), kier = (b) => { const d = hypot(b[0] - a[0], b[2] - a[2]) || 1; return [(b[0] - a[0]) / d, (b[2] - a[2]) / d]; }, n = naKogo.oczy(), [gx, gz] = kier(n), [ox, oz] = kier(this.ja.oczy()); return [a[0] + gx * k + ox * (1 - k), n[1], a[2] + gz * k + oz * (1 - k)]; }
+  pozaP(m) { return Z.NASTROJ[m].cialo; }
+  nastroj(m, czas = 0.8) { this.mina = m; if (this.P.siedzi) this.P.poza(Z.NASTROJ[m].cialo, czas); }
+  lupaNa(s) { this.lupa = true; this.zaraz(s, () => { this.lupa = false; }); }
+  gest(n) { this.ja.gestO = n; this.ja.t0G = this.ja.t; this.gestDo = 2.6; }
 
-  // ---------- widok z ławki naprzeciwko ----------
-  zOczuOskara(dt) {
-    if (!this.naRandce) return super.zOczuOskara(dt); const o = this.ja.oczy(), p = this.P.oczy(), g = this.G.oczy(), L = OSKAR, pr = [-Math.sin(L.a), Math.cos(L.a)], lupa = this.lupa ? 1 : 0, bok = lupa ? 0.16 : 0.5, sr = lupa ? p : [(p[0] + g[0]) / 2, p[1] - 0.27, (p[2] + g[2]) / 2]; // para stoi trochę na lewo, bo po prawej są podpowiedzi
-    const V = (this.widokR ??= { od: [...o], c: [sr[0] + pr[0] * bok, sr[1], sr[2] + pr[1] * bok], fov: 30 }), cel = [sr[0] + pr[0] * bok, sr[1] - (lupa ? 0.04 : 0), sr[2] + pr[1] * bok], fov = (lupa ? 5.2 : this.sekundy > 0 ? 13.5 : 15.5) * (this.g.camera.aspect < 1.5 ? 1.25 : 1), k = 1 - exp(-dt * 4.5); for (let n = 0; n < 3; n++) V.c[n] += (cel[n] - V.c[n]) * k; V.fov += (fov - V.fov) * k; this.rozgladaj(dt); return { p: V.od, c: V.c, fov: V.fov, obrot: this.obrot };
-  }
-
-  // ---------- klocki randki ----------
-  // Kwestia na ławce: oni mówią do siebie, a Oskar szepcze do słuchawki. `stoi`: nie da się jej pominąć.
-  *mow(q, { stoi = false, przerwij = null } = {}) {
-    const E = this.ekran, p = this.osoby[q.kto] ?? null, czas = max(czasKwestii(q.tekst) * (q.kto === 'O' ? 0.8 : 1), this.glos(q)?.dur ?? 0); E.mowa(q.kto, q.kto === 'O' ? 'Oskar, szeptem' : K.IMIE[q.kto], q.tekst); if (p) { p.mowi = 1; if (q.nastroj === 'smiech') this.blyska('rozbawiona', 2.5); } let w = null;
-    for (let t = 0; t < czas; ) { if (!stoi) E.dalej(this.dalejNapis()); t += yield; if (przerwij && (w = przerwij(t))) break; if (!stoi && t > 0.25 && (this.we.a || this.mysz.klik)) break; if (p && t > czas - 0.35) p.mowi = 0; } if (p) p.mowi = 0; E.dalej(null); E.mowa(null); if (!w) yield* this.czekaj(0.12); return w;
-  }
-  blyska(m, s) { this.blysk = m; this.sekundy = s; } // mina na chwilę, bez zmiany pozy
-  przycisk(i, klawisz) { return this.urzadzenie === 'pad' ? nameOf(this.g.controls.pad.kind, i) : klawisz; }
+  // ---------- dźwięki ----------
   stuk(f, t, g, q = 2) { const S = this.g.sound; if (S.ctx) S.hit(f * (0.95 + Math.random() * 0.1), t, g, q, 'bandpass', { to: S.bus.deska }); }
-  wskazniki() {
-    const G = this.gra; this.ekran.nastroj(G.panika ? 'Gracjan panikuje i wszystko przekręca' : G.trema > 45 ? 'Gracjan się denerwuje' : null, G.panika ? 'zly' : ''); const n = G.oddechy;
-    this.ekran.klawisze([[this.przycisk(B.Y, 'C'), this.lupa ? 'patrz na oboje' : 'przyjrzyj się jej minie'], n > 0 && [this.przycisk(B.X, 'Z'), `uspokój Gracjana (${n})`], [this.przycisk(B.B, 'Esc'), 'przerwij']].filter(Boolean));
+  pik(n) { for (let i = 0; i < n; i++) this.zaraz(i * 0.22 + 0.01, () => this.stuk(2600, 0.07, 0.35, 12)); }
+  nuta() { [784, 988, 1175, 988].forEach((f, i) => this.zaraz(0.3 + i * 0.35, () => this.stuk(f, 0.25, 0.25, 14))); }
+  blysk() { this.stuk(3200, 0.03, 0.35, 3); this.zaraz(0.05, () => this.stuk(1800, 0.03, 0.25, 3)); }
+  // Głośnik ogródka (prosty bit 88 uderzeń na minutę) i wibracje telefonu.
+  dzwieki(dt) {
+    if (this.muzyka > 0) { this.muzyka -= dt; const co = 60 / 88 / 4, a = Math.floor((this.takt ?? 0) / co); this.takt = (this.takt ?? 0) + dt; const b = Math.floor(this.takt / co); if (a !== b) { const i = b % 16, g = 0.12 * clamp(this.muzyka / 4); if ([0, 6, 10].includes(i)) this.stuk(75, 0.16, g * 2.2, 1.5); if (i === 4 || i === 12) this.stuk(1500, 0.09, g, 0.8); if (i % 2 === 0) this.stuk(7000, 0.025, g * 0.4, 1); if ([0, 3, 8, 11].includes(i)) this.stuk([110, 131, 98, 87][Math.floor(b / 16) % 4], 0.22, g * 1.6, 9); } }
+    if (this.dzwonek > 0) { const a = this.dzwonek; this.dzwonek -= dt; if (Math.floor(a * 1.4) !== Math.floor(this.dzwonek * 1.4)) this.stuk(170, 0.4, 0.5, 5); }
   }
-  napisyOdp(l) { const n = this.urzadzenie === 'pad' ? [B.LB, B.RB, B.RT].map((i) => nameOf(this.g.controls.pad.kind, i)) : ['1', '2', '3']; return l ? this.ekran.odpowiedzi(l.map((o, i) => [n[i], o.szept.tekst]), CZAS) : this.ekran.odpKlawisze(n); }
-  // Czeka na podpowiedź. Zwraca opcję, null (cisza) albo 'przerwij'.
-  *podpowiedzi(opcje) {
-    const E = this.ekran, G = this.gra; let zostalo = CZAS, u = this.urzadzenie; E.odpKlik = 0; this.napisyOdp(opcje);
+
+  // ---------- widok ----------
+  zOczuOskara(dt) {
+    if (!this.naRandce) return super.zOczuOskara(dt); const o = this.ja.oczy(), { P, G } = this, p = P.oczy(), g = G.oczy(), L = kat(OSKAR.a), pr = [-Math.sin(L), Math.cos(L)], para = P.grupa.visible && hypot(p[0] - g[0], p[2] - g[2]) < 2.6, idzieG = !para && G.grupa.visible && !P.grupa.visible; let c, h, bok = this.ekran.odpEl.hidden && this.ekran.wyborEl.hidden ? 0.12 : 0.55, zoom = 1;
+    if (this.naCo2 === 'kelner') { c = this.K.oczy(); h = 0.62; bok = 0.25; c = [c[0], c[1] - 0.12, c[2]]; } else if (this.gestDo > 0) { c = [(p[0] + g[0]) / 2, 0.62, (p[2] + g[2]) / 2]; h = 3.1; bok = 0; } else if (this.lupa && P.grupa.visible) { c = [p[0], p[1] - 0.03, p[2]]; h = 0.24; bok *= 0.3; } else if (idzieG) { c = [g[0], g[1] - 0.18, g[2]]; h = 0.62; bok *= 0.6; } else { const s = para ? [(p[0] + g[0]) / 2, (p[1] + g[1]) / 2 - 0.2, (p[2] + g[2]) / 2] : [p[0], p[1] - 0.2, p[2]]; c = s; h = this.kadrH ?? 0.86; }
+    const d = hypot(c[0] - o[0], c[2] - o[2]), fov = 2 * Math.atan((h * zoom) / max(0.8, d)) * RAD * (this.g.camera.aspect < 1.5 ? 1.2 : 1), cel = [c[0] + pr[0] * bok, c[1], c[2] + pr[1] * bok], V = (this.widokR ??= { p: [...o], c: [...cel], fov }), k = 1 - exp(-dt * 3.6); for (let n = 0; n < 3; n++) { V.p[n] += (o[n] - V.p[n]) * k * 0.5; V.c[n] += (cel[n] - V.c[n]) * k; } V.fov += (min(62, fov) - V.fov) * k; this.rozgladaj(dt); return { p: V.p, c: V.c, fov: V.fov, obrot: this.obrot, bliska: this.gestDo > 0 ? 0.08 : 0.3 };
+  }
+
+  // ---------- klocki ----------
+  *az(f, maks = 10) { for (let t = 0; t < maks && !f(); ) t += yield; }
+  przycisk(i, klawisz) { return this.urzadzenie === 'pad' ? nameOf(this.g.controls.pad.kind, i) : klawisz; }
+  *graj(f, ...a) { const r = f?.(this, ...a); if (r?.next) yield* r; }
+  // Kwestia przy stoliku: podpis na dole, a mówiący gestykuluje. A, spacja albo klik idzie dalej.
+  *mow(x) {
+    const q = kwestia(x), E = this.ekran, tekst = q.tekst ?? '', cue = KWESTIE.filter(([w]) => w.test(x)); for (const [, f, po] of cue) if (!po) yield* this.graj(f, q);
+    const p = q.kto === 'S' ? this.ja : this.osoby[q.kto] ?? null, czas = czasKwestii(q.opis ?? tekst) + (q.opis ? 0.3 : 0), sam = this.gluchy && (q.kto === 'G' || q.kto === 'P'); if (q.opis) E.mowa('opis', '', q.opis); else E.mowa(q.kto === 'S' ? 'O' : q.kto, LUDZIE[q.kto] + (q.jak ? `, ${q.jak}` : ''), tekst.charAt(0).toUpperCase() + tekst.slice(1)); if (p && !sam) p.mowi = 1; this.mowi = q.kto; const stoi = p && !p.siedzi && p !== this.ja && !p.idzie; if (stoi && this.stoja) p.robi('talk', 0.4);
+    for (let t = 0; t < czas; ) { E.dalej(this.dalejNapis()); t += yield; if (t > 0.3 && (this.we.a || this.mysz.klik)) break; if (p && t > czas - 0.35) p.mowi = 0; if (this.we.y) this.lupa = !this.lupa; } if (p) p.mowi = 0; if (stoi && this.stoja && p.co === 'talk') p.robi('idle', 0.4); this.mowi = null; E.dalej(null); E.mowa(null); for (const [, f, po] of cue) if (po) yield* this.graj(f, q); yield* this.czekaj(0.14);
+  }
+  *kwestie(l) { for (const x of widac(l, this.s.f)) yield* this.mow(x); }
+  wskazniki() { const w = this.P.grupa.visible && this.P.siedzi && this.teraz !== 'os'; this.ekran.klawisze([...(w ? [[this.przycisk(B.Y, 'C'), this.lupa ? 'patrz na oboje' : 'przyjrzyj się Łucji']] : []), [this.przycisk(B.B, 'Esc'), 'przerwij']]); }
+  opisy(l) { const n = this.urzadzenie === 'pad' ? [B.LB, B.RB, B.RT].map((i) => nameOf(this.g.controls.pad.kind, i)) : ['1', '2', '3']; return l.map((o, i) => { const q = (o.l ?? []).map(kwestia).find((x) => x.tekst && (x.kto === 'G' || x.kto === 'S')); return { klawisz: n[i], tytul: o.t, cytat: this.teraz === 'os' || this.teraz === 'migi' ? '' : q ? `„${q.tekst}”` : '', ile: o.ryz ?? 0, dosc: this.s.r >= o.ryz && this.s.p <= 50 }; }); }
+  // Czeka na podpowiedź. Zwraca numer, −1 (czas minął) albo null (przerwij).
+  *podpowiedzi(l, czas) {
+    const E = this.ekran, daj = (t) => this.er.podpowiedzi(this.opisy(l), t); let zostalo = czas, u = this.urzadzenie; daj(czas); this.wskazniki();
     for (;;) {
-      this.wskazniki(); const dt = yield, w = this.we; zostalo -= dt; if (u !== this.urzadzenie) { u = this.urzadzenie; this.napisyOdp(null); } if (w.y) this.lupa = !this.lupa;
-      const nr = E.odpKlik || w.odp; if (nr && opcje[nr - 1]) { E.odpowiedzi(null); this.stuk(1500, 0.02, 0.16, 4); return opcje[nr - 1]; } if (zostalo <= 0) { E.odpowiedzi(null); return null; }
-      if (w.b) { E.odpowiedzi(null); E.klawisze(null); if ((yield* this.wybor(['Podpowiadam dalej', 'Wstaję i idę'], 0)) === 1) return 'przerwij'; zostalo = CZAS; this.napisyOdp(opcje); }
-      if (w.x && G.oddech()) { E.odpowiedzi(null); this.ulga = 1.6; yield* this.mow(los(K.ODDYCHAJ)); zostalo = CZAS; this.napisyOdp(opcje); }
+      const dt = yield, w = this.we; zostalo -= dt; if (u !== this.urzadzenie) { u = this.urzadzenie; E.odpKlawisze(this.opisy(l).map((q) => q.klawisz)); this.wskazniki(); } if (w.y) { this.lupa = !this.lupa; this.wskazniki(); } const nr = E.odpKlik || w.odp; if (nr && l[nr - 1]) { this.er.podpowiedzi(null); E.klawisze(null); this.stuk(1500, 0.02, 0.16, 4); return nr - 1; } if (zostalo <= 0) { this.er.podpowiedzi(null); E.klawisze(null); return -1; }
+      if (w.b) { this.er.podpowiedzi(null); E.klawisze(null); if ((yield* this.wybor(['Podpowiadam dalej', 'Wstaję i idę'], 0)) === 1) return null; zostalo = max(zostalo, 4); daj(zostalo); this.wskazniki(); }
     }
   }
-  // Gracjan wyciąga telefon. X w porę i chowa, inaczej czyta na głos to, co mu odpisał Gemini. true: przeczytał.
-  *siega() {
-    const E = this.ekran, G = this.gra, n = this.siegal = (this.siegal ?? -1) + 1; this.G.robi(Z.GRACJAN.telefon, 0.35); E.klawisze(null); this.stuk(700, 0.05, 0.25); const napis = () => E.stan(`${this.przycisk(B.X, 'Z')}: „${K.SCHOWAJ[n % 3].tekst}”`, 'szach'); let t = 0, zlapal = false; E.mowa('G', K.IMIE.G, K.SIEGA[n % 3].tekst); this.G.mowi = 1; this.glos(K.SIEGA[n % 3]);
-    while (t < NA_TELEFON) { napis(); t += yield; if (t > 1.6) this.G.mowi = 0; if (this.we.x) { zlapal = true; break; } if (this.we.y) this.lupa = !this.lupa; } this.G.mowi = 0; E.stan(null); E.mowa(null);
-    if (zlapal) { yield* this.mow(K.SCHOWAJ[n % 3]); this.G.robi(Z.GRACJAN.siedzi, 0.4); G.schowal(); yield* this.mow(K.SCHOWAL[n % 3]); return false; }
-    const [a, b] = K.CZYTA[G.gemini % K.CZYTA.length]; G.czyta(); this.stuk(1900, 0.05, 0.2, 5); yield* this.czekaj(0.5); yield* this.mow(a); this.G.robi(Z.GRACJAN.siedzi, 0.5); this.blyska('zla', 2); yield* this.mow(b); return true;
+  // Telefon pod stołem: liczy się, jak szybko Oskar krzyknie w słuchawkę.
+  *krzyknij() {
+    const E = this.ekran; for (let t = 0; t < SCHOWA[1]; ) { E.stan(`${this.przycisk(B.X, 'Z')}: „${SCHOWAJ}”`, 'szach'); t += yield; if (this.we.x || (this.urzadzenie === 'mysz' && this.mysz.klik)) { E.stan(null); this.G.patrzyNa = this.ja.oczy(); this.zaraz(1, () => { this.G.patrzyNa = null; }); yield* this.mow(`S:${SCHOWAJ}.`); return t < SCHOWA[0] ? 0 : 1; } } E.stan(null); return -1;
   }
-  // Podpowiedź wykonana: szept, zdanie Gracjana (czasem przekręcone) i odpowiedź Pauli z nową miną.
-  *wykonaj(t, o, mina) {
-    yield* this.mow(o.szept); const w = this.gra.powiedz(t, o, mina); if (o.sam) this.G.patrzyNa = this.ja.oczy(); yield* this.mow(w.krzywo ? o.krzywo : o.mowi); this.G.patrzyNa = null; if (o.sam) this.sluchawka.visible = false;
-    if (w.dobrze) { this.ustawMine('rozbawiona'); this.ulga = 3; } else this.ustawMine(w.zmiana < -7 ? 'zla' : 'znudzona'); this.blyska(this.mina, 2.4); yield* this.czekaj(0.35); yield* this.mow(w.krzywo ? los(K.CO) : (w.dobrze ? o.tak : o.nie) ?? o.nie ?? o.tak); return w;
+
+  // ---------- SMS-y ----------
+  // Rozmowa w telefonie. l: kwestie, o: odpowiedzi; zwraca numer wybranej.
+  *smsuj(l, o = null) {
+    const R = this.er; for (const x of l) { if (x[0] === '*') { yield* this.czekaj(0.5); R.dymek('*', x.slice(1)); yield* this.czekaj(czasKwestii(x) * 0.8); continue; } const kto = x[0], t = x.slice(2); if (kto === 'G') { R.pisze(true); for (let k = 0.5 + t.length / 38; k > 0; k -= yield) if (this.we.a || this.mysz.klik) k = 0; } else yield* this.czekaj(0.7); R.dymek(kto, t); this.stuk(kto === 'G' ? 1250 : 900, 0.08, 0.22, 8); yield* this.czekaj(0.45); }
+    if (!o) return 0; R.odpowiedzSms(o.map((q) => q.t)); for (;;) { yield; const w = this.we, d = w.dx || -w.dy; if (d) R.wskaz(R.nr + d); const k = R.klik >= 0 ? R.klik : (w.nr || w.odp) && (w.nr || w.odp) <= o.length ? (w.nr || w.odp) - 1 : w.a ? R.nr : w.b ? -1 : null; if (k === null) continue; R.odpowiedzSms(null); return k; }
+  }
+  *poczatek() {
+    this.ja.robi('phone', 0.4); this.er.smsy('Gracjan'); yield* this.czekaj(0.4); let id = 'sms'; for (;;) { const m = N[id], opis = m.l.filter((x) => x[0] === '*'), k = yield* this.smsuj(m.l.filter((x) => x[0] !== '*'), id === 'sms2' ? null : m.o); if (k < 0) return false; if (id === 'sms2') { yield* this.czekaj(1.1); this.opisStartu = opis; return true; } const o = m.o[k]; this.er.dymek('S', o.t); yield* this.smsuj(o.l ?? []); id = o.n; }
   }
 
   // ---------- scenariusz ----------
   *scenariusz() {
-    yield* this.czekaj(0.5); const w = yield* this.rozmowa(this.zapis.stan === 'nowa' ? K.POCZATEK : K.ZNOWU); if (!w) return; yield* this.mrok(1, 0.5); const koniec = yield* this.randka(); this.ekran.odpowiedzi(null); this.ekran.klawisze(null); this.ekran.nastroj(null); this.ekran.stan(null); this.ekran.mowa(null); yield* this.mrok(1, 0.6); yield* this.poRandce(koniec);
+    if (!(yield* this.poczatek())) return; for (;;) {
+      yield* this.mrok(1, 0.5); this.er.smsy(null); for (const x of this.opisStartu) { this.ekran.mowa('opis', '', x.slice(1)); yield* this.czekaj(czasKwestii(x) * 0.75); this.ekran.mowa(null); } const e = yield* this.randka(); this.sprzataj(); if (!e) { yield* this.mrok(1, 0.4); this.wyjdz(); yield; yield* this.mrok(0, 0.4); return; } if (!(yield* this.wynik(e))) { yield* this.mrok(1, 0.4); this.wyjdz(); yield; yield* this.mrok(0, 0.4); return; }
+    }
   }
-  siadaja() {
-    const [gx, gz] = naLawce(PARA, ON.u, ON.v), [px, pz] = naLawce(PARA, ONA.u, ONA.v), [ox, oz] = naLawce(OSKAR, 0, -0.04), m = this.g.mover, s = this.start; this.gra = new Gra({ spokoj: 9 * (s.spokoj ?? 0) - 9 * (s.niepewny ?? 0), telefon: !!s.telefon }); this.G.staw(gx, 0, gz, PARA.a + SKRET); this.P.staw(px, 0, pz, PARA.a - SKRET * 0.4); this.P.grupa.visible = true; this.G.robi(Z.GRACJAN.siedzi, 0); this.mina = 'spokojna'; this.P.robi(Z.MINA.spokojna.cialo, 0);
-    Object.assign(m, { x: ox, y: 0, z: oz, vx: 0, vz: 0, vy: 0 }); this.ja.staw(ox, 0, oz, OSKAR.a); this.ja.robi(Z.OSKAR, 0); this.ja.spokojneRece = true; this.naRandce = true; this.lupa = false; this.widokR = null; this.sekundy = this.ulga = 0; this.siegal = -1; this.sluchawka.visible = true; this.obrot = [0, 0]; this.ekran.tryb('gra'); this.ekran.el.classList.add('randka'); this.ruszaj(0.05); this.ja.krok(0.05);
+  sprzataj() { const E = this.ekran; this.er.podpowiedzi(null); E.klawisze(null); E.stan(null); E.mowa(null); this.lupa = false; this.naCo2 = null; }
+  // Umówili się na dziesiątą rano, więc na czas randki jest dzień; po niej wraca pora, którą miał gracz.
+  siadaj() {
+    this.g.pora?.(0);
+    const { G, P, K: Ke, B: Be, ja } = this, m = this.g.mover, [x, z] = zeBaked(OSKAR.u, OSKAR.v); this.s = nowyStan(); this.timery.length = 0; this.poKelnerze = null; this.gluchy = false; this.jedza = this.stoja = this.gadanina = this.kingaKoniec = this.lupa = false; this.zamowil = null; this.muzyka = this.dzwonek = 0; this.kadrH = null; this.gestDo = 0; this.root.visible = true;
+    for (const A of [G, P, Ke, Be]) { A.grupa.visible = false; A.mowi = 0; A.patrzyNa = A.wzrok = null; A.nuda = 4 + Math.random() * 3; A.stan(-9, 4, 0); } this.stol.czysto(); this.stol.daj('sluchawka', 'ucho'); P.grupa.visible = true; this.mina = 'czeka'; P.usiadz(ONA, Z.NASTROJ.czeka.cialo, 0); Object.assign(m, { x, y: 0, z, vx: 0, vz: 0, vy: 0 }); ja.staw(x, 0, z, kat(OSKAR.a)); ja.gestO = null; ja.robi(Z.OSKAR, 0); ja.spokojneRece = true;
+    this.naRandce = true; this.widokR = null; this.obrot = [0, 0]; this.ekran.tryb('gra'); this.ekran.el.classList.add('randka'); ja.krok(0.05); P.krok(0.05); this.stol.klatka(0.05, ja);
   }
-  // Zwraca klucz zakończenia z KONCE albo null, gdy gracz przerwał.
+  // Prowadzi po drzewku od wejścia Gracjana. Zwraca klucz zakończenia albo null, gdy gracz przerwał.
   *randka() {
-    this.siadaja(); const R = this.gra; yield; this.widokR = null; yield* this.mrok(0, 0.7); yield* this.mow(K.PRZYSZLA); for (const q of K.CZESC) yield* this.mow(q); if (!this.zapis.konce.length) this.g.skate.ui.toast('Patrz na minę Pauli. Od niej zależy, która podpowiedź zadziała.');
-    for (const [i, t] of R.tematy.entries()) {
-      this.ustawMine(t.mina); yield* this.czekaj(0.4); this.wskazniki(); yield* this.mow(t.P); const o = yield* this.podpowiedzi(t.opcje); if (o === 'przerwij') return null; this.lupa = false;
-      if (!o) { R.milczy(); if (!(yield* this.siega())) yield* this.mow(los(K.DUKA)); this.ustawMine('znudzona'); } else if (!(R.siegnie.has(i) && (yield* this.siega()))) yield* this.wykonaj(t, o, t.mina); this.wskazniki(); if (R.przerwana) return yield* this.konczy('ucieczka'); yield* this.czekaj(0.5);
+    this.siadaj(); yield; yield* this.mrok(0, 0.7); this.er.stan(this.s); if (!this.zapis.konce.length) this.g.skate.ui.toast('Dobra randka to Rizz od 80 i Przypał do 50. Na każdą podpowiedź masz mało czasu.'); let id = 'r1';
+    for (;;) {
+      const m = N[id], bez = this.teraz === 'gada' && id === 'gada'; this.teraz = id; if (!bez) yield* this.graj(WEJDZ[id]); yield* this.kwestie((m.l ?? []).filter((x) => !/^\*(Co Gracjan ma|Oskar może krzyknąć)/.test(x))); let k, o;
+      if (m.los) { k = Math.floor(Math.random() * m.o.length); o = m.o[k]; } else { k = id === 'r3szpt' ? yield* this.krzyknij() : yield* this.podpowiedzi(m.o, m.czas ?? 10); if (k === null) return null; o = k < 0 ? m.auto ?? m.o[0] : m.o[k]; } this.lupa = false;
+      const przed = { ...this.s }, w = zagraj(this.s, o); yield* this.graj(WYBOR[`${id}.${k < 0 ? 'auto' : k}`], w.ry); if (k < 0 && id !== 'r3szpt') this.ekran.nastroj('Za późno, Gracjan mówi sam', 'zly'); yield* this.poWyborze(w, przed); this.ekran.nastroj(null); if (w.e) return yield* this.koncz(w.e); id = w.n;
     }
-    // Wpadka: Gemini odzywa się na głos i Paula już wie.
-    this.G.robi(Z.GRACJAN.telefon, 0.35); this.ekran.klawisze(null); yield* this.czekaj(0.7); this.stuk(1900, 0.05, 0.25, 5); this.blyska('ciekawa', 4); yield* this.mow(K.WPADKA[0]); this.ustawMine(R.wpadka()); yield* this.czekaj(0.6); yield* this.mow(K.WPADKA[1]); this.G.robi(Z.GRACJAN.siedzi, 0.4); this.G.patrzyNa = this.ja.oczy(); yield* this.mow(K.RATUJ); this.G.patrzyNa = null;
-    for (const k of R.kroki()) {
-      if (k.P) { this.ustawMine(R.minaW); yield* this.czekaj(0.4); yield* this.mow(k.P); } const o = yield* this.podpowiedzi(k.opcje); if (o === 'przerwij') return null; this.lupa = false; if (!o) { R.milczy(); yield* this.mow(los(K.DUKA)); R.poWpadce(false); } else R.poWpadce((yield* this.wykonaj(k, o, R.minaW)).dobrze); if (R.przerwana) return yield* this.konczy('ucieczka');
-    }
-    if (R.sam) yield* this.samNaSam(); return yield* this.konczy(R.koniec());
   }
-  // Oskar nic już nie słyszy: widać tylko, jak Gracjan mówi, a Paula reaguje.
-  *samNaSam() { const E = this.ekran, dobrze = !!K.KONCE[this.gra.koniec()].wygrana; E.klawisze(null); E.nastroj(null); E.stan(K.CICHO); for (const [kto, mina, s] of [['G', 'speszona', 2.2], ['P', 'ciekawa', 1.5], ['G', dobrze ? 'ciekawa' : 'znudzona', 2], ['P', dobrze ? 'rozbawiona' : 'speszona', 1.6]]) { this.ustawMine(mina); this.osoby[kto].mowi = 1; yield* this.czekaj(s); this.osoby[kto].mowi = 0; yield* this.czekaj(0.25); } E.stan(null); }
-  *konczy(k) { const Q = K.KONCE[k]; this.lupa = false; this.ekran.klawisze(null); this.ekran.nastroj(null); this.ustawMine(Q.wygrana ? 'rozbawiona' : k === 'kolega' ? 'ciekawa' : k === 'ucieczka' ? 'speszona' : 'zla'); if (k === 'gemini') this.P.patrzyNa = this.G.swiat(Z.TELEFON); for (const q of Q.l) yield* this.mow(q); this.P.patrzyNa = null; if (!Q.wygrana && k !== 'kolega') this.G.robi(Z.GRACJAN.zalamany, 0.6); yield* this.czekaj(1.1); return k; }
-  // Gracjan podchodzi do ławki Oskara i mówi, jak wyszło.
-  *poRandce(k) {
-    const Q = K.KONCE[k]; this.naRandce = false; this.widokZOczu = null; this.ekran.el.classList.remove('randka'); this.ekran.tryb('kino'); this.z = this.G; this.cele.G = !Q ? null : Q.wygrana ? [0.8, 0.5, 0.2, 0] : [-0.5, 0.2, 0.9, 0]; this.P.grupa.visible = !!Q?.wygrana; this.ja.spokojneRece = false;
-    if (this.P.grupa.visible) { this.P.staw(...[CZEKA].map(([x, z]) => [x, 0, z, OSKAR.a + PI])[0]); this.P.robi('idle', 0); this.P.wzrok = this.G.oczy(); this.cele.P = Z.MINA.rozbawiona.twarz; }
-    const [x, z] = PRZYCHODZI; this.G.staw(x, 0, z, OSKAR.a + PI); this.G.robi('idle', 0); this.stoje(...STAJE); yield; yield* this.mrok(0, 0.5); if (!Q) return; yield* this.rozmowa(Q.po); const nowe = !this.zapis.konce.includes(k), konce = nowe ? [...this.zapis.konce, k] : this.zapis.konce; this.zapisz({ stan: Q.wygrana ? 'zrobione' : 'znowu', konce });
-    if (Q.wygrana) { portfel.raz('misja-randka', Q.kasa, 'Misja: randka Gracjana'); if (kontakty.dodaj('gracjan')) this.g.skate.ui.toast('Nowy numer w telefonie: Gracjan od wind. Zajrzyj do Kontaktów.'); } else if (Q.kasa) portfel.raz('misja-randka-pol', Q.kasa, 'Gracjan: za fatygę');
-    yield* this.mrok(1, 0.4); this.nieMa = !!Q.wygrana; this.stanie(); this.g.skate.ui.toast(`Zakończenie „${Q.nazwa}”. Odkryte: ${konce.length} z ${Object.keys(K.KONCE).length}.`); yield* this.mrok(0, 0.4);
+  // Kwestie po wyborze: Łucja reaguje miną, gdy tylko Gracjan skończy zdanie, a paski ruszają razem z nią.
+  *poWyborze(w, przed) {
+    const dr = this.s.r - przed.r, dp = this.s.p - przed.p, l = widac(w.l, this.s.f); let raz = false; const reaguj = () => { if (raz) return; raz = true; this.er.stan(this.s); this.stuk(dr > 0 && dp <= 0 ? 1700 : 420, 0.12, 0.22, 7); if (!this.P.grupa.visible || !this.P.siedzi) return; this.nastroj(dr <= -14 ? 'zla' : dp >= 15 ? 'zdziwiona' : dr < 0 ? 'znudzona' : dr >= 12 ? 'rozbawiona' : dr > 0 ? 'ciekawa' : dp > 0 ? 'zdziwiona' : 'spokojna'); if (dp >= 20 || dr <= -14) this.zaraz(1.3, () => this.G.siedzi && !this.G.akc && this.G.graj('twarz')); };
+    for (const x of l) { if (/^[PBK]:/.test(x)) reaguj(); yield* this.mow(x); } reaguj(); yield* this.czekaj(0.35);
   }
+  // Oskar wstaje i zabiera sprzed pary puste krzesło.
+  *krzeslo() { const m = this.g.mover, ja = this.ja, idz = (u, v, a, co) => { const [x, z] = zeBaked(u, v); Object.assign(m, { x, y: 0, z }); ja.staw(x, 0, z, kat(a)); ja.robi(co, 0); this.widokR = null; }; yield* this.mrok(1, 0.3); idz(3.75, 2.35, PI + 0.5, 'idle'); this.kadrH = 1.0; this.P.patrzyNa = ja.oczy(); yield; this.P.patrzyNa = ja.oczy(); this.G.patrzyNa = ja.oczy(); yield* this.mrok(0, 0.3); yield* this.czekaj(1.9); yield* this.mrok(1, 0.3); this.stol.daj('krzeslo', 'stoi'); this.stuk(240, 0.12, 0.5); this.kadrH = null; idz(OSKAR.u, OSKAR.v, OSKAR.a, Z.OSKAR); this.P.patrzyNa = this.G.patrzyNa = null; yield; yield* this.mrok(0, 0.3); }
+  // Para żegna się przed wejściem.
+  przedLokal() { const { G, P } = this, D = this.stol; this.stoja = true; this.jedza = false; for (const n of ['telefonP', 'telefonG', 'terminal']) D.daj(n, null); this.K.droga = null; this.K.grupa.visible = false; G.stan(...POZEGNANIE.on); P.stan(...POZEGNANIE.ona); G.akc = P.akc = null; this.kadrH = 1.05; this.widokR = null; }
+  // Oskar na chodniku, gdy już wyszedł z ogródka.
+  *naUlice() { yield* this.mrok(1, 0.5); const [x, z] = zeBaked(...WYCHODZI), m = this.g.mover; Object.assign(m, { x, y: 0, z, vx: 0, vz: 0 }); this.ja.staw(x, 0, z, kat(PI + 0.36)); this.ja.robi('idle', 0); this.kadrH = 1.25; this.widokR = null; yield; yield* this.mrok(0, 0.6); }
+  *koncz(e) {
+    this.nr = e; yield* this.graj(KONIEC[e]); if (e === 'druga') { this.gadanina = true; yield* this.naUlice(); this.P.mowi = 1; this.P.graj('smiech'); yield* this.czekaj(2.6); this.P.mowi = 0; this.er.stan(null); this.er.smsy('Gracjan'); yield* this.smsuj(widac(K.druga.l, this.s.f).filter((x) => !/^\*Dostajesz/.test(x))); yield* this.czekaj(1.6); this.er.smsy(null); return e; }
+    const l = widac(K[e].l, this.s.f), ost = l.findLastIndex((x) => x.startsWith('P:')); for (const [i, x] of l.entries()) { yield* this.mow(x); if (i === ost && ['wychodzi', 'kinga', 'napisz', 'nie'].includes(e)) { ODCHODZI(this); if (this.stoja) this.G.robi(e === 'napisz' ? 'idle' : 'shrug', 0.5); else this.zaraz(1.6, () => this.G.siedzi && this.G.poza(Z.GRACJAN.zalamany, 0.9)); yield* this.czekaj(1.4); if (!this.stoja) this.G.patrzyNa = e === 'wychodzi' || e === 'kinga' ? this.ja.oczy() : null; } } yield* this.czekaj(1.6); return e;
+  }
+  // Karta z wynikiem i nagrodą. true: gramy jeszcze raz.
+  *wynik(e) {
+    const Q = K[e], nowe = !this.zapis.konce.includes(e), konce = nowe ? [...this.zapis.konce, e] : this.zapis.konce, w = wygrana(e), nagrody = []; this.zapisz({ stan: w || this.zaliczona ? 'zrobione' : 'znowu', konce }); if (w) { if (portfel.raz('misja-randka-baked', 150, 'Misja: randka Gracjana')) nagrody.push('150 zł'); if (this.g.karta('tinderowa')) nagrody.push('Karta „Tinderówa”'); if (kontakty.dodaj('gracjan')) nagrody.push('Gracjan w Kontaktach'); this.stuk(1568, 0.3, 0.3, 14); }
+    this.er.stan(null); this.er.koniec({ tytul: Q.t, wyn: Q.wyn, r: this.s.r, p: this.s.p, nagrody, odkryte: `Odkryte zakończenia: ${konce.length} z ${ILE}` }); const k = yield* this.wybor(w ? ['Kończę', 'Jeszcze raz'] : ['Jeszcze raz', 'Kończę'], w ? 0 : 1); this.er.koniec(null); return w ? k === 1 : k === 0;
+  }
+  // Po randce gracz stoi na chodniku przy ogródku.
+  wyjdz() { this.g.pora?.(null); this.naRandce = false; this.root.visible = false; this.er.stan(null); this.ekran.el.classList.remove('randka'); this.ekran.tryb('kino'); const [x, z] = zeBaked(...WYCHODZI); this.ja.spokojneRece = false; this.ja.gestO = null; this.z = this.punktZ; this.stoje(x, z); this.ja.robi('idle', 0); }
 }
