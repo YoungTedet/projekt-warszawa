@@ -10,6 +10,7 @@ import { cityEdges } from '../src/skate/edges.js';
 import { Skater, LEVELS } from '../src/skate/skater.js';
 import { MUREK, LAWA_GLAZ, GRANIT, LAWA, LAWKI, KRAG, placSolids } from '../src/landmarks/palac-plac.js';
 import { RURKI, MEBLE } from '../src/landmarks/plac-meble.js';
+import { FANGORA } from '../src/landmarks/fangora.js';
 import { probny } from './proba-slizgu.mjs';
 import { palacPlac } from '../src/landmarks/decor/palac-plac.js';
 
@@ -58,5 +59,9 @@ for (const [n, o, u0, u1, v0, v1, daleko, bok] of [['murek', MUREK, MUREK.u0, MU
   for (const a of [p, n, c]) for (const v of a) if (!Number.isFinite(v)) nan++; for (let i = 1; i < p.length; i += 3) if (p[i] < 0) dol++;
   for (let i = 0; i < ix.length; i += 3) { const [a, b, d] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], e = [0, 1, 2].map((k) => p[b + k] - p[a + k]), f = [0, 1, 2].map((k) => p[d + k] - p[a + k]), q = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], L = Math.hypot(...q); if (L > 1e-7 && q.reduce((s, v, k) => s + v * (n[a + k] + n[b + k] + n[d + k]), 0) < -0.2 * L) odwrotne++; }
   ok('rysunek', !nan && !dol && odwrotne < 12 && ix.length / 3 < 40000, `${ix.length / 3} trójkątów, złe liczby ${nan}, pod ziemią ${dol}, odwrócone ${odwrotne}`);
+}
+{ // żywopłoty przy ul. Fangora: w każdej przerwie da się przejść i przejechać na wprost przez obie strony ulicy, pod kołami nie ma trawy
+  const F = FANGORA, w = (u, v) => [F.x + F.ux * u - F.uz * v, F.z + F.uz * u + F.ux * v]; let n = 0, zajete = 0, trawa = 0, zielen = 0; for (let u = F.faza + F.zielen + 0.5; u < 122; u += F.krok) for (const v of [0, 6.4]) { n++; for (let d = -2; d <= 2; d += 0.2) { const [x, z] = w(u, v + d); if (W.hits(x, z, 0.1, 0.35, 1.7) && !(v && u > 68 && u < 79)) { zajete++; break; } if (P.at(x, z) === 'trawa') { trawa++; break; } } if (W.hits(...w(u + 2, v), 0.1, 0.2, 1.7)) zielen++; }
+  ok('żywopłoty przy Fangora: 3 m zieleni, 1 m przerwy', n > 50 && !zajete && !trawa && zielen >= n - 5, `${n} przerw, zajętych ${zajete}, z trawą ${trawa}, zieleń za przerwą ${zielen}`);
 }
 console.log(zle ? `BŁĄD plac przed Pałacem: ${zle}` : 'OK   plac przed Pałacem'); process.exit(zle ? 1 : 0);
