@@ -56,7 +56,7 @@ const greenLeft = (ang, t) => { const cls = CLS(ang); return Math.max(0, 17 - ((
 
 // Wszystkie pola pojazdu od razu: dopisywane po kolei zamieniały auto w powolny słownik (V8) i każdy odczyt kosztował kilka razy więcej. Nowe pole dopisz tutaj.
 const CAR = { id: 0, kind: null, tint: 0, pace: 0.5, room: 0.5, lag: 0.5, taxi: false, edge: null, lane: 0, s: 0.5, v: 0.5, acc: 0.5, legs: null, from: null, prev: null, away: false, stuck: 0.5, wheel: 0, brake: 0, roll: 0.5, steer: 0.5, pitch: 0.5, dip: 0.5, sway: 0.5, turn: 0, door: 0.5, dwell: 0.5, halt: null, done: null, shift: 0.5, busy: 0, over: 0.5, pax: null,
-  fx: 0.5, fz: 0.5, ang: 0.5, ang2: 0.5, rx: 0.5, rz: 0.5, fade: 0.5, board: undefined, debt: 0, y: 0, tilt: 0, yield: -1, block: null, look: 0, sight: false };
+  fx: 0.5, fz: 0.5, ang: 0.5, ang2: 0.5, rx: 0.5, rz: 0.5, fade: 0.5, board: undefined, debt: 0, y: 0, tilt: 0, yield: -1, na: -1, przed: -1, luz: 0.5 /* na kogo czeka i jak długo nie zważa na cudze nadwozia, patrz zator() */, block: null, look: 0, sight: false };
 const TRAMCAR = { id: 0, type: '', set: null, hist: null, edge: null, s: 0.5, door: 0.5, v: 0.5, acc: 0.5, wait: 0.5, done: null, side: 1, busy: 0, over: 0.5, poses: null, pax: null, x: 0.5, z: 0.5, ang: 0.5, board: undefined, spots: null };
 export class Traffic {
   constructor(city, { cars = 340, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null } = {}) {
@@ -110,7 +110,7 @@ export class Traffic {
     const lane = c.kind.big ? 0 : Math.floor(this.rand() * e.lanes), s = f * e.length;
     if (e.cars.some((o) => o.lane === lane && Math.abs(o.s - s) < 9 + (o.s > s ? o : c).kind.length)) return false;
     if (e.stops.some((st) => st.s > s - 0.5 && st.s < s + 14)) return false; // tuż przed światłami rozpędzone auto nie zdążyłoby stanąć
-    this.leave(c); Object.assign(c, { edge: e, lane, s, v: 6 * this.rand(), acc: 0, legs: [{ e, lane, link: null }], from: null, prev: null, away: false, stuck: 0, wheel: 0, brake: 0, roll: 0, steer: 0, pitch: 0, dip: 0, sway: 0, turn: 0, door: 0, dwell: 0, halt: null, done: null, shift: 0, busy: 0, over: 0 }); if (c.kind.big) fill(c, () => this.rand()); this.extend(c);
+    this.leave(c); Object.assign(c, { edge: e, lane, s, v: 6 * this.rand(), acc: 0, legs: [{ e, lane, link: null }], from: null, prev: null, away: false, stuck: 0, na: -1, przed: -1, luz: 0, wheel: 0, brake: 0, roll: 0, steer: 0, pitch: 0, dip: 0, sway: 0, turn: 0, door: 0, dwell: 0, halt: null, done: null, shift: 0, busy: 0, over: 0 }); if (c.kind.big) fill(c, () => this.rand()); this.extend(c);
     const p = this.where(c, 0, {}); c.fx = p.x; c.fz = p.z; c.ang = c.ang2 = Math.atan2(p.uz, p.ux); c.rx = p.x - p.ux * c.kind.base; c.rz = p.z - p.uz * c.kind.base; c.fade = this.faded(p.x - (p.ux * c.kind.length) / 2, p.z - (p.uz * c.kind.length) / 2);
     if (c.kind.big) this.relabel(c); e.cars.push(c); return true;
   }
@@ -149,7 +149,7 @@ export class Traffic {
       for (const o of e.gone) { if (o === c || o.prev.lane !== lane) continue; const d = base + e.length + o.s - o.kind.length; if (d < gap && d > -4) { gap = d; lead = o; } } // tył auta, które już skręciło
       if ((base += e.length) > 70 * F) break;
     }
-    if (lead) vLead = lead.v; const queue = lead && lead.v < 1.5 ? gap - c.room : 1e3; // gdzie stanie za kolejką
+    if (lead) vLead = lead.v; const queue = lead && lead.v < 1.5 ? gap - c.room : 1e3; /* gdzie stanie za kolejką */ c.przed = lead && lead.v < 1.5 && gap < 40 ? lead.id : -1;
     const stop = (d, soft) => { d = Math.max(0, d); if (d + (soft ? c.room - 0.4 : 0) < gap) { gap = d + (soft ? c.room - 0.4 : 0); vLead = 0; line = soft; } };
     base = -c.s;
     for (const { e } of L) {
@@ -178,12 +178,12 @@ export class Traffic {
     if (c.y > 2) return [gap, vLead, line]; // na wiadukcie nie widać ruchu dołem
     // Nadwozie innego auta na torze: ogon kolejki na skrzyżowaniu, ktoś wciskający się na pas. Z dwóch wzajemnie blokujących się aut jedno jedzie dalej.
     // Liczone co trzeci krok; `block` pamięta miejsce zatrzymania na odcinku.
-    if ((c.id + this.tick) % 3 === 0) { c.yield = -1; c.block = null; const ca = Math.cos(c.ang), sa = Math.sin(c.ang), far = Math.min(gap, 3 + (c.v * c.v) / (K.fast ? 11 : 5) + (K.fast ? c.v * 0.3 : 0)), wide = K.fast ? 90 : 26; let best = far; if ((c.stuck < 8 || K.fast) && far > 1) for (let n = 0, N = K.fast ? this.sport.all : this.closeCars(c.fx, c.fz), X = this.X, Z = this.Z, x = c.fx, z = c.fz; n < N.length; n++) {
+    if ((c.id + this.tick) % 3 === 0) { c.yield = -1; c.block = null; const ca = Math.cos(c.ang), sa = Math.sin(c.ang), far = Math.min(gap, 3 + (c.v * c.v) / (K.fast ? 11 : 5) + (K.fast ? c.v * 0.3 : 0)), wide = K.fast ? 90 : 26; let best = far; if ((c.stuck < 8 || K.fast) && !(c.luz > 0) && far > 1) for (let n = 0, N = K.fast ? this.sport.all : this.closeCars(c.fx, c.fz), X = this.X, Z = this.Z, x = c.fx, z = c.fz; n < N.length; n++) {
       const i = N[n]; if (Math.abs(X[i] - x) > wide || Math.abs(Z[i] - z) > wide) continue; const o = this.cars[i];
       if (o === c || o.away || (o.yield === c.id && !K.fast) || Math.abs((o.y || 0) - (c.y || 0)) > 2 || o === lead) continue;
       const ux = o.fx - c.fx, uz = o.fz - c.fz; if (ux * ca + uz * sa < -2 && !o.kind.joint || ux * ux + uz * uz > (far + o.kind.length + 2) ** 2) continue;
       const B = rects(o, K.width), q = this.q; if (inRects(B, this.where(c, 0, q), -0.1)) continue; for (let d = 1; d < best; d += 1.4) if (inRects(B, this.where(c, d, q), 0.1)) { best = d; c.yield = o.id; c.block = { e: c.edge, s: c.s + d - 1.2 }; break; }
-    } }
+    } if (c.stuck < 8 || c.luz > 0) c.na = c.yield; }
     if (c.block?.e === c.edge) stop(c.block.s - c.s);
     // Ruchome przeszkody na torze jazdy, liczone po łuku, a nie na wprost.
     const P = this.player, hot = this.hot, rail = this.rail, R = this.track, W = this.walk; let nr = 0; hot.length = rail.length = 0; for (let i = 0, n = this.crossers.length, x = c.fx, z = c.fz; i < n; i++) if (Math.abs(W[2 * i] - x) < SEE && Math.abs(W[2 * i + 1] - z) < SEE) hot.push(this.crossers[i]); if (K.fast) for (const p of this.people) if (p.live && !(p.y < -1.5) && !p.edge?.crossing && p.trip?.state !== 'inside' && Math.abs(p.x - c.fx) < SEE && Math.abs(p.z - c.fz) < SEE) hot.push(p); /* przy tej prędkości także ci, którzy schodzą z chodnika poza pasami */ for (const t of this.trams) if (Math.abs(t.x - c.fx) < 70 * F && Math.abs(t.z - c.fz) < 70 * F) rail.push(t); if (P.y < 2.5 && Math.abs(P.x - c.fx) < SEE && Math.abs(P.z - c.fz) < SEE) hot.push(P);
@@ -209,6 +209,11 @@ export class Traffic {
   }
   // Pierwszeństwo: główna ulica przed boczną, jadący prosto przed skręcającym w lewo.
   rank(e, k) { return (e.main ? 2 : 0) + (e.stops.length ? 2 : 0) + (k.bend < 0.5 ? 1 : 0); }
+  // Zator w kółko: auto czeka na nadwozie kogoś, kto przez następnych czeka na nie. Żadne samo nie ruszy, więc jedno przez chwilę (`luz`) nie zważa na cudze nadwozia i przejeżdża; reszta rusza za nim.
+  zator(c) {
+    for (let o = this.cars[c.na], i = 0; i < 24; i++) { if (o === c) return true; if (!o || o.away || o.luz > 0 || o.v > 0.5 || o.dwell > 0 || this.held(o, o.edge)) return false; o = this.cars[o.na >= 0 ? o.na : o.przed]; }
+    return false;
+  }
   // Czerwone światło przed autem na tym samym odcinku.
   held(o, e) { for (const st of e.stops) if (st.s > o.s && this.light(st) !== 0) return true; return false; }
   stepCar(c, dt) { // c.kind.fast: auto z szybkie.js, patrzy dalej i mocniej hamuje
@@ -228,7 +233,7 @@ export class Traffic {
     // Pedał nie skacze: ruszanie i puszczanie hamulca łagodne, ostre hamowanie tylko w potrzebie.
     if (K.fast) a = Math.min(a, this.sport.guard(c));
     const da = a - c.acc; c.acc += Math.max(-(a < -4 ? 45 : 7) * dt, Math.min((c.acc < 0 ? 9 : K.fast ? 14 : 2.6) * dt, da)); if (c.v <= 0 && c.acc < 0) c.acc = 0;
-    c.v = Math.max(0, c.v + c.acc * dt); c.brake = c.acc < -0.5 || c.v < 0.15 ? 1 : 0; c.stuck = c.v < 0.3 ? c.stuck + dt : 0;
+    c.v = Math.max(0, c.v + c.acc * dt); c.brake = c.acc < -0.5 || c.v < 0.15 ? 1 : 0; c.stuck = c.v < 0.3 ? c.stuck + dt : 0; if (c.luz > 0) c.luz -= dt; else if (c.stuck > 8 && c.na >= 0 && !K.fast && (c.id + this.tick) % 10 === 0 && this.zator(c)) c.luz = 4;
     const q = this.where(c, 0, this.q); c.s += (c.v * dt) / q.stretch;
     if (c.prev && c.s > K.length) { c.prev.e.gone.splice(c.prev.e.gone.indexOf(c), 1); c.prev = null; }
     while (c.s >= c.edge.length) {
