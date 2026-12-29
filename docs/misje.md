@@ -177,7 +177,9 @@ Pieszo gra się z kamery filmowej, a pasek taśmy na dole pokazuje, kiedy co zro
 
 Pliki w `src/misje/statysta/`: `statysta.js` (przebieg), `scenariusz.js` (zasady ujęć, bez three.js), `kwestie.js` (teksty), `miejsce.js` (plan w osiach ławy), `plan.js` (ekipa i sprzęt), `nagranie.js` (nagranie i odtwarzanie póz), `pozy.js`; ekran w `src/ui/misja-statysta.js`. Test: `npm run test:statysta`.
 
-- `nagranie.js` zapisuje pozy i deskę klatka po klatce, więc da się użyć go w innych misjach z powtórką.
+- `nagranie.js` zapisuje pozy, miny i deskę klatka po klatce, więc da się użyć go w innych misjach z powtórką.
+- Przy minie kamera filmowa robi zbliżenie na twarz (`TWARZ`), a twarz układa `MINA` (kąciki ust, brwi, czoło, jedna brew i otwarcie ust). O złotej godzinie i nocą obraz filmu jest jaśniejszy (`JASNIEJ`).
+- Rzecz w dłoni postaci: `Postac.wDloni()` z położeniem względem kości dłoni i palcami `chwyt`; uchwyt megafonu i poza reżysera są w `pozy.js`.
 - Przed kartonami jest krawężnik 5,5 cm. `polozKlin()` kładzie na nim klin ze sklejki, który działa tylko w czasie ujęć na desce.
 - Osoby `klaps`, `jagoda`, `bruno`, `liliana` i `filmowiec` w `STALI` nie chodzą w tłumie. Głosów jeszcze nie ma, są napisy.
 - Kamera, reflektor, stołek i megafon: `public/modele/plan.glb`, Poly Haven, CC0 (docs/modele.md).
