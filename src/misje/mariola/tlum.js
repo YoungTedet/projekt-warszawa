@@ -1,14 +1,14 @@
 // Ludzie, którzy zbierają się pod hotelem: patrzą w górę, nagrywają, klaszczą i wstrzymują oddech. Rysuje ich wspólna pula miasta.
 import { People } from '../../people/crowd.js';
 import { CLIPS, rowOf, SLOT } from '../../people/human.js';
-import { LORNETKA, O, FINAL, zWejscia, przodem } from './miejsce.js';
+import { LORNETKA, O, FINAL, RADIOWOZ, zWejscia, przodem } from './miejsce.js';
 import { ziarno } from './sciana.js';
 const { min, max, hypot } = Math, ILE = 26, POZY = ['idle', 'crossed', 'listen', 'talk'];
 export class Tlum {
   constructor(scene, wolne) { this.pool = People.of(scene); this.wolne = wolne; this.L = []; this.ile = 0; this.gdzie = null; this.reakcja = null; this.pool.hooks.push((dt, t) => this.krok(dt, t)); }
   miejsca(gdzie) {
     const r = ziarno(gdzie === 'final' ? 7 : 3), l = [], zle = (x, z) => !this.wolne(x, z) || l.some((q) => hypot(q[0] - x, q[1] - z) < 0.72); let [ex, ez] = [O[0] - LORNETKA[0], O[1] - LORNETKA[1]]; const L = hypot(ex, ez); ex /= L; ez /= L;
-    for (let i = 0; i < 900 && l.length < ILE; i++) { let x, z, cel; if (gdzie === 'final') { const f = 14 + r() * 7, b = (r() < 0.5 ? -1 : 1) * (4.6 + r() * 5); [x, z] = zWejscia(f, b); if (Object.values(FINAL).some((q) => { const [a, c] = zWejscia(...q); return hypot(a - x, c - z) < 1.1; })) continue; cel = zWejscia(14, -0.5); } else { const b = (r() - 0.5) * 17, f = -2.6 + r() * 4.4; x = LORNETKA[0] + ex * f - ez * b; z = LORNETKA[1] + ez * f + ex * b; if (hypot(x - LORNETKA[0], z - LORNETKA[1]) < 1.5) continue; cel = O; } if (!zle(x, z)) l.push([x, z, przodem([x, z], cel) + (r() - 0.5) * 0.3]); }
+    for (let i = 0; i < 900 && l.length < ILE; i++) { let x, z, cel; if (gdzie === 'final') { const kat = (r() - 0.5) * 3.9, pr = 4.3 + r() * 2.6, f = 16.6 - Math.cos(kat) * pr, b = -0.6 + Math.sin(kat) * pr * 1.12; /* półkole wokół BTN-a, otwarte od strony Oskara */ [x, z] = zWejscia(f, b); if (Math.abs(f - RADIOWOZ[0]) < 1.5 && Math.abs(b - RADIOWOZ[1]) < 3) continue; if (Object.values(FINAL).some((q) => { const [a, c] = zWejscia(...q); return hypot(a - x, c - z) < 1.1; })) continue; cel = zWejscia(16, -1.6); } else { const b = (r() - 0.5) * 17, f = -2.6 + r() * 4.4; x = LORNETKA[0] + ex * f - ez * b; z = LORNETKA[1] + ez * f + ex * b; if (hypot(x - LORNETKA[0], z - LORNETKA[1]) < 1.5) continue; cel = O; } if (!zle(x, z)) l.push([x, z, przodem([x, z], cel) + (r() - 0.5) * 0.3]); }
     return l;
   }
   // Pula postaci miasta jest prawie pełna, więc gapie noszą wygląd ludzi, którzy są teraz daleko. Najpierw ci z telefonem w dłoni.

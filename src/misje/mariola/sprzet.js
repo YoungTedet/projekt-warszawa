@@ -26,3 +26,16 @@ export class Mundur extends Sprzet {
   widac(v) { for (const m of [this.czapka, this.radio, this.plakietka]) m.visible = v; }
   krok() { this.czapka.matrix.copy(this.kosc(3, 0.022, J.neckY + 0.012, 0)); this.radio.matrix.copy(this.kosc(0, 0.06, J.hipY + 0.03, 0.2)); this.plakietka.matrix.copy(this.kosc(2, 0.2, J.neckY - 0.17, 0.085)); }
 }
+
+// Sprzęt dziennikarzy: co drugi ma kamerę na ramieniu, reszta mikrofon z kostką w dłoni; na szyi plakietka.
+export const PRASA = 'AEFKXYV', KOSTKI = ['#c8202f', '#1f6fd0', '#e8a21a', '#2c9a57'];
+export class Prasowy extends Sprzet {
+  constructor(postac, grupa, i) {
+    super(postac, null); const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), dodaj = (l) => { const q = new THREE.Mesh(bez(l), mat); q.matrixAutoUpdate = false; q.castShadow = true; q.frustumCulled = false; grupa.add(q); return q; }, p = (w, h, d, x, y, z, c) => barwa(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c), w = (a, b, h, x, y, c) => barwa(new THREE.CylinderGeometry(a, b, h, 16).rotateZ(-Math.PI / 2).translate(x, y, 0), c);
+    this.plakietka = dodaj([p(0.004, 0.1, 0.07, 0, 0, 0, '#f4f4f0'), p(0.006, 0.03, 0.07, 0, 0.034, 0, KOSTKI[i % 4])]);
+    if (i % 2) this.kam = dodaj([p(0.3, 0.13, 0.1, 0, 0, 0, '#1d1f22'), p(0.1, 0.1, 0.085, -0.19, -0.005, 0, '#2b2e32'), w(0.042, 0.036, 0.13, 0.21, 0.005, '#121315'), w(0.05, 0.05, 0.025, 0.285, 0.005, '#24272b'), w(0.036, 0.036, 0.004, 0.299, 0.005, '#3a5f86'), p(0.05, 0.045, 0.06, 0.09, 0.02, -0.09, '#1d1f22'), p(0.16, 0.02, 0.03, 0.03, 0.095, 0, '#1d1f22'), w(0.016, 0.016, 0.19, 0.13, 0.1, '#44484d'), p(0.004, 0.01, 0.01, 0.151, 0.05, 0.035, '#ff2a1f')]);
+    else this.mik = dodaj([barwa(new THREE.CylinderGeometry(0.013, 0.011, 0.17, 12), '#17181a'), barwa(new THREE.SphereGeometry(0.03, 14, 10).scale(1, 1.15, 1).translate(0, 0.115, 0), '#26282b'), p(0.055, 0.05, 0.055, 0, 0.055, 0, KOSTKI[i % 4])]);
+  }
+  widac() {}
+  krok() { this.plakietka.matrix.copy(this.kosc(2, 0.165, J.neckY - 0.3, 0)); this.kam?.matrix.copy(this.kosc(2, 0.08, J.neckY + 0.13, 0.2)); this.mik?.matrix.copy(this.kosc(12, 0.03, J.wristY - 0.09, 0)); }
+}
