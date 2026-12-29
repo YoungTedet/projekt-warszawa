@@ -14,7 +14,7 @@ export class Muzyka {
   // Karta przed misją. Scena daje wybór przyciskami (pad, klawisze, mysz), a kliknięcie w sam film też znaczy „tak”.
   *zapytaj(scena) {
     const E = this.ekran, radio = this.g.controls?.telefon?.radio; this.chce = false; this.zle = null; this.blok = false; this.zaczete = false; this.wolno = true; E.pokaz('karta'); E.napis('Łączę się z YouTube…'); let tytul = '';
-    this.yt.pokaz(this.film).then(() => { const t = () => { tytul = this.yt.p?.getVideoData?.().title ?? ''; }; t(); setTimeout(t, 1200); this.gotowe = true; }, () => this.zepsute('YouTube nie odpowiada.')); this.gotowe = false;
+    this.yt.pokaz(this.film).then(() => { const t = () => { tytul = this.yt.p?.getVideoData?.()?.title ?? ''; }; t(); setTimeout(t, 1200); this.gotowe = true; }, () => this.zepsute('YouTube nie odpowiada.')); this.gotowe = false;
     const w = this.wybieraj(scena, ['Włącz i jedź', 'Bez muzyki'], () => E.napis(this.zle ? `${this.zle} Możesz jechać bez muzyki.` : this.gotowe ? tytul || 'Film z YouTube' : 'Łączę się z YouTube…')), k = yield* w; if (k === 1) return this.zamknij();
     if (radio?.gra) radio.pauza(); this.chce = true;
     if (!this.gra) { if (!this.zle) { this.pusc(); let t = 0; while (!this.gra && !this.zle && !this.blok && t < (wymagaKliku() ? 1.6 : CZEKA)) { E.napis('Włączam…'); t += yield; } if (!this.gra && !this.zle) yield* this.wybieraj(scena, ['Jedź bez muzyki'], () => E.napis(this.zle ?? 'Przeglądarka prosi o kliknięcie w film, wtedy zagra.')); } }
