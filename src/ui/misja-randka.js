@@ -6,7 +6,10 @@ export class EkranRandki {
     this.ekran = ekran; const r = ekran.el; this.sms = el('div', 'sms'); this.sms.hidden = true; const g = el('div', 'sms-gora'); this.imie = el('b'); g.append(el('i', '', 'G'), this.imie); this.lista = el('div', 'sms-lista'); this.odp = el('div', 'sms-odp'); this.sms.append(g, this.lista, this.odp); this.klik = -1;
     this.paski = el('div', 'paski'); this.paski.hidden = true; this.p = {}; for (const [k, n, prog] of [['r', 'Rizz', 80], ['p', 'Przypał', 50]]) { const w = el('div', `pasek ${k}`), l = el('b', '', '0'), z = el('em'), t = el('i'), s = el('u'); s.style.left = `${prog}%`; const tor = el('span'); tor.append(t, s); w.append(el('small', '', n), l, z, tor); this.paski.append(w); this.p[k] = { w, l, z, t, v: null }; }
     this.wynik = el('div', 'wynik'); this.wynik.hidden = true; r.append(this.paski, this.sms, this.wynik);
+    this.ban = el('div', 'sms-baner'); this.ban.hidden = true; const tresc = el('div'), dol = el('footer'); tresc.append(el('b', '', 'Gracjan'), el('p')); dol.append(el('kbd'), el('span')); this.ban.append(el('i', '', 'G'), tresc, dol); r.parentElement.append(this.ban); // poza ekranem misji, bo tamten jest widoczny tylko w scenie
   }
+  // SMS w trakcie zwykłej gry: { tekst, guzik, co } albo null.
+  baner(q) { const B = this.ban, h = q ? `${q.tekst}|${q.guzik}|${q.co}` : ''; if (h === this.bylBaner) return; this.bylBaner = h; B.hidden = !q; if (!q) return; const [, t, d] = B.children; t.lastChild.textContent = q.tekst; d.firstChild.hidden = !q.guzik; d.firstChild.textContent = q.guzik; d.lastChild.textContent = q.co; }
   // ---------- SMS-y ----------
   smsy(imie) { this.sms.hidden = !imie; this.lista.replaceChildren(); this.odpowiedzSms(null); if (imie) this.imie.textContent = imie; }
   pisze(on) { this.kropki?.remove(); this.kropki = null; if (on) { this.kropki = el('p', 'g kropki'); this.kropki.append(el('i'), el('i'), el('i')); this.lista.append(this.kropki); this.lista.scrollTop = 1e5; } }
