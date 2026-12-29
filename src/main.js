@@ -164,7 +164,7 @@ function toggleBoard() {
   const from = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() };
   if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' || state === 'off' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają; kamera patrzy dalej tam, gdzie patrzyła */ view(); controls.yaw = p.yaw; controls.pitch = p.pitch; Object.assign(mover, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); mover.held = true; /* spacja skraca wstawanie i nie może od razu dać skoku */ stride.reset(); body.reset(); glide = from; if (p.hand) from.time = 0.75; return; }
   const run = mover.flying ? 0 : Math.max(0, -Math.sin(controls.yaw) * mover.vx - Math.cos(controls.yaw) * mover.vz), near = !mover.flying && body.root.visible;
-  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); skate.skater.v = Math.min(5.5, run); glide = near && !skate.far ? from : null; mover.flying = false; // z rozbiegu deska od razu jedzie
+  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying, near && body.gotowe && mover.ground ? { me: { x: mover.x, y: mover.y, z: mover.z, vx: mover.vx, vz: mover.vz, yaw: controls.yaw }, legs: body.legs, stride, run } : null); if (!skate.rider.wskok) skate.skater.v = Math.min(5.5, run); glide = near && !skate.far ? from : null; if (glide && skate.rider.wskok) Object.assign(glide, { time: 0.6, bok: [-Math.cos(controls.yaw) * 0.55, 0.22, Math.sin(controls.yaw) * 0.55] }); /* kamera omija głowę z lewej strony, bo w prawej ręce jest deska */ mover.flying = false; // z rozbiegu deska od razu jedzie
   hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 // Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
@@ -175,7 +175,7 @@ function obok() {
 }
 function slide(dt) {
   if (!glide) return false; glide.t += dt / (skate.carry.quick ? 0.38 : glide.time ?? 0.45); // ruch gracza przyspiesza przejazd
-  const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
+  const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); if (glide.bok) camera.position.addScaledVector(eye.set(...glide.bok), Math.sin(Math.PI * (1 - e) ** 0.6)); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { sky.next(); }
@@ -255,7 +255,7 @@ function frame(now) {
     najem.klatka(dt); glide = najem.jedzie ? null : glide;
   } else if (skate.active) {
     skate.update(dt, camera); if (skate.wyjdz && !misje?.zagadaj() && !wyzwij(true) && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
-    const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
+    const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set((skate.rider.wskok?.m ?? s).x, s.y + 1.6, (skate.rider.wskok?.m ?? s).z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
     const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); if (wspin.trwa) { controls.yaw = mover.yaw = wspin.krok(dt, mover, controls.yaw); } else { mover.update(go, dt); wspin.nacisk = !mover.flying && go.fwd > 0.3 && mover.speed < 0.5 ? wspin.nacisk + dt : Math.max(0, wspin.nacisk - dt * 0.4); if (traffic && !mover.flying) obok(); } const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera

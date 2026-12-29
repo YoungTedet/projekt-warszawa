@@ -6,15 +6,16 @@ from PIL import Image
 
 modele, faktury, out = map(Path, sys.argv[1:4]); out.mkdir(parents=True, exist_ok=True)
 plan = sys.argv[4] if len(sys.argv) > 4 else '' # sprzęt i scenografia filmu: czwarty argument „plan” „scenografia” albo „baked”, folder z betonem nieużywany
-tekst = re.split(r'\}, (?=\w+: \{\n)', (Path(__file__).parent / 'warsztat.mjs').read_text())[['', 'plan', 'scenografia', 'baked'].index(plan)]
-lista = re.findall(r"^  (\w+): \{ bok: (\d+)", tekst, re.M)
+tekst = re.split(r'\}, (?=\w+: \{\n)', (Path(__file__).parent / 'warsztat.mjs').read_text())[['', 'plan', 'scenografia', 'baked', 'hotel'].index(plan)]
+lista = re.findall(r"^  (\w+): \{ bok: (\d+)(?:, z: '(\w+)')?(?:, m: (\d))?", tekst, re.M)
 def zapisz(src, cel, bok, q): Image.open(src).convert('RGB').resize((bok, bok), Image.LANCZOS).save(out / cel, quality=q, method=6)
-for nazwa, bok in lista:
-    d = next(modele.glob(f'*/{nazwa}/1k/textures')); bok = int(bok); G = json.loads(next(d.parent.glob('*.gltf')).read_text())
-    m = G['materials'][0]; obraz = lambda t: d.parent / G['images'][G['textures'][t['index']]['source']]['uri']
-    zapisz(obraz(m['pbrMetallicRoughness']['baseColorTexture']), f'{nazwa}-b.webp', bok, 82)
-    zapisz(obraz(m['normalTexture']), f'{nazwa}-n.webp', bok, 80)
-    zapisz(obraz(m['pbrMetallicRoughness']['metallicRoughnessTexture']), f'{nazwa}-a.webp', bok // 2, 78)
+for nazwa, bok, z, nr in lista:
+    d = next(modele.glob(f'*/{z or nazwa}/1k/textures')); bok = int(bok); G = json.loads(next(d.parent.glob('*.gltf')).read_text())
+    m = G['materials'][int(nr or 0)]; obraz = lambda t: d.parent / G['images'][G['textures'][t['index']]['source']]['uri']
+    P = m['pbrMetallicRoughness']; F = [round(255 * v) for v in P.get('baseColorFactor', [1, 1, 1, 1])[:3]]
+    for t, k, b, q, gladki in ((P.get('baseColorTexture'), 'b', bok, 82, tuple(F)), (m.get('normalTexture'), 'n', bok, 80, (128, 128, 255)), (P.get('metallicRoughnessTexture'), 'a', bok // 2, 78, (255, round(255 * P.get('roughnessFactor', 1)), round(255 * P.get('metallicFactor', 1))))):
+        if t: zapisz(obraz(t), f'{nazwa}-{k}.webp', b, q)
+        else: Image.new('RGB', (8, 8), gladki).save(out / f'{nazwa}-{k}.webp') # materiał bez obrazu: jedna barwa
 if plan: sys.exit()
 kraj = Path(__file__).parents[2] / 'public/img/warsztat'; kraj.mkdir(parents=True, exist_ok=True)
 for skad, na in (('concrete_floor_worn_001', 'podloga'), ('beige_wall_001', 'sciana')):
