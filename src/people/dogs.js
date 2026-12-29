@@ -17,7 +17,7 @@ export class Dogs {
   constructor(W) { this.W = W; let q = 40503; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby psy nie zmieniały ruchu ulicznego */ this.list = W.people.filter((p) => p.role === 'dog').map((p) => this.make(p.seed, p)); this.still = new Map(); this.hosts = []; for (const d of this.list) d.host.pet = d; }
   make(seed, host, home = null) {
     const kind = Math.floor(hash(seed, 60) * 0.9999 * COATS.length), [breed, coat] = COATS[kind], z = sizeOf(breed), h = z.h;
-    return { seed, host, home, breed, coat: kind, r: 0.13 + z.half, size: z, neck: h * 1.05, top: home ? 4.5 + h * 2 : 2.2 + h * 2.2, long: 1.55 + hash(seed, 61) * 0.75, live: false, x: 1e6, y: 0, z: 1e6, ang: 0, v: 0, turn: 0, act: 'go', want: 'go', t: 0, u: 0.7, w: 0.6, side: 1, tx: 0, tz: 0, tight: 0, wait: 0, near: 0, loose: !!home, head: 0, pace: 0, look: 0, joy: 0.4, hx: 0, hz: 0, id: 1e5 + Math.floor(seed * 1e5), gap: 0, front: 0, tall: 1, post: false, mate: null, rig: null, mid: null, pull: 0, stuck: 0, drag: 0, pass: 0, jam: false, lane: undefined, taut: 0, gaze: 0, hau: 0, szczeka: 0, cisza: 0, spokoj: 0, glos: 0, ghost: null, bold: hash(seed, 62) };
+    return { seed, host, home, breed, coat: kind, r: 0.13 + z.half, size: z, neck: h * 1.05, top: home ? 4.5 + h * 2 : 2.2 + h * 2.2, long: 1.55 + hash(seed, 61) * 0.75, live: false, x: 1e6, y: 0, z: 1e6, ang: 0, v: 0, turn: 0, act: 'go', want: 'go', t: 0, u: 0.7, w: 0.6, side: 1, tx: 0, tz: 0, tight: 0, wait: 0, near: 0, utk: 0, przez: 0, proba: 0, ux: 0, uz: 0, loose: !!home, head: 0, pace: 0, look: 0, joy: 0.4, hx: 0, hz: 0, id: 1e5 + Math.floor(seed * 1e5), gap: 0, front: 0, tall: 1, post: false, mate: null, rig: null, mid: null, pull: 0, stuck: 0, drag: 0, pass: 0, jam: false, lane: undefined, taut: 0, gaze: 0, hau: 0, szczeka: 0, cisza: 0, spokoj: 0, glos: 0, ghost: null, bold: hash(seed, 62) };
   }
   // Ludzie stojący w stałych miejscach (scenes.js): omijają ich psy, a ci z polem `dog` sami mają psa na smyczy albo puszczonego luzem.
   settle(spots) {
@@ -26,18 +26,19 @@ export class Dogs {
   }
   floor(h, x, z) { return h.edge?.low ? pitY(x, z, true) : this.W.ground.height(x, z); }
   // Czy w tym miejscu zmieści się punkt psa; `m` = zapas od słupka i pnia.
-  free(h, x, z, m, wet = true) { const W = this.W, y = this.floor(h, x, z); if (W.sim.blocked(x, z, y)) return false; if (W.posted(x, z, m - TRUNK)) return false; return !(wet && !h.edge?.low && W.wet(x, z, 0.06)); }
-  fits(d, x, z, a) { const h = d.host, c = Math.cos(a), s = Math.sin(a), n = d.size.nose; return this.free(h, x, z, d.size.half) && this.free(h, x + c * n, z + s * n, 0.04); }
+  // Zakleszczony pies (`przez`) wraca na wprost: za pierwszym razem zatrzymują go tylko bryły, za drugim już nic.
+  free(h, x, z, m, wet = true) { const W = this.W, y = this.floor(h, x, z), g = h.pet?.przez > 0 ? h.pet.proba : 0; if (g > 1) return true; if (W.sim.blocked(x, z, y)) return false; if (g) return true; if (W.posted(x, z, m - TRUNK)) return false; return !(wet && !h.edge?.low && W.wet(x, z, 0.06)); }
+  fits(d, x, z, a) { const h = d.host, c = Math.cos(a), s = Math.sin(a), n = d.size.nose; return this.free(h, x, z, d.size.half) && (d.przez > 0 || this.free(h, x + c * n, z + s * n, 0.04)); }
   hand(h, T, out) { const c = Math.cos(h.ang), s = Math.sin(h.ang); out[0] = h.x + (HAND[0] * c - HAND[2] * s) * T; out[1] = (h.y || 0) + HAND[1] * T * (h.leap?.stage === 'pad' ? 0.25 : 1); out[2] = h.z + (HAND[0] * s + HAND[2] * c) * T; return out; }
-  // Czy smycz od (ax, az) do (bx, bz) zahacza o słupek, pień albo ścianę.
+  // Czy smycz od (ax, az) do (bx, bz) zahacza o słupek, pień albo ścianę. Dla słupka zwraca jego wpis [x, z, promień].
   snag(h, ax, az, bx, bz) {
     const L = Math.hypot(bx - ax, bz - az), y = h.y || 0, W = this.W; if (L < 0.3) return false; const n = Math.ceil(L / 0.35); for (let i = 1; i < n; i++) if (W.sim.blocked(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, y)) return true;
-    const l = W.near2 ??= []; l.length = 0; W.postsNear((ax + bx) / 2, (az + bz) / 2, l); for (const q of l) { if (q[3] || Math.hypot(q[0] - h.x, q[1] - h.z) < 0.3) continue; /* stojący pan sam jest zgłoszony jako przeszkoda */ const dx = bx - ax, dz = bz - az, t = clamp(((q[0] - ax) * dx + (q[1] - az) * dz) / (L * L), 0, 1); if (Math.hypot(ax + dx * t - q[0], az + dz * t - q[1]) < Math.max(0.06, q[2] - TRUNK) + 0.03) return true; } return false;
+    const l = W.near2 ??= []; l.length = 0; W.postsNear((ax + bx) / 2, (az + bz) / 2, l); for (const q of l) { if (q[3] || Math.hypot(q[0] - h.x, q[1] - h.z) < 0.3) continue; /* stojący pan sam jest zgłoszony jako przeszkoda */ const dx = bx - ax, dz = bz - az, t = clamp(((q[0] - ax) * dx + (q[1] - az) * dz) / (L * L), 0, 1); if (Math.hypot(ax + dx * t - q[0], az + dz * t - q[1]) < Math.max(0.06, q[2] - TRUNK) + 0.03) return q; } return false;
   }
   drop(d) { // pojawia się przy nodze pana
     const h = d.host, c = Math.cos(h.ang), s = Math.sin(h.ang); if (d.home) { const a = hash(d.seed, 80) * 6.28, r = d.home[2] * 0.5; for (let k = 0; k < 12; k++) { const x = d.home[0] + Math.cos(a + k) * r, z = d.home[1] + Math.sin(a + k) * r; if (this.free(h, x, z, 0.3)) { d.x = x; d.z = z; break; } } }
     else for (const [u, v] of [[0.2, 0.62], [0.2, -0.62], [0.85, 0], [-0.75, 0], [0.7, 0.4], [-0.6, 0.4], [0, 0.45]]) { const x = h.x + u * c - v * s, z = h.z + u * s + v * c; d.x = x; d.z = z; d.side = v < 0 ? -1 : 1; if (this.fits(d, x, z, h.ang) && !this.snag(h, h.x, h.z, x, z)) break; }
-    d.ang = h.ang; d.y = this.floor(h, d.x, d.z); d.v = h.v; d.turn = 0; d.act = d.want = 'go'; d.t = 1 + hash(d.seed, 81) * 3; d.live = true; d.tight = d.wait = d.near = d.stuck = 0; d.rig = null; d.mid = null; d.u = 0.3; d.w = (0.6 + d.size.half * 0.6) * d.side; d.loose = !!d.home; h.heel = 1;
+    d.ang = h.ang; d.y = this.floor(h, d.x, d.z); d.v = h.v; d.turn = 0; d.act = d.want = 'go'; d.t = 1 + hash(d.seed, 81) * 3; d.live = true; d.tight = d.wait = d.near = d.stuck = d.utk = d.przez = d.proba = 0; d.rig = null; d.mid = null; d.u = 0.3; d.w = (0.6 + d.size.half * 0.6) * d.side; d.loose = !!d.home; h.heel = 1;
   }
   update(dt) {
     const P = this.W.sim.player, W = this.W; this.tick = (this.tick || 0) + 1;
@@ -64,7 +65,7 @@ export class Dogs {
     if (!d.home && e) { const park = d.bold < 0.55 && !close && !e.kerb && !h.next?.kerb && PARKS.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r); if (park && !d.loose && d.t < 0) d.loose = true; else if (!park && d.loose) { d.want = 'come'; if (Math.hypot(d.x - h.x, d.z - h.z) < 0.95) d.loose = false; } if (d.loose && park && d.want === 'come' && Math.hypot(d.x - h.x, d.z - h.z) < 2.5) d.want = 'go'; }
     if (d.loose) return this.play(d, h, rnd);
     const D = Math.hypot(d.x - h.x, d.z - h.z), c = Math.cos(h.ang), s = Math.sin(h.ang), snag = this.snag(h, h.x + c * 0.55, h.z + s * 0.55, d.x, d.z) || this.snag(h, h.x, h.z, d.x, d.z);
-    if (d.want === 'come' && d.stuck > 2) { d.stuck = 0; d.pass = 25; d.want = 'go'; d.near = 2.5; h.lost = 6; } if (d.pass > 0) { d.pass--; return; } // smycz owinięta: pan zawraca, aż się odplącze
+    if (d.stuck > 1.2 && snag[2] > 0.8 && !(d.przez > 0)) { d.przez = d.t = 4; d.proba = 1; d.stuck = d.pass = 0; d.want = 'come'; } /* to nie słupek, tylko szeroki zapas wokół czegoś: wraca na wprost */ if (d.want === 'come' && d.stuck > 2 && !(d.przez > 0)) { d.stuck = 0; d.pass = 25; d.want = 'go'; d.near = 2.5; h.lost = 6; } if (d.przez > 0) return; if (d.pass > 0) { d.pass--; return; } // smycz owinięta: pan zawraca, aż się odplącze
     if (snag && d.want !== 'come') { d.want = 'come'; d.t = 4; } if (d.want === 'come') { if (D < 0.8 || (!snag && d.t < 2.6)) { d.want = 'go'; d.near = 1.6; d.t = 2 + rnd() * 3; } return; }
     if (d.near > 0) { if (d.want !== 'go') { d.want = 'go'; d.t = 1; } if (!walking) d.want = D < 1.1 && d.t < 0 ? (d.bold < 0.7 ? 'sit' : 'stand') : 'go'; return; }
     if (!walking) { // pan stoi: pies po chwili siada, kładzie się albo obwąchuje okolicę
@@ -123,7 +124,9 @@ export class Dogs {
       if (hout < 0.25) h.heel = 1 - taut; else if (taut) h.heel = 1 + 0.1 * taut; if (d.want === 'come') h.heel = 0; else if (d.want === 'sniff' || d.want === 'mark') h.heel = Math.min(h.heel, u > 0.2 ? 0.75 : 0.45);
       if (u > 0 && u < 0.95 && Math.abs(v) < 0.34 && d.v < h.v + 0.1) h.heel = Math.min(h.heel, 0.25); d.tight = taut > 0.5 && hout < 0.25 ? d.tight + dt : Math.max(0, d.tight - dt);
       if (zly) h.heel = Math.min(h.heel, 0.35); // pan przytrzymuje szarpiącego się psa
-      if (h.edge?.crossing) h.heel = Math.max(h.heel, 0.85); d.stuck = h.heel < 0.3 ? d.stuck + dt : Math.max(0, d.stuck - dt); 
+      if (h.edge?.crossing) h.heel = Math.max(h.heel, 0.85); d.stuck = h.heel < 0.3 ? d.stuck + dt : Math.max(0, d.stuck - dt);
+      // Zakleszczenie: pan czeka na psa, a pies nie obejdzie przeszkody. Po 2,5 s przechodzi na wprost (patrz free()), a poza kadrem od razu staje przy nodze.
+      if (d.przez > 0) { d.przez -= dt; if (Math.hypot(d.x - d.ux, d.z - d.uz) > 0.3) { d.utk = 0; d.ux = d.x; d.uz = d.z; } else if ((d.utk += dt) > 1) d.proba = 2; if (D < 0.8 || d.przez <= 0) { d.przez = d.utk = 0; d.want = 'go'; d.near = 1.6; d.t = 3; } } else if (h.heel < 0.3 && h.v < 0.15 && Math.hypot(d.x - d.ux, d.z - d.uz) < 0.3) { if ((d.utk += dt) > 2.5) { d.utk = 0; if (!W.sim.seen(d.x, d.z) && !W.sim.seen(h.x, h.z)) { this.drop(d); return; } d.przez = d.t = 4; d.proba++; d.pass = 0; d.want = 'come'; } } else { d.utk = d.proba = 0; d.ux = d.x; d.uz = d.z; }
     }
     d.v = clamp(pace, d.v - 5 * dt, d.v + (d.loose ? 5 : 3) * dt); if (d.v < 0.02 && !pace) d.v = 0;
     const na = d.ang + d.turn * dt; let x = d.x + Math.cos(na) * d.v * dt, z = d.z + Math.sin(na) * d.v * dt; if (this.fits(d, x, z, na)) d.ang = na; else { const ok = this.fits(d, d.x, d.z, d.ang); if (ok && !this.fits(d, d.x, d.z, na)) { d.turn = 0; const L = D || 1, X = d.x - (rx / L) * 0.5 * dt, Z = d.z - (rz / L) * 0.5 * dt; if (this.fits(d, X, Z, d.ang)) { d.x = X; d.z = Z; x = X; z = Z; } /* nie ma jak się obrócić: cofa się w stronę pana */ } else d.ang = na; if (!this.fits(d, x, z, d.ang) && ok) { x = d.x; z = d.z; d.v = Math.min(d.v, 0.15); } }

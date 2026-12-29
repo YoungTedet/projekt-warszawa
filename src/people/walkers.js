@@ -53,7 +53,7 @@ export class Walkers {
     this.fright = new Odskok(this); // odskakiwanie przed deską; stan osoby w `leap`
     sim.share ??= {}; sim.share.people ??= 1; // opcje graficzne: jaka część pieszych chodzi (0,3…1)
   }
-  // `niska` = płaska rzecz (kałuża): omija się ją, ale smycz może nad nią wisieć
+  // `niska` = płaska albo niska rzecz (kałuża, murek i rampa spotu): omija się ją, ale smycz może nad nią wisieć
   post(x, z, r, niska = false) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * CELL, z + j * CELL); if (!this.posts.has(k)) this.posts.set(k, []); this.posts.get(k).push([x, z, r, niska]); } }
   postsNear(x, z, out) { const l = this.posts.get(key(x, z)); if (l) for (let i = 0; i < l.length; i++) out.push(l[i]); return out; } // słupki i drzewa z pól wokół punktu (ok. 4 m)
   shopsNear(x, z) { const o = []; for (const i of [-20, 0, 20]) for (const j of [-20, 0, 20]) o.push(...(this.shops.get(`${Math.floor((x + i) / 20)},${Math.floor((z + j) / 20)}`) ?? [])); return o; }
