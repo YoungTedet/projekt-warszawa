@@ -1,0 +1,3818 @@
+[
+ {
+  "nr": 1,
+  "plik": "g-1op4lis.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hej, przepraszam za spóźnienie. Jakaś starsza pani wywróciła się na przejściu i jej pomagałem.",
+  "mowa": "[nervous] [apologetic] [out of breath] Hej, przepraszam za spóźnienie. Jakaś starsza pani wywróciła się na przejściu i jej pomagałem.",
+  "przed": "*Co Gracjan ma powiedzieć?"
+ },
+ {
+  "nr": 2,
+  "plik": "p-028wnrp.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O Boże, jasne, rozumiem. I co z nią?",
+  "mowa": "[concerned] O Boże, jasne, rozumiem. I co z nią?",
+  "przed": "G:Hej, przepraszam za spóźnienie. Jakaś starsza pani wywróciła się na przejściu i jej pomagałem."
+ },
+ {
+  "nr": 3,
+  "plik": "g-07ddhnh.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hej, długo czekałaś? Przepraszam za spóźnienie.",
+  "mowa": "[apologetic] [nervous] Hej, długo czekałaś? Przepraszam za spóźnienie.",
+  "przed": "*Co Gracjan ma powiedzieć?"
+ },
+ {
+  "nr": 4,
+  "plik": "p-0n5rjsc.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No trochę. Już miałam boltem wracać na Mokotów. Mogłeś napisać.",
+  "mowa": "[dry] [unimpressed] No trochę. Już miałam boltem wracać na Mokotów. Mogłeś napisać.",
+  "przed": "G:Hej, długo czekałaś? Przepraszam za spóźnienie."
+ },
+ {
+  "nr": 5,
+  "plik": "g-1j4d8vi.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hej! Co tam, zamówiłaś już coś?",
+  "mowa": "[overly cheerful] [nervous] Hej! Co tam, zamówiłaś już coś?",
+  "przed": "*Co Gracjan ma powiedzieć?"
+ },
+ {
+  "nr": 6,
+  "plik": "p-16eu0ag.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wodę. Dwadzieścia minut temu.",
+  "mowa": "[deadpan] Wodę. Dwadzieścia minut temu.",
+  "przed": "G:Hej! Co tam, zamówiłaś już coś?"
+ },
+ {
+  "nr": 7,
+  "plik": "g-11lg19e.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hej. Jestem. No. Korki. W metrze.",
+  "mowa": "[panicking] [out of breath] Hej. Jestem. No. Korki. W metrze.",
+  "przed": "*Co Gracjan ma powiedzieć?"
+ },
+ {
+  "nr": 8,
+  "plik": "p-09hlo43.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Korki w metrze. Okej. Ja zdążyłam wypić całą wodę.",
+  "mowa": "[deadpan] Korki w metrze. Okej. Ja zdążyłam wypić całą wodę.",
+  "przed": "G:Hej. Jestem. No. Korki. W metrze."
+ },
+ {
+  "nr": 9,
+  "plik": "g-15cghxg.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Już okej, trochę się potłukła. Poczekałem z nią, aż przyszła po nią córka.",
+  "mowa": "[calm] [relieved] Już okej, trochę się potłukła. Poczekałem z nią, aż przyszła po nią córka.",
+  "przed": ""
+ },
+ {
+  "nr": 10,
+  "plik": "p-014k4qj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Oooo, mega słodko. Dobra, siadaj, bo umieram z głodu.",
+  "mowa": "[touched] [warm] Oooo, mega słodko. Dobra, siadaj, bo umieram z głodu.",
+  "przed": "G:Już okej, trochę się potłukła. Poczekałem z nią, aż przyszła po nią córka."
+ },
+ {
+  "nr": 11,
+  "plik": "g-06hdwbg.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No słabo, karetka ją zabrała. Pojechałem z nią jeszcze do szpitala.",
+  "mowa": "[lying] [nervous] No słabo, karetka ją zabrała. Pojechałem z nią jeszcze do szpitala.",
+  "przed": ""
+ },
+ {
+  "nr": 12,
+  "plik": "p-0ll8ewf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czekaj, do szpitala? W dwadzieścia minut? W Warszawie?",
+  "mowa": "[suspicious] Czekaj, do szpitala? W dwadzieścia minut? W Warszawie?",
+  "przed": "G:No słabo, karetka ją zabrała. Pojechałem z nią jeszcze do szpitala."
+ },
+ {
+  "nr": 13,
+  "plik": "g-0w40d89.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Wiesz co, nie było żadnej pani. Po prostu późno wyszedłem i głupio mi było.",
+  "mowa": "[embarrassed] [confessing] Wiesz co, nie było żadnej pani. Po prostu późno wyszedłem i głupio mi było.",
+  "przed": ""
+ },
+ {
+  "nr": 14,
+  "plik": "p-00yo9oc.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej… doceniam szczerość, ale trochę słabo.",
+  "mowa": "[slightly disappointed] Okej… doceniam szczerość, ale trochę słabo.",
+  "przed": "G:Wiesz co, nie było żadnej pani. Po prostu późno wyszedłem i głupio mi było."
+ },
+ {
+  "nr": 15,
+  "plik": "g-1489giz.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Umarła. Znaczy nie! Chyba nie. Nie sprawdzałem.",
+  "mowa": "[panicking] Umarła. Znaczy nie! Chyba nie. Nie sprawdzałem.",
+  "przed": ""
+ },
+ {
+  "nr": 16,
+  "plik": "p-1vfqm6t.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…Słucham?",
+  "mowa": "[stunned] …Słucham?",
+  "przed": "G:Umarła. Znaczy nie! Chyba nie. Nie sprawdzałem."
+ },
+ {
+  "nr": 17,
+  "plik": "g-089j2gj.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No mogłem, sorry. Głupio wyszło.",
+  "mowa": "[sheepish] No mogłem, sorry. Głupio wyszło.",
+  "przed": ""
+ },
+ {
+  "nr": 18,
+  "plik": "p-12ly065.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, luz. Dobrze, że jesteś.",
+  "mowa": "[warm] [relaxed] Dobra, luz. Dobrze, że jesteś.",
+  "przed": "G:No mogłem, sorry. Głupio wyszło."
+ },
+ {
+  "nr": 19,
+  "plik": "g-0wnn184.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Chciałem, ale telefon mi padł.",
+  "mowa": "[lying] [nervous] Chciałem, ale telefon mi padł.",
+  "przed": ""
+ },
+ {
+  "nr": 20,
+  "plik": "p-0selbjh.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A, okej. Literalnie mam tak codziennie.",
+  "mowa": "[casual] [friendly] A, okej. Literalnie mam tak codziennie.",
+  "przed": "G:Chciałem, ale telefon mi padł."
+ },
+ {
+  "nr": 21,
+  "plik": "g-0myphfn.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No ale już jestem, nie?",
+  "mowa": "[awkward] [defensive] No ale już jestem, nie?",
+  "przed": ""
+ },
+ {
+  "nr": 22,
+  "plik": "p-1poutw9.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No jesteś. Super.",
+  "mowa": "[cold] [sarcastic] No jesteś. Super.",
+  "przed": "G:No ale już jestem, nie?"
+ },
+ {
+  "nr": 23,
+  "plik": "g-1wuubhk.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Napisałem. W myślach.",
+  "mowa": "[awkward] Napisałem. W myślach.",
+  "przed": ""
+ },
+ {
+  "nr": 24,
+  "plik": "p-0btxito.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie doszło.",
+  "mowa": "[deadpan] Nie doszło.",
+  "przed": "G:Napisałem. W myślach."
+ },
+ {
+  "nr": 25,
+  "plik": "g-1hkyipt.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dobra, spóźniłem się. Sorry, serio.",
+  "mowa": "[sincere] [apologetic] Dobra, spóźniłem się. Sorry, serio.",
+  "przed": ""
+ },
+ {
+  "nr": 26,
+  "plik": "p-1ph17tf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No. Miło, że zauważyłeś.",
+  "mowa": "[mildly ironic] No. Miło, że zauważyłeś.",
+  "przed": "G:Dobra, spóźniłem się. Sorry, serio."
+ },
+ {
+  "nr": 27,
+  "plik": "g-1ot9ly4.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "I co, dobra ta woda?",
+  "mowa": "[awkward] [fake casual] I co, dobra ta woda?",
+  "przed": ""
+ },
+ {
+  "nr": 28,
+  "plik": "p-19pgv3n.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Przepyszna.",
+  "mowa": "[sarcastic] Przepyszna.",
+  "przed": "G:I co, dobra ta woda?"
+ },
+ {
+  "nr": 29,
+  "plik": "g-0irj4o7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jak dwadzieścia? Myślałem, że byliśmy na wpół do.",
+  "mowa": "[confused] Jak dwadzieścia? Myślałem, że byliśmy na wpół do.",
+  "przed": ""
+ },
+ {
+  "nr": 30,
+  "plik": "p-1h9wlj9.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Byliśmy na dziesiątą. Sam pisałeś.",
+  "mowa": "[cold] [matter-of-fact] Byliśmy na dziesiątą. Sam pisałeś.",
+  "przed": "G:Jak dwadzieścia? Myślałem, że byliśmy na wpół do."
+ },
+ {
+  "nr": 31,
+  "plik": "g-1xr3wth.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja to w ogóle rzadko piję wodę.",
+  "mowa": "[awkward] Ja to w ogóle rzadko piję wodę.",
+  "przed": ""
+ },
+ {
+  "nr": 32,
+  "plik": "p-1m68mu8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Super.",
+  "mowa": "[flat] [bored] Super.",
+  "przed": "G:Ja to w ogóle rzadko piję wodę."
+ },
+ {
+  "nr": 33,
+  "plik": "g-1fc2n6u.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No bo to blisko było. Na sygnale to moment.",
+  "mowa": "[lying] [talking fast] No bo to blisko było. Na sygnale to moment.",
+  "przed": ""
+ },
+ {
+  "nr": 34,
+  "plik": "p-0djlc5r.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Aha. A do którego?",
+  "mowa": "[suspicious] Aha. A do którego?",
+  "przed": "G:No bo to blisko było. Na sygnale to moment."
+ },
+ {
+  "nr": 35,
+  "plik": "g-1uuc9ms.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Znaczy nie do samego szpitala. Wsadziłem ją do karetki i tyle.",
+  "mowa": "[backpedaling] [nervous] Znaczy nie do samego szpitala. Wsadziłem ją do karetki i tyle.",
+  "przed": ""
+ },
+ {
+  "nr": 36,
+  "plik": "p-0qm93la.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mhm, okej.",
+  "mowa": "[unconvinced] Mhm, okej.",
+  "przed": "G:Znaczy nie do samego szpitala. Wsadziłem ją do karetki i tyle."
+ },
+ {
+  "nr": 37,
+  "plik": "g-1esd8kz.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dobra, nie. Nie było żadnej pani. Zasiedziałem się w domu i spanikowałem.",
+  "mowa": "[embarrassed] [confessing] Dobra, nie. Nie było żadnej pani. Zasiedziałem się w domu i spanikowałem.",
+  "przed": ""
+ },
+ {
+  "nr": 38,
+  "plik": "p-0trsw5m.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Serio? A ja już się wczułam w tę panią.",
+  "mowa": "[surprised] [amused] Serio? A ja już się wczułam w tę panią.",
+  "przed": "G:Dobra, nie. Nie było żadnej pani. Zasiedziałem się w domu i spanikowałem."
+ },
+ {
+  "nr": 39,
+  "plik": "g-1uji1az.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Kierowca karetki to mój wujek.",
+  "mowa": "[lying] [nervous] Kierowca karetki to mój wujek.",
+  "przed": ""
+ },
+ {
+  "nr": 40,
+  "plik": "p-0w0dz5u.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wujek. Okej.",
+  "mowa": "[unconvinced] Wujek. Okej.",
+  "przed": "G:Kierowca karetki to mój wujek."
+ },
+ {
+  "nr": 41,
+  "plik": "g-11q2b5w.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na… kurczę, nie pamiętam. Zestresowałem się tym wszystkim.",
+  "mowa": "[flustered] Na… kurczę, nie pamiętam. Zestresowałem się tym wszystkim.",
+  "przed": "*Oskar może krzyknąć w słuchawkę: „Stary, schowaj ten telefon”. Liczy się, jak szybko."
+ },
+ {
+  "nr": 42,
+  "plik": "p-1gm3yol.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No, wyobrażam sobie. Dobra, weź usiądź na spokojnie.",
+  "mowa": "[understanding] [kind] No, wyobrażam sobie. Dobra, weź usiądź na spokojnie.",
+  "przed": "G:Na… kurczę, nie pamiętam. Zestresowałem się tym wszystkim."
+ },
+ {
+  "nr": 43,
+  "plik": "g-1fd34tx.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Sorry. Na Solec chyba.",
+  "mowa": "[distracted] [muttering] Sorry. Na Solec chyba.",
+  "przed": "*Oskar może krzyknąć w słuchawkę: „Stary, schowaj ten telefon”. Liczy się, jak szybko."
+ },
+ {
+  "nr": 44,
+  "plik": "p-1c2py75.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Chyba?",
+  "mowa": "[suspicious] Chyba?",
+  "przed": "G:Sorry. Na Solec chyba."
+ },
+ {
+  "nr": 45,
+  "plik": "g-0knrkgs.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na Solec. Szpital Solec, ulica Solec 93.",
+  "mowa": "[reading aloud] [monotone] Na Solec. Szpital Solec, ulica Solec dziewięćdziesiąt trzy.",
+  "przed": "*Oskar może krzyknąć w słuchawkę: „Stary, schowaj ten telefon”. Liczy się, jak szybko."
+ },
+ {
+  "nr": 46,
+  "plik": "p-1yp0scq.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej… dokładny jesteś.",
+  "mowa": "[suspicious] [amused] Okej… dokładny jesteś.",
+  "przed": "G:Na Solec. Szpital Solec, ulica Solec 93."
+ },
+ {
+  "nr": 47,
+  "plik": "p-1xcy9ti.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czekaj, to jak tu trafiłeś bez mapy?",
+  "mowa": "[curious] [suspicious] Czekaj, to jak tu trafiłeś bez mapy?",
+  "przed": ""
+ },
+ {
+  "nr": 48,
+  "plik": "g-14ye9rh.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Normalnie, na pamięć. Pracuję niedaleko.",
+  "mowa": "[fake confident] Normalnie, na pamięć. Pracuję niedaleko.",
+  "przed": "P:Czekaj, to jak tu trafiłeś bez mapy?"
+ },
+ {
+  "nr": 49,
+  "plik": "p-1d992ga.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A, okej. To szacun, ja bez mapy nie wyjdę z własnej klatki.",
+  "mowa": "[impressed] A, okej. To szacun, ja bez mapy nie wyjdę z własnej klatki.",
+  "przed": "G:Normalnie, na pamięć. Pracuję niedaleko."
+ },
+ {
+  "nr": 50,
+  "plik": "g-0b5tkx3.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Zapytałem jakiegoś gościa na desce.",
+  "mowa": "[casual] Zapytałem jakiegoś gościa na desce.",
+  "przed": "P:Czekaj, to jak tu trafiłeś bez mapy?"
+ },
+ {
+  "nr": 51,
+  "plik": "p-1r2n4vl.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Jak w dziewięćdziesiątym ósmym. Trochę urocze.",
+  "mowa": "[amused] [charmed] Jak w dziewięćdziesiątym ósmym. Trochę urocze.",
+  "przed": "G:Zapytałem jakiegoś gościa na desce."
+ },
+ {
+  "nr": 52,
+  "plik": "g-13vwnla.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dobra, nie padł. Po prostu głupio mi było napisać, że się spóźnię.",
+  "mowa": "[embarrassed] [confessing] Dobra, nie padł. Po prostu głupio mi było napisać, że się spóźnię.",
+  "przed": "P:Czekaj, to jak tu trafiłeś bez mapy?"
+ },
+ {
+  "nr": 53,
+  "plik": "p-0unybe3.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wiesz, że napisanie „spóźnię się” trwa trzy sekundy?",
+  "mowa": "[teasing] [dry] Wiesz, że napisanie spóźnię się trwa trzy sekundy?",
+  "przed": "G:Dobra, nie padł. Po prostu głupio mi było napisać, że się spóźnię."
+ },
+ {
+  "nr": 54,
+  "plik": "g-1mqefnp.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Po gwiazdach.",
+  "mowa": "[awkward] [fake confident] Po gwiazdach.",
+  "przed": "P:Czekaj, to jak tu trafiłeś bez mapy?"
+ },
+ {
+  "nr": 55,
+  "plik": "p-1ualnm2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O dziesiątej rano.",
+  "mowa": "[deadpan] O dziesiątej rano.",
+  "przed": "G:Po gwiazdach."
+ },
+ {
+  "nr": 56,
+  "plik": "p-054k4oc.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To powiedz, często tak chodzisz na randki z apki?",
+  "mowa": "[curious] [playful] To powiedz, często tak chodzisz na randki z apki?",
+  "przed": ""
+ },
+ {
+  "nr": 57,
+  "plik": "g-1sqtmu4.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Drugi raz w tym roku. I trochę się stresuję.",
+  "mowa": "[honest] [shy] Drugi raz w tym roku. I trochę się stresuję.",
+  "przed": "P:To powiedz, często tak chodzisz na randki z apki?"
+ },
+ {
+  "nr": 58,
+  "plik": "p-00p24x2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, to dobrze. Bałam się, że tylko ja.",
+  "mowa": "[relieved] [warm] O, to dobrze. Bałam się, że tylko ja.",
+  "przed": "G:Drugi raz w tym roku. I trochę się stresuję."
+ },
+ {
+  "nr": 59,
+  "plik": "g-1aq01ih.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Miałem ją już usuwać i wtedy wyskoczyłaś ty.",
+  "mowa": "[confident] [flirty] Miałem ją już usuwać i wtedy wyskoczyłaś ty.",
+  "przed": "P:To powiedz, często tak chodzisz na randki z apki?"
+ },
+ {
+  "nr": 60,
+  "plik": "p-1gbydef.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej, gładko. Zapiszę to sobie.",
+  "mowa": "[amused] [impressed] Okej, gładko. Zapiszę to sobie.",
+  "przed": "G:Miałem ją już usuwać i wtedy wyskoczyłaś ty."
+ },
+ {
+  "nr": 61,
+  "plik": "p-0xy5rzm.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mhm. Każdy tak mówi.",
+  "mowa": "[unimpressed] Mhm. Każdy tak mówi.",
+  "przed": "G:Miałem ją już usuwać i wtedy wyskoczyłaś ty."
+ },
+ {
+  "nr": 62,
+  "plik": "g-1nea1gy.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No, tak co tydzień.",
+  "mowa": "[bragging] No, tak co tydzień.",
+  "przed": "P:To powiedz, często tak chodzisz na randki z apki?"
+ },
+ {
+  "nr": 63,
+  "plik": "p-0ctp5es.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Aha. To który mam numerek?",
+  "mowa": "[sarcastic] Aha. To który mam numerek?",
+  "przed": "G:No, tak co tydzień."
+ },
+ {
+  "nr": 64,
+  "plik": "g-1m994ln.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Raz przyszła moja kuzynka. Nie wiedzieliśmy.",
+  "mowa": "[awkward] Raz przyszła moja kuzynka. Nie wiedzieliśmy.",
+  "przed": "P:To powiedz, często tak chodzisz na randki z apki?"
+ },
+ {
+  "nr": 65,
+  "plik": "p-15n0qks.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O nie.",
+  "mowa": "[shocked] [suppressed laugh] O nie.",
+  "przed": "G:Raz przyszła moja kuzynka. Nie wiedzieliśmy."
+ },
+ {
+  "nr": 66,
+  "plik": "g-0fv86e0.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dobra, zacznijmy jeszcze raz. Cześć, jestem Gracjan.",
+  "mowa": "[warm] [taking a deep breath] Dobra, zacznijmy jeszcze raz. Cześć, jestem Gracjan.",
+  "przed": "*Łucja czyta kartę. Robi się cicho."
+ },
+ {
+  "nr": 67,
+  "plik": "p-19d5xjy.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Cześć. Łucja. Punktualna.",
+  "mowa": "[playful] Cześć. Łucja. Punktualna.",
+  "przed": "G:Dobra, zacznijmy jeszcze raz. Cześć, jestem Gracjan."
+ },
+ {
+  "nr": 68,
+  "plik": "g-1xpu3ng.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ładna dziś pogoda, nie?",
+  "mowa": "[awkward] Ładna dziś pogoda, nie?",
+  "przed": "*Łucja czyta kartę. Robi się cicho."
+ },
+ {
+  "nr": 69,
+  "plik": "p-17im1dg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No. Jest pogoda.",
+  "mowa": "[deadpan] No. Jest pogoda.",
+  "przed": "G:Ładna dziś pogoda, nie?"
+ },
+ {
+  "nr": 70,
+  "plik": "g-07ewsh7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jesteś zła czy zawsze tak patrzysz?",
+  "mowa": "[teasing] [bold] Jesteś zła czy zawsze tak patrzysz?",
+  "przed": "*Łucja czyta kartę. Robi się cicho."
+ },
+ {
+  "nr": 71,
+  "plik": "p-14kce6z.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Hahaha, zawsze. Niestety. Mama też mi to mówi.",
+  "mowa": "[laughing] Hahaha, zawsze. Niestety. Mama też mi to mówi.",
+  "przed": "G:Jesteś zła czy zawsze tak patrzysz?"
+ },
+ {
+  "nr": 72,
+  "plik": "p-0axb1g2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A jak myślisz?",
+  "mowa": "[annoyed] A jak myślisz?",
+  "przed": "G:Jesteś zła czy zawsze tak patrzysz?"
+ },
+ {
+  "nr": 73,
+  "plik": "p-19qkoqt.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czy ty nucisz?",
+  "mowa": "[confused] [amused] Czy ty nucisz?",
+  "przed": "*Gracjan zaczyna nucić dżingiel z metra."
+ },
+ {
+  "nr": 74,
+  "plik": "g-0c0pw03.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Przepraszam, możemy zamówić?",
+  "mowa": "[polite] Przepraszam, możemy zamówić?",
+  "przed": ""
+ },
+ {
+  "nr": 75,
+  "plik": "k-1yfc468.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Hej, co dla was?",
+  "mowa": "[casual] [friendly] Hej, co dla was?",
+  "przed": "G:Przepraszam, możemy zamówić?"
+ },
+ {
+  "nr": 76,
+  "plik": "p-0byngkr.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam.",
+  "mowa": "[thoughtful] [relaxed] Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam.",
+  "przed": "K:Hej, co dla was?"
+ },
+ {
+  "nr": 77,
+  "plik": "g-1rcrldp.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A co tu jest dobre?",
+  "mowa": "[curious] A co tu jest dobre?",
+  "przed": "P:Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam."
+ },
+ {
+  "nr": 78,
+  "plik": "p-0jt407k.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Byłam z besties z pracy. Bierz jajecznicę, jest mega.",
+  "mowa": "[cheerful] Byłam z bestis z pracy. Bierz jajecznicę, jest mega.",
+  "przed": "G:A co tu jest dobre?"
+ },
+ {
+  "nr": 79,
+  "plik": "g-0encgny.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Czekaj, niech zgadnę, co byś wzięła.",
+  "mowa": "[playful] Czekaj, niech zgadnę, co byś wzięła.",
+  "przed": "P:Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam."
+ },
+ {
+  "nr": 80,
+  "plik": "p-0ztejgq.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Slayy, dawaj.",
+  "mowa": "[excited] [playful] Sleeej, dawaj.",
+  "przed": "G:Czekaj, niech zgadnę, co byś wzięła."
+ },
+ {
+  "nr": 81,
+  "plik": "g-11ugiw4.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Bierz, co chcesz, ja stawiam. Ale na koniec bierzemy naleśniki.",
+  "mowa": "[confident] [flirty] Bierz, co chcesz, ja stawiam. Ale na koniec bierzemy naleśniki.",
+  "przed": "P:Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam."
+ },
+ {
+  "nr": 82,
+  "plik": "p-0row9p1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A skąd wiesz, że zostanę do naleśników?",
+  "mowa": "[flirty] [teasing] A skąd wiesz, że zostanę do naleśników?",
+  "przed": "G:Bierz, co chcesz, ja stawiam. Ale na koniec bierzemy naleśniki."
+ },
+ {
+  "nr": 83,
+  "plik": "g-1145on3.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Nie wiem. Ale wezmę dwa widelce.",
+  "mowa": "[confident] [smiling] Nie wiem. Ale wezmę dwa widelce.",
+  "przed": "P:A skąd wiesz, że zostanę do naleśników?"
+ },
+ {
+  "nr": 84,
+  "plik": "p-0ze5x60.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Spoko, ja sama za siebie zapłacę.",
+  "mowa": "[cool] [distant] Spoko, ja sama za siebie zapłacę.",
+  "przed": "G:Bierz, co chcesz, ja stawiam. Ale na koniec bierzemy naleśniki."
+ },
+ {
+  "nr": 85,
+  "plik": "g-03y9u57.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dla mnie to samo, co dla niej, ale mniej.",
+  "mowa": "[awkward] Dla mnie to samo, co dla niej, ale mniej.",
+  "przed": "P:Ty pierwszy, ja jeszcze myślę. Muszę sobie przypomnieć, co ostatnio tu brałam."
+ },
+ {
+  "nr": 86,
+  "plik": "p-0ys4jwj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ja jeszcze nic nie zamówiłam.",
+  "mowa": "[confused] Ja jeszcze nic nie zamówiłam.",
+  "przed": "G:Dla mnie to samo, co dla niej, ale mniej."
+ },
+ {
+  "nr": 87,
+  "plik": "p-0tl05t7.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ej, to brałam ostatnio! Skąd wiedziałeś?",
+  "mowa": "[excited] [surprised] Ej, to brałam ostatnio! Skąd wiedziałeś?",
+  "przed": ""
+ },
+ {
+  "nr": 88,
+  "plik": "p-08ue8ry.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Trochę basic. No może być, ale nie.",
+  "mowa": "[playful] [unimpressed] Trochę bejsik. No może być, ale nie.",
+  "przed": ""
+ },
+ {
+  "nr": 89,
+  "plik": "p-0zxbcgw.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Jarmuż? Sorry, ty mi coś sugerujesz?",
+  "mowa": "[offended] [joking] Jarmuż? Sorry, ty mi coś sugerujesz?",
+  "przed": ""
+ },
+ {
+  "nr": 90,
+  "plik": "g-0q5wqtr.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Coś… do jedzenia?",
+  "mowa": "[unsure] Coś… do jedzenia?",
+  "przed": ""
+ },
+ {
+  "nr": 91,
+  "plik": "p-00uxxld.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Blisko.",
+  "mowa": "[teasing] Blisko.",
+  "przed": "G:Coś… do jedzenia?"
+ },
+ {
+  "nr": 92,
+  "plik": "p-17gijrg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?",
+  "mowa": "[playful] [energetic] Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?",
+  "przed": ""
+ },
+ {
+  "nr": 93,
+  "plik": "g-1yhhh70.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jestem programistą w korpo. Wiem, stypa.",
+  "mowa": "[awkward] [self-deprecating] Jestem programistą w korpo. Wiem, stypa.",
+  "przed": "P:Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?"
+ },
+ {
+  "nr": 94,
+  "plik": "p-09rt5mp.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Haha, dobra, przynajmniej masz tego świadomość. Mordor?",
+  "mowa": "[laughing] Haha, dobra, przynajmniej masz tego świadomość. Mordor?",
+  "przed": "G:Jestem programistą w korpo. Wiem, stypa."
+ },
+ {
+  "nr": 95,
+  "plik": "g-0d97aeb.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Mordor. Ale mamy owocowe czwartki.",
+  "mowa": "[self-ironic] Mordor. Ale mamy owocowe czwartki.",
+  "przed": "P:Haha, dobra, przynajmniej masz tego świadomość. Mordor?"
+ },
+ {
+  "nr": 96,
+  "plik": "p-152zbro.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "U nas też są. Jeden banan na dwanaście osób.",
+  "mowa": "[amused] [dry] U nas też są. Jeden banan na dwanaście osób.",
+  "przed": "G:Mordor. Ale mamy owocowe czwartki."
+ },
+ {
+  "nr": 97,
+  "plik": "g-1ckf6mo.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jestem programistą. Backend, głównie Java.",
+  "mowa": "[serious] [boring] Jestem programistą. Bekend, głównie Dżawa.",
+  "przed": "P:Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?"
+ },
+ {
+  "nr": 98,
+  "plik": "p-14annjh.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Aha. Okej. Stypa.",
+  "mowa": "[disappointed] [flat] Aha. Okej. Stypa.",
+  "przed": "G:Jestem programistą. Backend, głównie Java."
+ },
+ {
+  "nr": 99,
+  "plik": "g-183n3cc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Czemu stypa?",
+  "mowa": "[confused] Czemu stypa?",
+  "przed": "P:Aha. Okej. Stypa."
+ },
+ {
+  "nr": 100,
+  "plik": "p-1esunus.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Bo jesteś trzecim programistą w tym miesiącu.",
+  "mowa": "[deadpan] Bo jesteś trzecim programistą w tym miesiącu.",
+  "przed": "G:Czemu stypa?"
+ },
+ {
+  "nr": 101,
+  "plik": "g-1l525e7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Mam swój startup.",
+  "mowa": "[bragging] [nervous] Mam swój startap.",
+  "przed": "P:Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?"
+ },
+ {
+  "nr": 102,
+  "plik": "p-1kbu49c.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Boże, każdy ma startup. A co robicie?",
+  "mowa": "[bored] [sighs] Boże, każdy ma startap. A co robicie?",
+  "przed": "G:Mam swój startup."
+ },
+ {
+  "nr": 103,
+  "plik": "g-01rbu0k.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Żyję głównie z oszczędności mamy.",
+  "mowa": "[blurting out] [awkward] Żyję głównie z oszczędności mamy.",
+  "przed": "P:Dobra, to teraz przesłuchanie. Co ty w ogóle robisz w życiu?"
+ },
+ {
+  "nr": 104,
+  "plik": "p-0mv5cy0.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mamy?",
+  "mowa": "[shocked] Mamy?",
+  "przed": "G:Żyję głównie z oszczędności mamy."
+ },
+ {
+  "nr": 105,
+  "plik": "g-0np0tjc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Żartuję. Trochę. Jestem programistą.",
+  "mowa": "[flustered] [laughing nervously] Żartuję. Trochę. Jestem programistą.",
+  "przed": "P:Mamy?"
+ },
+ {
+  "nr": 106,
+  "plik": "g-0kcavz0.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Nie mogę powiedzieć. NDA.",
+  "mowa": "[mysterious] Nie mogę powiedzieć. en-di-ej.",
+  "przed": ""
+ },
+ {
+  "nr": 107,
+  "plik": "p-13sphyu.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Weź, serio?",
+  "mowa": "[disbelieving] Weź, serio?",
+  "przed": "G:Nie mogę powiedzieć. NDA."
+ },
+ {
+  "nr": 108,
+  "plik": "g-1kndhq3.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Serio. Mówię dopiero na drugiej randce.",
+  "mowa": "[confident] [teasing] Serio. Mówię dopiero na drugiej randce.",
+  "przed": "P:Weź, serio?"
+ },
+ {
+  "nr": 109,
+  "plik": "p-1n05nti.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Hahaha, okej, sprytne. A tak serio?",
+  "mowa": "[laughing] Hahaha, okej, sprytne. A tak serio?",
+  "przed": "G:Serio. Mówię dopiero na drugiej randce."
+ },
+ {
+  "nr": 110,
+  "plik": "g-0wp859o.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A tak serio to klepię kod w korpo.",
+  "mowa": "[honest] [smiling] A tak serio to klepię kod w korpo.",
+  "przed": "P:Hahaha, okej, sprytne. A tak serio?"
+ },
+ {
+  "nr": 111,
+  "plik": "p-1pfaxc2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wiedziałam.",
+  "mowa": "[satisfied] [amused] Wiedziałam.",
+  "przed": "G:A tak serio to klepię kod w korpo."
+ },
+ {
+  "nr": 112,
+  "plik": "p-0w4y2hk.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czyli się nie dowiem.",
+  "mowa": "[bored] Czyli się nie dowiem.",
+  "przed": "G:Serio. Mówię dopiero na drugiej randce."
+ },
+ {
+  "nr": 113,
+  "plik": "g-0lxgp8q.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na razie nic. Mamy nazwę i dwie bluzy z logo.",
+  "mowa": "[self-ironic] Na razie nic. Mamy nazwę i dwie bluzy z logo.",
+  "przed": ""
+ },
+ {
+  "nr": 114,
+  "plik": "p-03ocny8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Hahaha, czyli normalny startup.",
+  "mowa": "[laughing] Hahaha, czyli normalny startap.",
+  "przed": "G:Na razie nic. Mamy nazwę i dwie bluzy z logo."
+ },
+ {
+  "nr": 115,
+  "plik": "g-0p468uk.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No. A na życie zarabiam w korpo.",
+  "mowa": "[honest] No. A na życie zarabiam w korpo.",
+  "przed": "P:Hahaha, czyli normalny startup."
+ },
+ {
+  "nr": 116,
+  "plik": "p-017lo60.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej, szanuję, że się przyznałeś.",
+  "mowa": "[warm] [respectful] Okej, szanuję, że się przyznałeś.",
+  "przed": "G:No. A na życie zarabiam w korpo."
+ },
+ {
+  "nr": 117,
+  "plik": "g-15xueza.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Yyy… Łączymy ludzi z rozwiązaniami, które realnie odpowiadają na ich potrzeby.",
+  "mowa": "[reading aloud] [monotone] [robotic] Yyy… Łączymy ludzi z rozwiązaniami, które realnie odpowiadają na ich potrzeby.",
+  "przed": ""
+ },
+ {
+  "nr": 118,
+  "plik": "p-0qy76b8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…Co ty właśnie powiedziałeś?",
+  "mowa": "[stunned] [suspicious] …Co ty właśnie powiedziałeś?",
+  "przed": "G:Yyy… Łączymy ludzi z rozwiązaniami, które realnie odpowiadają na ich potrzeby."
+ },
+ {
+  "nr": 119,
+  "plik": "g-0i7c0jv.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Pieniądze. Głównie je robimy. Drukujemy. Znaczy nie drukujemy!",
+  "mowa": "[panicking] Pieniądze. Głównie je robimy. Drukujemy. Znaczy nie drukujemy!",
+  "przed": ""
+ },
+ {
+  "nr": 120,
+  "plik": "p-1806ckz.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej, tego nie słyszałam.",
+  "mowa": "[whispering] [amused] Okej, tego nie słyszałam.",
+  "przed": "G:Pieniądze. Głównie je robimy. Drukujemy. Znaczy nie drukujemy!"
+ },
+ {
+  "nr": 121,
+  "plik": "k-0z82878.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Hej, co dla ciebie?",
+  "mowa": "[casual] [friendly] Hej, co dla ciebie?",
+  "przed": ""
+ },
+ {
+  "nr": 122,
+  "plik": "k-1ntbndo.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Kurczę, sorry, ale jest mega kolejka. Jak nic nie zamawiasz, to muszę cię poprosić o zwolnienie stolika.",
+  "mowa": "[apologetic] [busy] Kurczę, sorry, ale jest mega kolejka. Jak nic nie zamawiasz, to muszę cię poprosić o zwolnienie stolika.",
+  "przed": "*Oskar musi odpowiedzieć. W tym czasie nie słyszy Gracjana i nie może mu podpowiadać."
+ },
+ {
+  "nr": 123,
+  "plik": "k-1yq3rjd.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Jasne, już robię.",
+  "mowa": "[friendly] [quick] Jasne, już robię.",
+  "przed": "*Oskar musi odpowiedzieć. W tym czasie nie słyszy Gracjana i nie może mu podpowiadać."
+ },
+ {
+  "nr": 124,
+  "plik": "k-1rfxkea.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Jajecznica schodzi najlepiej, ale mamy też świetne naleśniki ze śliwką, a chleb pieczemy sami, bo wiesz…",
+  "mowa": "[enthusiastic] [rambling] Jajecznica schodzi najlepiej, ale mamy też świetne naleśniki ze śliwką, a chleb pieczemy sami, bo wiesz…",
+  "przed": "*Oskar musi odpowiedzieć. W tym czasie nie słyszy Gracjana i nie może mu podpowiadać."
+ },
+ {
+  "nr": 125,
+  "plik": "s-1l8j940.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Jajecznicę. Dzięki.",
+  "mowa": "[interrupting] [hurried] Jajecznicę. Dzięki.",
+  "przed": "K:Jajecznica schodzi najlepiej, ale mamy też świetne naleśniki ze śliwką, a chleb pieczemy sami, bo wiesz…"
+ },
+ {
+  "nr": 126,
+  "plik": "k-1i6r2gs.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Halo? To co, czarna kawa?",
+  "mowa": "[impatient] [friendly] Halo? To co, czarna kawa?",
+  "przed": "*Oskar musi odpowiedzieć. W tym czasie nie słyszy Gracjana i nie może mu podpowiadać."
+ },
+ {
+  "nr": 127,
+  "plik": "s-08070yl.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Co? Tak. Kawa.",
+  "mowa": "[startled] Co? Tak. Kawa.",
+  "przed": "K:Halo? To co, czarna kawa?"
+ },
+ {
+  "nr": 128,
+  "plik": "g-1qr9ue8.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "…bo ja prowadzę arkusz ze wszystkimi randkami. Jesteś w wierszu dwunastym.",
+  "mowa": "[proud] [rambling] …bo ja prowadzę arkusz ze wszystkimi randkami. Jesteś w wierszu dwunastym.",
+  "przed": "*Oskar wraca na słuchawkę i słyszy tylko końcówkę."
+ },
+ {
+  "nr": 129,
+  "plik": "p-09t19er.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "W wierszu.",
+  "mowa": "[stunned] [flat] W wierszu.",
+  "przed": "G:…bo ja prowadzę arkusz ze wszystkimi randkami. Jesteś w wierszu dwunastym."
+ },
+ {
+  "nr": 130,
+  "plik": "g-0jqe8h6.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "…i mama mówi, że mam ładne dłonie.",
+  "mowa": "[proud] [rambling] …i mama mówi, że mam ładne dłonie.",
+  "przed": "*Oskar wraca na słuchawkę i słyszy tylko końcówkę."
+ },
+ {
+  "nr": 131,
+  "plik": "p-0hl91ij.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej. Pozdrów mamę.",
+  "mowa": "[awkward] [polite] Okej. Pozdrów mamę.",
+  "przed": "G:…i mama mówi, że mam ładne dłonie."
+ },
+ {
+  "nr": 132,
+  "plik": "g-0tuetpf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "…bo masz oczy zupełnie jak moja była. Ale spoko, ona też była ładna.",
+  "mowa": "[rambling] [awkward] …bo masz oczy zupełnie jak moja była. Ale spoko, ona też była ładna.",
+  "przed": "*Oskar wraca na słuchawkę i słyszy tylko końcówkę."
+ },
+ {
+  "nr": 133,
+  "plik": "p-1a7vj2k.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wow. Dzięki.",
+  "mowa": "[cold] [sarcastic] Wow. Dzięki.",
+  "przed": "G:…bo masz oczy zupełnie jak moja była. Ale spoko, ona też była ładna."
+ },
+ {
+  "nr": 134,
+  "plik": "g-0drydep.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "…a wiesz, że żółtko to technicznie jedna komórka?",
+  "mowa": "[fascinated] [rambling] …a wiesz, że żółtko to technicznie jedna komórka?",
+  "przed": "*Oskar wraca na słuchawkę i słyszy tylko końcówkę."
+ },
+ {
+  "nr": 135,
+  "plik": "p-1vpbx15.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Super. Właśnie je zamówiłam.",
+  "mowa": "[sarcastic] [disgusted] Super. Właśnie je zamówiłam.",
+  "przed": "G:…a wiesz, że żółtko to technicznie jedna komórka?"
+ },
+ {
+  "nr": 136,
+  "plik": "g-1yirabc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "(szeptem) Stary, gdzie ty byłeś?",
+  "mowa": "[whispering] [panicking] Stary, gdzie ty byłeś?",
+  "przed": ""
+ },
+ {
+  "nr": 137,
+  "plik": "g-0kdzren.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Sorry, to brzmiało lepiej w głowie.",
+  "mowa": "[sheepish] Sorry, to brzmiało lepiej w głowie.",
+  "przed": "*Łucja patrzy na Gracjana i czeka, co dalej."
+ },
+ {
+  "nr": 138,
+  "plik": "p-0ozii0e.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mam nadzieję.",
+  "mowa": "[dry] Mam nadzieję.",
+  "przed": "G:Sorry, to brzmiało lepiej w głowie."
+ },
+ {
+  "nr": 139,
+  "plik": "p-0mcxqoo.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, jedziemy dalej.",
+  "mowa": "[sighs] [forgiving] Dobra, jedziemy dalej.",
+  "przed": "P:Mam nadzieję."
+ },
+ {
+  "nr": 140,
+  "plik": "g-0gxhjtw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To był test. Dalej siedzisz, więc zdałaś.",
+  "mowa": "[confident] [joking] To był test. Dalej siedzisz, więc zdałaś.",
+  "przed": "*Łucja patrzy na Gracjana i czeka, co dalej."
+ },
+ {
+  "nr": 141,
+  "plik": "p-006as1a.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Haha, jezu. Siedzę, bo czekam na jajecznicę.",
+  "mowa": "[laughing] Haha, jezu. Siedzę, bo czekam na jajecznicę.",
+  "przed": "G:To był test. Dalej siedzisz, więc zdałaś."
+ },
+ {
+  "nr": 142,
+  "plik": "p-1r0xh24.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A ty na razie nie zdajesz.",
+  "mowa": "[cold] A ty na razie nie zdajesz.",
+  "przed": "G:To był test. Dalej siedzisz, więc zdałaś."
+ },
+ {
+  "nr": 143,
+  "plik": "g-0imsqse.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ale to był komplement.",
+  "mowa": "[defensive] Ale to był komplement.",
+  "przed": "*Łucja patrzy na Gracjana i czeka, co dalej."
+ },
+ {
+  "nr": 144,
+  "plik": "p-0juv8rm.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej, to było dziwne dwa razy.",
+  "mowa": "[uncomfortable] Okej, to było dziwne dwa razy.",
+  "przed": "G:Ale to był komplement."
+ },
+ {
+  "nr": 145,
+  "plik": "g-0f9nfk8.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Mam tego więcej. Chcesz posłuchać?",
+  "mowa": "[eager] [oblivious] Mam tego więcej. Chcesz posłuchać?",
+  "przed": "*Łucja patrzy na Gracjana i czeka, co dalej."
+ },
+ {
+  "nr": 146,
+  "plik": "p-1ii0e5f.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie.",
+  "mowa": "[firm] [short] Nie.",
+  "przed": "G:Mam tego więcej. Chcesz posłuchać?"
+ },
+ {
+  "nr": 147,
+  "plik": "g-0sx6ok5.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A ty gdzie mieszkasz?",
+  "mowa": "[curious] A ty gdzie mieszkasz?",
+  "przed": ""
+ },
+ {
+  "nr": 148,
+  "plik": "p-1umgqgz.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik.",
+  "mowa": "[self-ironic] [chatty] Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik.",
+  "przed": "G:A ty gdzie mieszkasz?"
+ },
+ {
+  "nr": 149,
+  "plik": "g-0v1fcr6.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To czemu się nie wyprowadzisz?",
+  "mowa": "[curious] To czemu się nie wyprowadzisz?",
+  "przed": "P:Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik."
+ },
+ {
+  "nr": 150,
+  "plik": "p-1wq0qo2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Bo mam dziesięć minut do pracy i kota, który kocha ten śmietnik.",
+  "mowa": "[warm] [amused] Bo mam dziesięć minut do pracy i kota, który kocha ten śmietnik.",
+  "przed": "G:To czemu się nie wyprowadzisz?"
+ },
+ {
+  "nr": 151,
+  "plik": "g-0dzuqrq.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To następne śniadanie u ciebie. Chcę zobaczyć ten widok.",
+  "mowa": "[confident] [flirty] To następne śniadanie u ciebie. Chcę zobaczyć ten widok.",
+  "przed": "P:Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik."
+ },
+ {
+  "nr": 152,
+  "plik": "p-1g3kvgn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Hahaha. Śmietnik najlepszy jest rano, fakt.",
+  "mowa": "[laughing] Hahaha. Śmietnik najlepszy jest rano, fakt.",
+  "przed": "G:To następne śniadanie u ciebie. Chcę zobaczyć ten widok."
+ },
+ {
+  "nr": 153,
+  "plik": "p-06n1jag.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Spokojnie, kolego.",
+  "mowa": "[cold] [warning] Spokojnie, kolego.",
+  "przed": "G:To następne śniadanie u ciebie. Chcę zobaczyć ten widok."
+ },
+ {
+  "nr": 154,
+  "plik": "g-0du44oy.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja mam swoje. Dwa pokoje na Woli.",
+  "mowa": "[bragging] Ja mam swoje. Dwa pokoje na Woli.",
+  "przed": "P:Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik."
+ },
+ {
+  "nr": 155,
+  "plik": "p-0dyyw0c.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Gratuluję. Kredytu też?",
+  "mowa": "[sarcastic] Gratuluję. Kredytu też?",
+  "przed": "G:Ja mam swoje. Dwa pokoje na Woli."
+ },
+ {
+  "nr": 156,
+  "plik": "g-0eivtpf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Trzy koła? Za śmietnik?",
+  "mowa": "[shocked] Trzy koła? Za śmietnik?",
+  "przed": "P:Na Mokotowie, ale tym tańszym. Płacę trzy koła za kawalerkę z widokiem na śmietnik."
+ },
+ {
+  "nr": 157,
+  "plik": "p-0xfb2a9.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Za kawalerkę, Gracjan.",
+  "mowa": "[patient] [annoyed] Za kawalerkę, Gracjan.",
+  "przed": "G:Trzy koła? Za śmietnik?"
+ },
+ {
+  "nr": 158,
+  "plik": "p-1wqn9jg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Kot nazywa się Faktura. Nie pytaj.",
+  "mowa": "[deadpan] Kot nazywa się Faktura. Nie pytaj.",
+  "przed": ""
+ },
+ {
+  "nr": 159,
+  "plik": "g-0spfe7y.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Muszę zapytać.",
+  "mowa": "[amused] [curious] Muszę zapytać.",
+  "przed": "P:Kot nazywa się Faktura. Nie pytaj."
+ },
+ {
+  "nr": 160,
+  "plik": "p-1vl578c.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Bo pojawia się raz w miesiącu i coś chce. Resztę czasu śpi pod łóżkiem.",
+  "mowa": "[amused] [storytelling] Bo pojawia się raz w miesiącu i coś chce. Resztę czasu śpi pod łóżkiem.",
+  "przed": "G:Muszę zapytać."
+ },
+ {
+  "nr": 161,
+  "plik": "g-0rv3f6f.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To kiedy mogę ją uregulować?",
+  "mowa": "[joking] [confident] To kiedy mogę ją uregulować?",
+  "przed": "P:Kot nazywa się Faktura. Nie pytaj."
+ },
+ {
+  "nr": 162,
+  "plik": "p-0oqkxn8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Boże, jaki suchar. Czemu ja się śmieję?",
+  "mowa": "[laughing] [embarrassed] Boże, jaki suchar. Czemu ja się śmieję?",
+  "przed": "G:To kiedy mogę ją uregulować?"
+ },
+ {
+  "nr": 163,
+  "plik": "p-1tz40qi.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej. Suchar.",
+  "mowa": "[unimpressed] Okej. Suchar.",
+  "przed": "G:To kiedy mogę ją uregulować?"
+ },
+ {
+  "nr": 164,
+  "plik": "g-0usmcm9.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja to w sumie wolę psy.",
+  "mowa": "[oblivious] Ja to w sumie wolę psy.",
+  "przed": "P:Kot nazywa się Faktura. Nie pytaj."
+ },
+ {
+  "nr": 165,
+  "plik": "p-1vb9hdw.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Faktura też by ciebie nie polubiła.",
+  "mowa": "[cold] [ironic] Faktura też by ciebie nie polubiła.",
+  "przed": "G:Ja to w sumie wolę psy."
+ },
+ {
+  "nr": 166,
+  "plik": "g-197isd5.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja jestem uczulony na faktury.",
+  "mowa": "[joking badly] Ja jestem uczulony na faktury.",
+  "przed": "P:Kot nazywa się Faktura. Nie pytaj."
+ },
+ {
+  "nr": 167,
+  "plik": "p-0z87yfg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…To kot.",
+  "mowa": "[deadpan] [after a pause] …To kot.",
+  "przed": "G:Ja jestem uczulony na faktury."
+ },
+ {
+  "nr": 168,
+  "plik": "p-1t4nr4o.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A ty z Warszawy czy słoik?",
+  "mowa": "[playful] [curious] A ty z Warszawy czy słoik?",
+  "przed": ""
+ },
+ {
+  "nr": 169,
+  "plik": "g-0xypwr5.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Słoik. Radom.",
+  "mowa": "[self-ironic] [proud] Słoik. Radom.",
+  "przed": "P:A ty z Warszawy czy słoik?"
+ },
+ {
+  "nr": 170,
+  "plik": "p-0ivrwx1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Haha, szanuję. Ja Siedlce. Ale mówię, że Mokotów.",
+  "mowa": "[laughing] [confessing] Haha, szanuję. Ja Siedlce. Ale mówię, że Mokotów.",
+  "przed": "G:Słoik. Radom."
+ },
+ {
+  "nr": 171,
+  "plik": "g-1ikwb95.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Z Warszawy. Z dziada pradziada.",
+  "mowa": "[lying] [fake confident] Z Warszawy. Z dziada pradziada.",
+  "przed": "P:A ty z Warszawy czy słoik?"
+ },
+ {
+  "nr": 172,
+  "plik": "p-02cj0sm.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, a z której dzielnicy dziadek?",
+  "mowa": "[suspicious] [curious] O, a z której dzielnicy dziadek?",
+  "przed": "G:Z Warszawy. Z dziada pradziada."
+ },
+ {
+  "nr": 173,
+  "plik": "g-0yth5ig.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Z… centralnej.",
+  "mowa": "[hesitating] [lying] Z… centralnej.",
+  "przed": "P:O, a z której dzielnicy dziadek?"
+ },
+ {
+  "nr": 174,
+  "plik": "p-1t1cqdb.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Aha. Z centralnej.",
+  "mowa": "[sarcastic] Aha. Z centralnej.",
+  "przed": "G:Z… centralnej."
+ },
+ {
+  "nr": 175,
+  "plik": "g-1xfdmx9.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A na kogo wyglądam?",
+  "mowa": "[playful] A na kogo wyglądam?",
+  "przed": "P:A ty z Warszawy czy słoik?"
+ },
+ {
+  "nr": 176,
+  "plik": "p-11b66un.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Na kogoś, komu mama pakuje pierogi do pociągu.",
+  "mowa": "[teasing] Na kogoś, komu mama pakuje pierogi do pociągu.",
+  "przed": "G:A na kogo wyglądam?"
+ },
+ {
+  "nr": 177,
+  "plik": "g-13ssycl.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ruskie.",
+  "mowa": "[deadpan] [smiling] Ruskie.",
+  "przed": "P:Na kogoś, komu mama pakuje pierogi do pociągu."
+ },
+ {
+  "nr": 178,
+  "plik": "g-0q669y7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Z domu.",
+  "mowa": "[confused] Z domu.",
+  "przed": "P:A ty z Warszawy czy słoik?"
+ },
+ {
+  "nr": 179,
+  "plik": "p-15wmnpd.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Bardzo konkretnie.",
+  "mowa": "[sarcastic] Bardzo konkretnie.",
+  "przed": "G:Z domu."
+ },
+ {
+  "nr": 180,
+  "plik": "p-1qa7867.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, uwielbiam to. Znasz?",
+  "mowa": "[excited] O, uwielbiam to. Znasz?",
+  "przed": "*Z głośnika nad ogródkiem leci Burrito Hemingway."
+ },
+ {
+  "nr": 181,
+  "plik": "g-1n7sc6e.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No jasne. Byłem na koncercie, stałem za gościem, który miał dwa metry.",
+  "mowa": "[enthusiastic] No jasne. Byłem na koncercie, stałem za gościem, który miał dwa metry.",
+  "przed": "P:O, uwielbiam to. Znasz?"
+ },
+ {
+  "nr": 182,
+  "plik": "p-04zja1y.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czyli słyszałeś koncert. Ja zawsze stoję za takim samym.",
+  "mowa": "[laughing] [sympathetic] Czyli słyszałeś koncert. Ja zawsze stoję za takim samym.",
+  "przed": "G:No jasne. Byłem na koncercie, stałem za gościem, który miał dwa metry."
+ },
+ {
+  "nr": 183,
+  "plik": "g-1y2ubvd.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Nie bardzo. Ja się zatrzymałem na tym, co leciało w gimnazjum.",
+  "mowa": "[honest] Nie bardzo. Ja się zatrzymałem na tym, co leciało w gimnazjum.",
+  "przed": "P:O, uwielbiam to. Znasz?"
+ },
+ {
+  "nr": 184,
+  "plik": "p-16iuwa6.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, wyślę ci playlistę. Masz zadanie domowe.",
+  "mowa": "[playful] [excited] Dobra, wyślę ci playlistę. Masz zadanie domowe.",
+  "przed": "G:Nie bardzo. Ja się zatrzymałem na tym, co leciało w gimnazjum."
+ },
+ {
+  "nr": 185,
+  "plik": "g-15az0q0.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Znam, znam. Najlepsza ta druga płyta, ta… czerwona.",
+  "mowa": "[lying] [nervous] Znam, znam. Najlepsza ta druga płyta, ta… czerwona.",
+  "przed": "P:O, uwielbiam to. Znasz?"
+ },
+ {
+  "nr": 186,
+  "plik": "p-1ol0tko.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie ma czerwonej.",
+  "mowa": "[deadpan] Nie ma czerwonej.",
+  "przed": "G:Znam, znam. Najlepsza ta druga płyta, ta… czerwona."
+ },
+ {
+  "nr": 187,
+  "plik": "p-0h41k8i.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Proszę, nie.",
+  "mowa": "[pleading] [embarrassed] Proszę, nie.",
+  "przed": "*Gracjan zaczyna rapować razem z głośnikiem. Nie zna słów."
+ },
+ {
+  "nr": 188,
+  "plik": "p-0ozoufj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, najważniejsze pytanie. Jaki masz znak?",
+  "mowa": "[playful] [mock serious] Dobra, najważniejsze pytanie. Jaki masz znak?",
+  "przed": ""
+ },
+ {
+  "nr": 189,
+  "plik": "g-17wa2ll.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Koziorożec.",
+  "mowa": "[simple] [smiling] Koziorożec.",
+  "przed": "P:Dobra, najważniejsze pytanie. Jaki masz znak?"
+ },
+ {
+  "nr": 190,
+  "plik": "p-10hvwco.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No tak. To wyjaśnia korpo, Excela, wszystko.",
+  "mowa": "[teasing] No tak. To wyjaśnia korpo, Eksela, wszystko.",
+  "przed": "G:Koziorożec."
+ },
+ {
+  "nr": 191,
+  "plik": "g-0yuusrz.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A który do ciebie pasuje? Bo mogę być ten.",
+  "mowa": "[flirty] [confident] A który do ciebie pasuje? Bo mogę być ten.",
+  "przed": "P:Dobra, najważniejsze pytanie. Jaki masz znak?"
+ },
+ {
+  "nr": 192,
+  "plik": "p-0ny9nnn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Byk. Ale nie przeginaj.",
+  "mowa": "[flirty] [amused] Byk. Ale nie przeginaj.",
+  "przed": "G:A który do ciebie pasuje? Bo mogę być ten."
+ },
+ {
+  "nr": 193,
+  "plik": "p-1qnib3n.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To tak nie działa.",
+  "mowa": "[unimpressed] To tak nie działa.",
+  "przed": "G:A który do ciebie pasuje? Bo mogę być ten."
+ },
+ {
+  "nr": 194,
+  "plik": "g-0h4pdjb.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ty serio w to wierzysz?",
+  "mowa": "[mocking] Ty serio w to wierzysz?",
+  "przed": "P:Dobra, najważniejsze pytanie. Jaki masz znak?"
+ },
+ {
+  "nr": 195,
+  "plik": "p-15r0773.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie. Ale lubię wiedzieć, kto się o to przyczepi.",
+  "mowa": "[cold] [smart] Nie. Ale lubię wiedzieć, kto się o to przyczepi.",
+  "przed": "G:Ty serio w to wierzysz?"
+ },
+ {
+  "nr": 196,
+  "plik": "g-16m7scp.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Zakaz skrętu w lewo.",
+  "mowa": "[confused] [blurting out] Zakaz skrętu w lewo.",
+  "przed": "P:Dobra, najważniejsze pytanie. Jaki masz znak?"
+ },
+ {
+  "nr": 197,
+  "plik": "p-06vo56g.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Znak zodiaku.",
+  "mowa": "[patient] [annoyed] Znak zodiaku.",
+  "przed": "G:Zakaz skrętu w lewo."
+ },
+ {
+  "nr": 198,
+  "plik": "p-0sov1nx.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A czemu w ogóle jesteś sam? Bez spiny, z ciekawości.",
+  "mowa": "[gentle] [curious] A czemu w ogóle jesteś sam? Bez spiny, z ciekawości.",
+  "przed": ""
+ },
+ {
+  "nr": 199,
+  "plik": "g-0625klh.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Rozeszliśmy się w zeszłym roku. Nic strasznego, po prostu się skończyło.",
+  "mowa": "[calm] [honest] Rozeszliśmy się w zeszłym roku. Nic strasznego, po prostu się skończyło.",
+  "przed": "P:A czemu w ogóle jesteś sam? Bez spiny, z ciekawości."
+ },
+ {
+  "nr": 200,
+  "plik": "p-14aufrf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No, znam to. U mnie skończyło się przez wspólny kredyt na kanapę.",
+  "mowa": "[sympathetic] [self-ironic] No, znam to. U mnie skończyło się przez wspólny kredyt na kanapę.",
+  "przed": "G:Rozeszliśmy się w zeszłym roku. Nic strasznego, po prostu się skończyło."
+ },
+ {
+  "nr": 201,
+  "plik": "g-1v3g6gc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Bo moja była była nienormalna.",
+  "mowa": "[bitter] Bo moja była była nienormalna.",
+  "przed": "P:A czemu w ogóle jesteś sam? Bez spiny, z ciekawości."
+ },
+ {
+  "nr": 202,
+  "plik": "p-1e6nt8x.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Aha. Każdy facet ma jedną taką, nie?",
+  "mowa": "[cold] [sarcastic] Aha. Każdy facet ma jedną taką, nie?",
+  "przed": "G:Bo moja była była nienormalna."
+ },
+ {
+  "nr": 203,
+  "plik": "g-1tfsvhk.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Tak wyszło. Dużo pracuję.",
+  "mowa": "[evasive] Tak wyszło. Dużo pracuję.",
+  "przed": "P:A czemu w ogóle jesteś sam? Bez spiny, z ciekawości."
+ },
+ {
+  "nr": 204,
+  "plik": "p-1jkhjnf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mhm. Java.",
+  "mowa": "[unconvinced] [dry] Mhm. Dżawa.",
+  "przed": "G:Tak wyszło. Dużo pracuję."
+ },
+ {
+  "nr": 205,
+  "plik": "g-0e6dalf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Mama mówi, że to przejściowe.",
+  "mowa": "[awkward] Mama mówi, że to przejściowe.",
+  "przed": "P:A czemu w ogóle jesteś sam? Bez spiny, z ciekawości."
+ },
+ {
+  "nr": 206,
+  "plik": "p-0xuoj31.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Często cytujesz mamę?",
+  "mowa": "[suspicious] Często cytujesz mamę?",
+  "przed": "G:Mama mówi, że to przejściowe."
+ },
+ {
+  "nr": 207,
+  "plik": "p-1d59a0s.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Sorry, koleżanka.",
+  "mowa": "[embarrassed] Sorry, koleżanka.",
+  "przed": "*Telefon Łucji dzwoni. Na ekranie: „Kinga RATUNEK”."
+ },
+ {
+  "nr": 208,
+  "plik": "g-0shshwf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Odbierz, spoko.",
+  "mowa": "[relaxed] [kind] Odbierz, spoko.",
+  "przed": "*Każdy wie, o co chodzi z takim telefonem."
+ },
+ {
+  "nr": 209,
+  "plik": "p-0xip184.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "(do telefonu) Halo? No. Nie, nie, wszystko okej.",
+  "mowa": "[on the phone, hushed] Halo? No. Nie, nie, wszystko okej.",
+  "przed": "G:Odbierz, spoko."
+ },
+ {
+  "nr": 210,
+  "plik": "g-1u7lgmk.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jak trzeba mnie ratować, to też może przyjść.",
+  "mowa": "[joking] [confident] Jak trzeba mnie ratować, to też może przyjść.",
+  "przed": "*Każdy wie, o co chodzi z takim telefonem."
+ },
+ {
+  "nr": 211,
+  "plik": "p-1mth3np.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Haha, dobra, przejrzałeś mnie. (odrzuca połączenie)",
+  "mowa": "[laughing] [caught] Haha, dobra, przejrzałeś mnie.",
+  "przed": "G:Jak trzeba mnie ratować, to też może przyjść."
+ },
+ {
+  "nr": 212,
+  "plik": "p-0m7kll5.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Co? Nie, to… normalna koleżanka.",
+  "mowa": "[flustered] [lying] Co? Nie, to… normalna koleżanka.",
+  "przed": "G:Jak trzeba mnie ratować, to też może przyjść."
+ },
+ {
+  "nr": 213,
+  "plik": "g-1vr1tuc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Musisz teraz?",
+  "mowa": "[annoyed] Musisz teraz?",
+  "przed": "*Każdy wie, o co chodzi z takim telefonem."
+ },
+ {
+  "nr": 214,
+  "plik": "p-1kd4oo2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No muszę. (do telefonu) Halo? Zaraz ci powiem.",
+  "mowa": "[cold] No muszę. [on the phone] Halo? Zaraz ci powiem.",
+  "przed": "G:Musisz teraz?"
+ },
+ {
+  "nr": 215,
+  "plik": "g-0td1iaa.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Czemu „ratunek”?",
+  "mowa": "[confused] Czemu ratunek?",
+  "przed": "*Gracjan zagląda jej w ekran."
+ },
+ {
+  "nr": 216,
+  "plik": "p-1rwv7v1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Bo tak ma na nazwisko.",
+  "mowa": "[deadpan] [lying] Bo tak ma na nazwisko.",
+  "przed": "G:Czemu „ratunek”?"
+ },
+ {
+  "nr": 217,
+  "plik": "p-12dvbzk.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Halo. Sprawdzam, czy słuchasz. Co mam za oknem?",
+  "mowa": "[testing] [playful] Halo. Sprawdzam, czy słuchasz. Co mam za oknem?",
+  "przed": "*Gracjana znowu ciągnie do telefonu."
+ },
+ {
+  "nr": 218,
+  "plik": "g-108q7mo.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Śmietnik. Trzy koła miesięcznie.",
+  "mowa": "[confident] [smiling] Śmietnik. Trzy koła miesięcznie.",
+  "przed": "P:Halo. Sprawdzam, czy słuchasz. Co mam za oknem?"
+ },
+ {
+  "nr": 219,
+  "plik": "p-032j2km.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, masz punkt.",
+  "mowa": "[impressed] Dobra, masz punkt.",
+  "przed": "G:Śmietnik. Trzy koła miesięcznie."
+ },
+ {
+  "nr": 220,
+  "plik": "g-14wycx4.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No… park?",
+  "mowa": "[guessing] [unsure] No… park?",
+  "przed": "P:Halo. Sprawdzam, czy słuchasz. Co mam za oknem?"
+ },
+ {
+  "nr": 221,
+  "plik": "p-0zzkmpg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Chciałabym.",
+  "mowa": "[sighs] [disappointed] Chciałabym.",
+  "przed": "G:No… park?"
+ },
+ {
+  "nr": 222,
+  "plik": "g-05j584v.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Mokotów oferuje liczne tereny zielone, w tym Pole Mokotowskie.",
+  "mowa": "[reading aloud] [monotone] [robotic] Mokotów oferuje liczne tereny zielone, w tym Pole Mokotowskie.",
+  "przed": "P:Halo. Sprawdzam, czy słuchasz. Co mam za oknem?"
+ },
+ {
+  "nr": 223,
+  "plik": "p-0wbdigb.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ktoś ważny tam pisze?",
+  "mowa": "[cold] [suspicious] Ktoś ważny tam pisze?",
+  "przed": "G:Mokotów oferuje liczne tereny zielone, w tym Pole Mokotowskie."
+ },
+ {
+  "nr": 224,
+  "plik": "g-0hhqail.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Szybę.",
+  "mowa": "[blurting out] [panicking] Szybę.",
+  "przed": "P:Halo. Sprawdzam, czy słuchasz. Co mam za oknem?"
+ },
+ {
+  "nr": 225,
+  "plik": "p-0v6bd09.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Technicznie tak.",
+  "mowa": "[deadpan] Technicznie tak.",
+  "przed": "G:Szybę."
+ },
+ {
+  "nr": 226,
+  "plik": "p-0czdvw6.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, ożył. Cud.",
+  "mowa": "[sarcastic] [amused] O, ożył. Cud.",
+  "przed": "*Kelner przynosi jedzenie. Gracjan robi miejsce na talerze i odkłada telefon na stół, ekranem do góry."
+ },
+ {
+  "nr": 227,
+  "plik": "p-10e3tq5.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "(czyta) „Co odpowiedzieć, gdy dziewczyna pyta o pracę”. Ej. Czemu ty gadasz z Geminim?",
+  "mowa": "[reading aloud slowly] Co odpowiedzieć, gdy dziewczyna pyta o pracę. [short pause] [suspicious] Ej. Czemu ty gadasz z Geminim?",
+  "przed": "P:O, ożył. Cud."
+ },
+ {
+  "nr": 228,
+  "plik": "g-0eunjjb.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Bo się stresowałem. Zależało mi, a na żywo gadam jak na daily.",
+  "mowa": "[honest] [vulnerable] Bo się stresowałem. Zależało mi, a na żywo gadam jak na dejli.",
+  "przed": "P:(czyta) „Co odpowiedzieć, gdy dziewczyna pyta o pracę”. Ej. Czemu ty gadasz z Geminim?"
+ },
+ {
+  "nr": 229,
+  "plik": "p-0u22g03.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No i to było lepsze niż wszystko, co on ci napisał.",
+  "mowa": "[touched] [warm] No i to było lepsze niż wszystko, co on ci napisał.",
+  "przed": "G:Bo się stresowałem. Zależało mi, a na żywo gadam jak na daily."
+ },
+ {
+  "nr": 230,
+  "plik": "p-1qshm35.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Szkoda, że nie powiedziałeś tego wcześniej.",
+  "mowa": "[disappointed] [quiet] Szkoda, że nie powiedziałeś tego wcześniej.",
+  "przed": "G:Bo się stresowałem. Zależało mi, a na żywo gadam jak na daily."
+ },
+ {
+  "nr": 231,
+  "plik": "g-0bzpnrm.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Masz, napisz mu, że dalej radzę sobie sam.",
+  "mowa": "[confident] [joking] Masz, napisz mu, że dalej radzę sobie sam.",
+  "przed": "P:(czyta) „Co odpowiedzieć, gdy dziewczyna pyta o pracę”. Ej. Czemu ty gadasz z Geminim?"
+ },
+ {
+  "nr": 232,
+  "plik": "p-03up5pd.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "(pisze) Dobra. Napisałam, że radzisz sobie średnio.",
+  "mowa": "[amused] [concentrating] Dobra. Napisałam, że radzisz sobie średnio.",
+  "przed": "G:Masz, napisz mu, że dalej radzę sobie sam."
+ },
+ {
+  "nr": 233,
+  "plik": "p-1mnjzv9.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie, dzięki. Sam mu napisz.",
+  "mowa": "[cold] Nie, dzięki. Sam mu napisz.",
+  "przed": "G:Masz, napisz mu, że dalej radzę sobie sam."
+ },
+ {
+  "nr": 234,
+  "plik": "g-1wqxbsi.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A, to do pracy.",
+  "mowa": "[lying] [nervous] A, to do pracy.",
+  "przed": "P:(czyta) „Co odpowiedzieć, gdy dziewczyna pyta o pracę”. Ej. Czemu ty gadasz z Geminim?"
+ },
+ {
+  "nr": 235,
+  "plik": "p-0p0kwmc.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Do pracy. „Gdy dziewczyna pyta o pracę”.",
+  "mowa": "[cold] [ironic] Do pracy. Gdy dziewczyna pyta o pracę.",
+  "przed": "G:A, to do pracy."
+ },
+ {
+  "nr": 236,
+  "plik": "g-0h7v2hg.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To nie jest Gemini. To jest… mój brat. Ma na imię Gemini.",
+  "mowa": "[panicking] [lying] To nie jest Gemini. To jest… mój brat. Ma na imię Gemini.",
+  "przed": "P:(czyta) „Co odpowiedzieć, gdy dziewczyna pyta o pracę”. Ej. Czemu ty gadasz z Geminim?"
+ },
+ {
+  "nr": 237,
+  "plik": "p-19wj7mn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Twój brat Gemini.",
+  "mowa": "[deadpan] Twój brat Gemini.",
+  "przed": "G:To nie jest Gemini. To jest… mój brat. Ma na imię Gemini."
+ },
+ {
+  "nr": 238,
+  "plik": "p-1ot5zuh.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci.",
+  "mowa": "[playful] [decisive] Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci.",
+  "przed": ""
+ },
+ {
+  "nr": 239,
+  "plik": "g-0jwuq5z.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Stoi.",
+  "mowa": "[confident] Stoi.",
+  "przed": "P:Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci."
+ },
+ {
+  "nr": 240,
+  "plik": "p-126302r.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Widzę to.",
+  "mowa": "[amused] [teasing] Widzę to.",
+  "przed": "*Dwa telefony leżą jeden na drugim. Gracjan patrzy na swój jak na ostatnią frytkę."
+ },
+ {
+  "nr": 241,
+  "plik": "g-07vaokn.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A mogę zostawić sobie zegarek?",
+  "mowa": "[joking] [hesitant] A mogę zostawić sobie zegarek?",
+  "przed": "P:Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci."
+ },
+ {
+  "nr": 242,
+  "plik": "p-1l7jzgz.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Gracjan.",
+  "mowa": "[scolding] [amused] Gracjan.",
+  "przed": "G:A mogę zostawić sobie zegarek?"
+ },
+ {
+  "nr": 243,
+  "plik": "g-1tmey1m.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dobra, dobra.",
+  "mowa": "[giving up] [laughing] Dobra, dobra.",
+  "przed": "P:Gracjan."
+ },
+ {
+  "nr": 244,
+  "plik": "g-0stis1m.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Wolę mieć przy sobie, jakby praca dzwoniła.",
+  "mowa": "[awkward] Wolę mieć przy sobie, jakby praca dzwoniła.",
+  "przed": "P:Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci."
+ },
+ {
+  "nr": 245,
+  "plik": "p-052xc66.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "W wolny dzień. Jasne.",
+  "mowa": "[sarcastic] W wolny dzień. Jasne.",
+  "przed": "G:Wolę mieć przy sobie, jakby praca dzwoniła."
+ },
+ {
+  "nr": 246,
+  "plik": "g-1y3ctgh.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Znaczy… mój to jest służbowy. I on musi leżeć przy mnie, bo się… przegrzewa.",
+  "mowa": "[panicking] [stammering] Znaczy… mój to jest służbowy. I on musi leżeć przy mnie, bo się… przegrzewa.",
+  "przed": "P:Dobra, telefony na środek. Kto pierwszy dotknie, ten płaci."
+ },
+ {
+  "nr": 247,
+  "plik": "p-0thx3z0.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Przegrzewa się na stole?",
+  "mowa": "[suspicious] Przegrzewa się na stole?",
+  "przed": "G:Znaczy… mój to jest służbowy. I on musi leżeć przy mnie, bo się… przegrzewa."
+ },
+ {
+  "nr": 248,
+  "plik": "g-1lppg04.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na środku stołu tak.",
+  "mowa": "[nervous] Na środku stołu tak.",
+  "przed": "P:Przegrzewa się na stole?"
+ },
+ {
+  "nr": 249,
+  "plik": "p-01tf8d1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Okej, to bardzo dziwny telefon.",
+  "mowa": "[suspicious] [amused] Okej, to bardzo dziwny telefon.",
+  "przed": "G:Na środku stołu tak."
+ },
+ {
+  "nr": 250,
+  "plik": "p-00hiau8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Sorry, musiałam sprawdzić, czy twoja jest lepsza.",
+  "mowa": "[mischievous] [mouth full] Sorry, musiałam sprawdzić, czy twoja jest lepsza.",
+  "przed": "*Łucja bez pytania bierze kawałek jajecznicy z talerza Gracjana."
+ },
+ {
+  "nr": 251,
+  "plik": "g-0jz7x7m.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "I co?",
+  "mowa": "[curious] [smiling] I co?",
+  "przed": "P:Sorry, musiałam sprawdzić, czy twoja jest lepsza."
+ },
+ {
+  "nr": 252,
+  "plik": "p-0dfedw4.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ta sama. Ale cudza zawsze lepsza.",
+  "mowa": "[playful] Ta sama. Ale cudza zawsze lepsza.",
+  "przed": "G:I co?"
+ },
+ {
+  "nr": 253,
+  "plik": "g-1qhmp4c.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Okej, ale teraz ja próbuję twojej kawy. Takie są zasady.",
+  "mowa": "[confident] [flirty] Okej, ale teraz ja próbuję twojej kawy. Takie są zasady.",
+  "przed": "P:Sorry, musiałam sprawdzić, czy twoja jest lepsza."
+ },
+ {
+  "nr": 254,
+  "plik": "p-16bj8aq.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Uuu, odważny. Dwa łyki, liczę.",
+  "mowa": "[flirty] [amused] Uuu, odważny. Dwa łyki, liczę.",
+  "przed": "G:Okej, ale teraz ja próbuję twojej kawy. Takie są zasady."
+ },
+ {
+  "nr": 255,
+  "plik": "p-1ydxl8k.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Yyy, wolałabym nie. Jestem przeziębiona.",
+  "mowa": "[awkward] [evasive] Yyy, wolałabym nie. Jestem przeziębiona.",
+  "przed": "G:Okej, ale teraz ja próbuję twojej kawy. Takie są zasady."
+ },
+ {
+  "nr": 256,
+  "plik": "g-0qpgxmr.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ej, to moje.",
+  "mowa": "[defensive] Ej, to moje.",
+  "przed": "P:Sorry, musiałam sprawdzić, czy twoja jest lepsza."
+ },
+ {
+  "nr": 257,
+  "plik": "p-1movdys.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Spokojnie, Joey.",
+  "mowa": "[teasing] [cold] Spokojnie, Dżołi.",
+  "przed": "G:Ej, to moje."
+ },
+ {
+  "nr": 258,
+  "plik": "g-0tdvu41.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja już to lizałem.",
+  "mowa": "[blurting out] Ja już to lizałem.",
+  "przed": "P:Sorry, musiałam sprawdzić, czy twoja jest lepsza."
+ },
+ {
+  "nr": 259,
+  "plik": "p-15l4fku.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Co lizałeś?",
+  "mowa": "[disgusted] [shocked] Co lizałeś?",
+  "przed": "G:Ja już to lizałem."
+ },
+ {
+  "nr": 260,
+  "plik": "g-1pskybh.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Widelec. Swój. Nieważne.",
+  "mowa": "[embarrassed] [muttering] Widelec. Swój. Nieważne.",
+  "przed": "P:Co lizałeś?"
+ },
+ {
+  "nr": 261,
+  "plik": "g-1b1gxej.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Masz tu… szczypiorek. Na zębie.",
+  "mowa": "[discreet] [quiet] Masz tu… szczypiorek. Na zębie.",
+  "przed": "*Łucja się uśmiecha. Ma szczypiorek na zębie. Oskar widzi go z dwóch stolików."
+ },
+ {
+  "nr": 262,
+  "plik": "p-1vsb1or.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O nie. Dzięki. Serio, dzięki. Nikt nigdy nie mówi.",
+  "mowa": "[embarrassed] [grateful] O nie. Dzięki. Serio, dzięki. Nikt nigdy nie mówi.",
+  "przed": "G:Masz tu… szczypiorek. Na zębie."
+ },
+ {
+  "nr": 263,
+  "plik": "g-0waqf9f.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "(do słuchawki) Mam jej powiedzieć?",
+  "mowa": "[whispering] Mam jej powiedzieć?",
+  "przed": "*Łucja się uśmiecha. Ma szczypiorek na zębie. Oskar widzi go z dwóch stolików."
+ },
+ {
+  "nr": 264,
+  "plik": "p-1j09ubx.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Co powiedzieć?",
+  "mowa": "[confused] Co powiedzieć?",
+  "przed": "G:(do słuchawki) Mam jej powiedzieć?"
+ },
+ {
+  "nr": 265,
+  "plik": "g-1gdckre.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Nic, nic.",
+  "mowa": "[nervous] Nic, nic.",
+  "przed": "P:Co powiedzieć?"
+ },
+ {
+  "nr": 266,
+  "plik": "g-0lvmiok.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hahaha, masz pół ogródka na zębach.",
+  "mowa": "[laughing loudly] Hahaha, masz pół ogródka na zębach.",
+  "przed": "*Łucja się uśmiecha. Ma szczypiorek na zębie. Oskar widzi go z dwóch stolików."
+ },
+ {
+  "nr": 267,
+  "plik": "p-1npi7dp.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Super. Dzięki za subtelność.",
+  "mowa": "[offended] [sarcastic] Super. Dzięki za subtelność.",
+  "przed": "G:Hahaha, masz pół ogródka na zębach."
+ },
+ {
+  "nr": 268,
+  "plik": "p-1n3rrtj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czemu tak patrzysz?",
+  "mowa": "[self-conscious] Czemu tak patrzysz?",
+  "przed": "*Gracjan gapi się na jej zęby i nic nie mówi."
+ },
+ {
+  "nr": 269,
+  "plik": "g-0bx8nmy.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ładne masz… te… wszystkie.",
+  "mowa": "[stammering] [awkward] Ładne masz… te… wszystkie.",
+  "przed": "P:Czemu tak patrzysz?"
+ },
+ {
+  "nr": 270,
+  "plik": "b-0dkjvak.mp3",
+  "glos": "magda",
+  "postac": "Magda",
+  "napis": "Łucja? No hej! A to kto?",
+  "mowa": "[surprised] [cheerful] Łucja? No hej! A to kto?",
+  "przed": "*Do stolika podchodzi kobieta z kawą na wynos."
+ },
+ {
+  "nr": 271,
+  "plik": "p-02asmpf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, hej, Magda. Moja szefowa.",
+  "mowa": "[surprised] [embarrassed] O, hej, Magda. Moja szefowa.",
+  "przed": "B:Łucja? No hej! A to kto?"
+ },
+ {
+  "nr": 272,
+  "plik": "p-0vl1467.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "(zasłania usta) Czy ja mam coś na zębie? Od kiedy?!",
+  "mowa": "[panicking] [muffled] Czy ja mam coś na zębie? Od kiedy?!",
+  "przed": "P:O, hej, Magda. Moja szefowa."
+ },
+ {
+  "nr": 273,
+  "plik": "g-11nf3et.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Hej, Gracjan. Miło poznać.",
+  "mowa": "[calm] [polite] Hej, Gracjan. Miło poznać.",
+  "przed": "P:(zasłania usta) Czy ja mam coś na zębie? Od kiedy?!"
+ },
+ {
+  "nr": 274,
+  "plik": "b-056ohuh.mp3",
+  "glos": "magda",
+  "postac": "Magda",
+  "napis": "Miło, miło. To nie przeszkadzam. Do poniedziałku!",
+  "mowa": "[friendly] [quick] Miło, miło. To nie przeszkadzam. Do poniedziałku!",
+  "przed": "G:Hej, Gracjan. Miło poznać."
+ },
+ {
+  "nr": 275,
+  "plik": "p-0auetnf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dzięki, że byłeś normalny.",
+  "mowa": "[relieved] [grateful] Dzięki, że byłeś normalny.",
+  "przed": "B:Miło, miło. To nie przeszkadzam. Do poniedziałku!"
+ },
+ {
+  "nr": 276,
+  "plik": "g-0rxir9n.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Gracjan. A kto, to się jeszcze ustala.",
+  "mowa": "[confident] [playful] Gracjan. A kto, to się jeszcze ustala.",
+  "przed": "P:(zasłania usta) Czy ja mam coś na zębie? Od kiedy?!"
+ },
+ {
+  "nr": 277,
+  "plik": "b-0oudeq5.mp3",
+  "glos": "magda",
+  "postac": "Magda",
+  "napis": "Uuu, dobry. Trzymaj go.",
+  "mowa": "[amused] [impressed] Uuu, dobry. Trzymaj go.",
+  "przed": "G:Gracjan. A kto, to się jeszcze ustala."
+ },
+ {
+  "nr": 278,
+  "plik": "p-13e1c1j.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Idź już, Magda.",
+  "mowa": "[embarrassed] [laughing] Idź już, Magda.",
+  "przed": "B:Uuu, dobry. Trzymaj go."
+ },
+ {
+  "nr": 279,
+  "plik": "p-0u6b5zo.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Znajomy. To znajomy.",
+  "mowa": "[cold] [quick] Znajomy. To znajomy.",
+  "przed": "G:Gracjan. A kto, to się jeszcze ustala."
+ },
+ {
+  "nr": 280,
+  "plik": "g-0f16x99.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "O, a nie szukacie programisty?",
+  "mowa": "[eager] [oblivious] O, a nie szukacie programisty?",
+  "przed": "P:(zasłania usta) Czy ja mam coś na zębie? Od kiedy?!"
+ },
+ {
+  "nr": 281,
+  "plik": "b-0ztugbg.mp3",
+  "glos": "magda",
+  "postac": "Magda",
+  "napis": "Wyślij CV.",
+  "mowa": "[dry] [businesslike] Wyślij si-wi.",
+  "przed": "G:O, a nie szukacie programisty?"
+ },
+ {
+  "nr": 282,
+  "plik": "p-1jhy8yd.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Serio? Teraz?",
+  "mowa": "[shocked] [annoyed] Serio? Teraz?",
+  "przed": "B:Wyślij CV."
+ },
+ {
+  "nr": 283,
+  "plik": "g-037zxv3.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dzień dobry, ja do Łucji. Prywatnie.",
+  "mowa": "[stiff] [overly formal] Dzień dobry, ja do Łucji. Prywatnie.",
+  "przed": "P:(zasłania usta) Czy ja mam coś na zębie? Od kiedy?!"
+ },
+ {
+  "nr": 284,
+  "plik": "b-0910rkb.mp3",
+  "glos": "magda",
+  "postac": "Magda",
+  "napis": "No widzę.",
+  "mowa": "[amused] [dry] No widzę.",
+  "przed": "G:Dzień dobry, ja do Łucji. Prywatnie."
+ },
+ {
+  "nr": 285,
+  "plik": "p-0293hur.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy.",
+  "mowa": "[exasperated] Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy.",
+  "przed": ""
+ },
+ {
+  "nr": 286,
+  "plik": "g-1ltv9k2.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "I co mu odpisałaś?",
+  "mowa": "[curious] [engaged] I co mu odpisałaś?",
+  "przed": "P:Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy."
+ },
+ {
+  "nr": 287,
+  "plik": "p-1exftid.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "„Jasne, działamy!”. I poszłam płakać do kuchni.",
+  "mowa": "[self-ironic] Jasne, działamy!. I poszłam płakać do kuchni.",
+  "przed": "G:I co mu odpisałaś?"
+ },
+ {
+  "nr": 288,
+  "plik": "g-1iek3uj.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jest tam chociaż wino?",
+  "mowa": "[sympathetic] [joking] Jest tam chociaż wino?",
+  "przed": "P:„Jasne, działamy!”. I poszłam płakać do kuchni."
+ },
+ {
+  "nr": 289,
+  "plik": "p-1415g5h.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Jest banan. Jeden.",
+  "mowa": "[deadpan] Jest banan. Jeden.",
+  "przed": "G:Jest tam chociaż wino?"
+ },
+ {
+  "nr": 290,
+  "plik": "g-0ba0mxq.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Powinnaś mu po prostu wytłumaczyć, że to bez sensu.",
+  "mowa": "[know-it-all] Powinnaś mu po prostu wytłumaczyć, że to bez sensu.",
+  "przed": "P:Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy."
+ },
+ {
+  "nr": 291,
+  "plik": "p-1gp19ne.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wow. Nie wpadłam na to.",
+  "mowa": "[sarcastic] Wow. Nie wpadłam na to.",
+  "przed": "G:Powinnaś mu po prostu wytłumaczyć, że to bez sensu."
+ },
+ {
+  "nr": 292,
+  "plik": "g-0uohqq7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "U nas chcieli, żeby przycisk był „bardziej klikalny”.",
+  "mowa": "[amused] [storytelling] U nas chcieli, żeby przycisk był bardziej klikalny.",
+  "przed": "P:Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy."
+ },
+ {
+  "nr": 293,
+  "plik": "p-1k03tet.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "I co zrobiłeś?",
+  "mowa": "[curious] [amused] I co zrobiłeś?",
+  "przed": "G:U nas chcieli, żeby przycisk był „bardziej klikalny”."
+ },
+ {
+  "nr": 294,
+  "plik": "g-1s307g5.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Dałem cień. Podobno teraz klika się super.",
+  "mowa": "[proud] [deadpan] Dałem cień. Podobno teraz klika się super.",
+  "przed": "P:I co zrobiłeś?"
+ },
+ {
+  "nr": 295,
+  "plik": "g-1fh54lm.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To może niech dadzą logo z tyłu.",
+  "mowa": "[naive] [serious] To może niech dadzą logo z tyłu.",
+  "przed": "P:Boże, w poniedziałek znowu ten klient. Chce, żeby logo było większe, ale żeby nie rzucało się w oczy."
+ },
+ {
+  "nr": 296,
+  "plik": "p-1dpank4.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Z tyłu czego?",
+  "mowa": "[confused] Z tyłu czego?",
+  "przed": "G:To może niech dadzą logo z tyłu."
+ },
+ {
+  "nr": 297,
+  "plik": "g-03miden.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No… internetu.",
+  "mowa": "[unsure] No… internetu.",
+  "przed": "P:Z tyłu czego?"
+ },
+ {
+  "nr": 298,
+  "plik": "p-0kks0sq.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A ty lubisz gdzieś wyjeżdżać?",
+  "mowa": "[curious] [relaxed] A ty lubisz gdzieś wyjeżdżać?",
+  "przed": "*Pik, pik. Słuchawka Gracjana pada. Zostają gesty z dwóch stolików."
+ },
+ {
+  "nr": 299,
+  "plik": "g-0nm9g2s.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Tak, lubię… ptaki. Znaczy latać. Samolotem!",
+  "mowa": "[guessing] [confused] Tak, lubię… ptaki. Znaczy latać. Samolotem!",
+  "przed": "*Gracjan patrzy na Oskara. Co mu pokazujesz?"
+ },
+ {
+  "nr": 300,
+  "plik": "p-11oqir1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ty masz lęk wysokości czy co?",
+  "mowa": "[laughing] [confused] Ty masz lęk wysokości czy co?",
+  "przed": "G:Tak, lubię… ptaki. Znaczy latać. Samolotem!"
+ },
+ {
+  "nr": 301,
+  "plik": "g-16oobfw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Trochę. Ale do Lizbony bym poleciał.",
+  "mowa": "[honest] [relieved] Trochę. Ale do Lizbony bym poleciał.",
+  "przed": "P:Ty masz lęk wysokości czy co?"
+ },
+ {
+  "nr": 302,
+  "plik": "p-0j5x3ay.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, Lizbona. Okej.",
+  "mowa": "[pleasantly surprised] O, Lizbona. Okej.",
+  "przed": "G:Trochę. Ale do Lizbony bym poleciał."
+ },
+ {
+  "nr": 303,
+  "plik": "g-15hysaw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Tak.",
+  "mowa": "[stiff] Tak.",
+  "przed": "*Gracjan patrzy na Oskara. Co mu pokazujesz?"
+ },
+ {
+  "nr": 304,
+  "plik": "p-05mq2bv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…Tak i co dalej?",
+  "mowa": "[confused] [waiting] …Tak i co dalej?",
+  "przed": "G:Tak."
+ },
+ {
+  "nr": 305,
+  "plik": "g-0ybf1c4.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Tak, bardzo.",
+  "mowa": "[stiff] [awkward] Tak, bardzo.",
+  "przed": "P:…Tak i co dalej?"
+ },
+ {
+  "nr": 306,
+  "plik": "g-0cezf3a.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Lubię, ale najbardziej na Mazury. Zero zasięgu i nikt nie dzwoni.",
+  "mowa": "[honest] [dreamy] Lubię, ale najbardziej na Mazury. Zero zasięgu i nikt nie dzwoni.",
+  "przed": "*Gracjan patrzy na Oskara. Co mu pokazujesz?"
+ },
+ {
+  "nr": 307,
+  "plik": "p-0dh7r5t.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To brzmi jak raj. Serio.",
+  "mowa": "[dreamy] [warm] To brzmi jak raj. Serio.",
+  "przed": "G:Lubię, ale najbardziej na Mazury. Zero zasięgu i nikt nie dzwoni."
+ },
+ {
+  "nr": 308,
+  "plik": "g-0vw0a0u.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Zależy. A dokąd?",
+  "mowa": "[confused] Zależy. A dokąd?",
+  "przed": "*Gracjan patrzy na Oskara. Co mu pokazujesz?"
+ },
+ {
+  "nr": 309,
+  "plik": "p-047lsp8.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Gdziekolwiek.",
+  "mowa": "[patient] Gdziekolwiek.",
+  "przed": "G:Zależy. A dokąd?"
+ },
+ {
+  "nr": 310,
+  "plik": "g-17pt3mn.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A, to nie, tam jeszcze nie byłem.",
+  "mowa": "[serious] [oblivious] A, to nie, tam jeszcze nie byłem.",
+  "przed": "P:Gdziekolwiek."
+ },
+ {
+  "nr": 311,
+  "plik": "p-1xzvi0o.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czekaj, co ty masz w uchu?",
+  "mowa": "[suspicious] Czekaj, co ty masz w uchu?",
+  "przed": "*Słuchawka łapie resztkę baterii i piszczy."
+ },
+ {
+  "nr": 312,
+  "plik": "g-1kb2pqw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A, słuchawka. Zapomniałem wyjąć po drodze.",
+  "mowa": "[fake casual] A, słuchawka. Zapomniałem wyjąć po drodze.",
+  "przed": "P:Czekaj, co ty masz w uchu?"
+ },
+ {
+  "nr": 313,
+  "plik": "p-0ewsrgv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "I piszczy tak przez całe śniadanie?",
+  "mowa": "[suspicious] I piszczy tak przez całe śniadanie?",
+  "przed": "G:A, słuchawka. Zapomniałem wyjąć po drodze."
+ },
+ {
+  "nr": 314,
+  "plik": "g-0tkgpjj.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Aparat słuchowy.",
+  "mowa": "[blurting out] [lying] Aparat słuchowy.",
+  "przed": "P:Czekaj, co ty masz w uchu?"
+ },
+ {
+  "nr": 315,
+  "plik": "p-024y0w1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O Boże, sorry, nie wiedziałam. (głośniej) A DOBRZE MNIE SŁYSZYSZ?",
+  "mowa": "[embarrassed] O Boże, sorry, nie wiedziałam. [shouting] A dobrze mnie SŁYSZYSZ?",
+  "przed": "G:Aparat słuchowy."
+ },
+ {
+  "nr": 316,
+  "plik": "g-0bfdqv0.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Kumpel mi doradzał. Na wszelki wypadek.",
+  "mowa": "[honest] [sheepish] Kumpel mi doradzał. Na wszelki wypadek.",
+  "przed": "P:Czekaj, co ty masz w uchu?"
+ },
+ {
+  "nr": 317,
+  "plik": "p-0v2bouj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Na wszelki wypadek czego?",
+  "mowa": "[curious] [amused] Na wszelki wypadek czego?",
+  "przed": "G:Kumpel mi doradzał. Na wszelki wypadek."
+ },
+ {
+  "nr": 318,
+  "plik": "g-1ovit7b.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ciebie.",
+  "mowa": "[quiet] [honest] Ciebie.",
+  "przed": "P:Na wszelki wypadek czego?"
+ },
+ {
+  "nr": 319,
+  "plik": "p-0spysso.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…Dobra, to jest głupie i trochę urocze.",
+  "mowa": "[charmed] [reluctantly] …Dobra, to jest głupie i trochę urocze.",
+  "przed": "G:Ciebie."
+ },
+ {
+  "nr": 320,
+  "plik": "p-1s1rn40.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czy coś ci właśnie wpadło do kawy?",
+  "mowa": "[suspicious] Czy coś ci właśnie wpadło do kawy?",
+  "przed": "*Gracjan wyrywa słuchawkę z ucha i upuszcza ją do kawy."
+ },
+ {
+  "nr": 321,
+  "plik": "g-1m3bjbp.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Cukier.",
+  "mowa": "[deadpan] [panicking] Cukier.",
+  "przed": "P:Czy coś ci właśnie wpadło do kawy?"
+ },
+ {
+  "nr": 322,
+  "plik": "p-08ixgg4.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "(bardzo głośno) TO MOŻE CICHSZE PYTANIE.",
+  "mowa": "[shouting] To może CICHSZE pytanie.",
+  "przed": ""
+ },
+ {
+  "nr": 323,
+  "plik": "p-157vd58.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym.",
+  "mowa": "[honest] [tired] A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym.",
+  "przed": "P:(bardzo głośno) TO MOŻE CICHSZE PYTANIE."
+ },
+ {
+  "nr": 324,
+  "plik": "g-1r5qw1a.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Kogoś, z kim fajnie się siedzi. Tak jak teraz, tylko bez spóźnienia.",
+  "mowa": "[honest] [warm] Kogoś, z kim fajnie się siedzi. Tak jak teraz, tylko bez spóźnienia.",
+  "przed": "P:A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym."
+ },
+ {
+  "nr": 325,
+  "plik": "p-1g6moyh.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No. To mamy podobnie.",
+  "mowa": "[warm] [quiet] No. To mamy podobnie.",
+  "przed": "G:Kogoś, z kim fajnie się siedzi. Tak jak teraz, tylko bez spóźnienia."
+ },
+ {
+  "nr": 326,
+  "plik": "g-06pf9b2.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Do dzisiaj nie wiedziałem.",
+  "mowa": "[quiet] [romantic] Do dzisiaj nie wiedziałem.",
+  "przed": "P:A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym."
+ },
+ {
+  "nr": 327,
+  "plik": "p-0jyxccv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ej. To było dobre. Nienawidzę, że to było dobre.",
+  "mowa": "[impressed] [laughing] Ej. To było dobre. Nienawidzę, że to było dobre.",
+  "przed": "G:Do dzisiaj nie wiedziałem."
+ },
+ {
+  "nr": 328,
+  "plik": "p-1kxm66r.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mhm. A bez tekstów?",
+  "mowa": "[unimpressed] Mhm. A bez tekstów?",
+  "przed": "G:Do dzisiaj nie wiedziałem."
+ },
+ {
+  "nr": 329,
+  "plik": "g-0e5dxz8.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Zobaczymy, co wyjdzie. Bez ciśnienia.",
+  "mowa": "[evasive] Zobaczymy, co wyjdzie. Bez ciśnienia.",
+  "przed": "P:A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym."
+ },
+ {
+  "nr": 330,
+  "plik": "p-10clpzm.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czyli niczego. Okej.",
+  "mowa": "[disappointed] Czyli niczego. Okej.",
+  "przed": "G:Zobaczymy, co wyjdzie. Bez ciśnienia."
+ },
+ {
+  "nr": 331,
+  "plik": "g-1qrqr5d.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Miejsca parkingowego.",
+  "mowa": "[blurting out] Miejsca parkingowego.",
+  "przed": "P:A ty czego w sumie szukasz? Bo ja już nie mam siły na pisanie przez trzy tygodnie o niczym."
+ },
+ {
+  "nr": 332,
+  "plik": "p-0bg9m5q.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Przyszedłeś pieszo.",
+  "mowa": "[deadpan] Przyszedłeś pieszo.",
+  "przed": "G:Miejsca parkingowego."
+ },
+ {
+  "nr": 333,
+  "plik": "p-0k98phs.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Zaraz wracam, pilnuj mi kawy.",
+  "mowa": "[cheerful] Zaraz wracam, pilnuj mi kawy.",
+  "przed": ""
+ },
+ {
+  "nr": 334,
+  "plik": "g-1mcva1l.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Stary, jak mi idzie?",
+  "mowa": "[whispering] [nervous] Stary, jak mi idzie?",
+  "przed": "*Gracjan odwraca się do Oskara i szepcze przez dwa stoliki."
+ },
+ {
+  "nr": 335,
+  "plik": "s-0hdjznc.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Dobrze. Oddychaj i nie patrz na mnie.",
+  "mowa": "[whispering] [calm] Dobrze. Oddychaj i nie patrz na mnie.",
+  "przed": "G:Stary, jak mi idzie?"
+ },
+ {
+  "nr": 336,
+  "plik": "g-07ochl3.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Oddycham.",
+  "mowa": "[whispering] [exhales] Oddycham.",
+  "przed": "S:Dobrze. Oddychaj i nie patrz na mnie."
+ },
+ {
+  "nr": 337,
+  "plik": "s-0xdaex9.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Średnio. Pytaj o nią, a nie gadaj o sobie.",
+  "mowa": "[whispering] [honest] Średnio. Pytaj o nią, a nie gadaj o sobie.",
+  "przed": "G:Stary, jak mi idzie?"
+ },
+ {
+  "nr": 338,
+  "plik": "g-142clyz.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Okej. O nią. Okej.",
+  "mowa": "[whispering] [repeating to himself] Okej. O nią. Okej.",
+  "przed": "S:Średnio. Pytaj o nią, a nie gadaj o sobie."
+ },
+ {
+  "nr": 339,
+  "plik": "s-177gbn9.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Zaproś ją od razu na wesele.",
+  "mowa": "[whispering] [joking] Zaproś ją od razu na wesele.",
+  "przed": "G:Stary, jak mi idzie?"
+ },
+ {
+  "nr": 340,
+  "plik": "g-15b14hz.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na czyje?",
+  "mowa": "[whispering] [confused] Na czyje?",
+  "przed": "S:Zaproś ją od razu na wesele."
+ },
+ {
+  "nr": 341,
+  "plik": "s-02mzuol.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Żartuję. Gracjan, żartuję.",
+  "mowa": "[whispering] [alarmed] Żartuję. Gracjan, żartuję.",
+  "przed": "G:Na czyje?"
+ },
+ {
+  "nr": 342,
+  "plik": "g-0bvqkhu.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Stary? Mrugnij, jeśli jest źle.",
+  "mowa": "[whispering] [scared] Stary? Mrugnij, jeśli jest źle.",
+  "przed": "G:Stary, jak mi idzie?"
+ },
+ {
+  "nr": 343,
+  "plik": "g-0nw3khn.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "O nie.",
+  "mowa": "[whispering] [terrified] O nie.",
+  "przed": "*Oskar właśnie mruga."
+ },
+ {
+  "nr": 344,
+  "plik": "p-1wwukif.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Z kim ty gadałeś?",
+  "mowa": "[curious] [suspicious] Z kim ty gadałeś?",
+  "przed": ""
+ },
+ {
+  "nr": 345,
+  "plik": "g-0pprn2e.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne.",
+  "mowa": "[stammering] [panicking] Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne.",
+  "przed": "P:Z kim ty gadałeś?"
+ },
+ {
+  "nr": 346,
+  "plik": "g-0uhasm9.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Sam ze sobą. Powtarzałem, o co cię zapytać.",
+  "mowa": "[smiling] [honest] Sam ze sobą. Powtarzałem, o co cię zapytać.",
+  "przed": "G:Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne."
+ },
+ {
+  "nr": 347,
+  "plik": "p-0ae3kje.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "I o co?",
+  "mowa": "[curious] I o co?",
+  "przed": "G:Sam ze sobą. Powtarzałem, o co cię zapytać."
+ },
+ {
+  "nr": 348,
+  "plik": "g-0q86kq1.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Czy siedzi ci się tak fajnie jak mnie.",
+  "mowa": "[shy] [warm] Czy siedzi ci się tak fajnie jak mnie.",
+  "przed": "P:I o co?"
+ },
+ {
+  "nr": 349,
+  "plik": "p-1d16vhm.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No. Siedzi się fajnie.",
+  "mowa": "[warm] [quiet] No. Siedzi się fajnie.",
+  "przed": "G:Czy siedzi ci się tak fajnie jak mnie."
+ },
+ {
+  "nr": 350,
+  "plik": "g-143lif2.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Z tamtym gościem. Pytał, czy wolne krzesło.",
+  "mowa": "[lying] [fake casual] Z tamtym gościem. Pytał, czy wolne krzesło.",
+  "przed": "G:Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne."
+ },
+ {
+  "nr": 351,
+  "plik": "p-02ol563.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ma już trzy.",
+  "mowa": "[suspicious] [dry] Ma już trzy.",
+  "przed": "*Oskar musi teraz wstać i zabrać krzesło."
+ },
+ {
+  "nr": 352,
+  "plik": "g-0hkjmhw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Z nikim.",
+  "mowa": "[lying] [quick] Z nikim.",
+  "przed": "G:Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne."
+ },
+ {
+  "nr": 353,
+  "plik": "p-0we0owb.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Widziałam przez szybę.",
+  "mowa": "[cold] [amused] Widziałam przez szybę.",
+  "przed": "G:Z nikim."
+ },
+ {
+  "nr": 354,
+  "plik": "g-1rj43ji.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Tęskniłem.",
+  "mowa": "[blurting out] [too intense] Tęskniłem.",
+  "przed": "G:Bo ja mam w czerwcu wesele. Kuzyna. Znaczy… nieważne."
+ },
+ {
+  "nr": 355,
+  "plik": "p-16u8auv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Nie było mnie dwie minuty.",
+  "mowa": "[uncomfortable] Nie było mnie dwie minuty.",
+  "przed": "G:Tęskniłem."
+ },
+ {
+  "nr": 356,
+  "plik": "p-0xge3ot.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A co robisz w niedziele? Tak normalnie.",
+  "mowa": "[curious] [warm] A co robisz w niedziele? Tak normalnie.",
+  "przed": ""
+ },
+ {
+  "nr": 357,
+  "plik": "g-13w6ffs.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Robię pranie, a potem siedzę nad Wisłą i udaję, że czytam.",
+  "mowa": "[honest] [smiling] Robię pranie, a potem siedzę nad Wisłą i udaję, że czytam.",
+  "przed": "P:A co robisz w niedziele? Tak normalnie."
+ },
+ {
+  "nr": 358,
+  "plik": "p-070tfoo.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ja też udaję, że czytam! Od maja mam tę samą książkę.",
+  "mowa": "[excited] [laughing] Ja też udaję, że czytam! Od maja mam tę samą książkę.",
+  "przed": "G:Robię pranie, a potem siedzę nad Wisłą i udaję, że czytam."
+ },
+ {
+  "nr": 359,
+  "plik": "g-10r531b.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Rano biegam, potem siłownia, potem morsowanie.",
+  "mowa": "[bragging] [lying] Rano biegam, potem siłownia, potem morsowanie.",
+  "przed": "P:A co robisz w niedziele? Tak normalnie."
+ },
+ {
+  "nr": 360,
+  "plik": "p-0zwa4pd.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "We wrześniu?",
+  "mowa": "[suspicious] We wrześniu?",
+  "przed": "G:Rano biegam, potem siłownia, potem morsowanie."
+ },
+ {
+  "nr": 361,
+  "plik": "g-0rf3npa.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Nic ciekawego. A ty?",
+  "mowa": "[casual] Nic ciekawego. A ty?",
+  "przed": "P:A co robisz w niedziele? Tak normalnie."
+ },
+ {
+  "nr": 362,
+  "plik": "p-1tz1hup.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Targ na Mokotowie, a potem narzekam, że wydałam sto złotych na ser.",
+  "mowa": "[self-ironic] [cheerful] Targ na Mokotowie, a potem narzekam, że wydałam sto złotych na ser.",
+  "przed": "G:Nic ciekawego. A ty?"
+ },
+ {
+  "nr": 363,
+  "plik": "g-1xhs6uw.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "W niedziele to ja głównie czekam na poniedziałek.",
+  "mowa": "[sad] [honest] W niedziele to ja głównie czekam na poniedziałek.",
+  "przed": "P:A co robisz w niedziele? Tak normalnie."
+ },
+ {
+  "nr": 364,
+  "plik": "p-1iu6206.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To najsmutniejsze, co dziś słyszałam.",
+  "mowa": "[sympathetic] [sad] To najsmutniejsze, co dziś słyszałam.",
+  "przed": "G:W niedziele to ja głównie czekam na poniedziałek."
+ },
+ {
+  "nr": 365,
+  "plik": "k-1vabwcr.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Coś jeszcze dla was? Zostały ostatnie naleśniki.",
+  "mowa": "[friendly] Coś jeszcze dla was? Zostały ostatnie naleśniki.",
+  "przed": ""
+ },
+ {
+  "nr": 366,
+  "plik": "p-0r8viw2.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No i proszę. Naleśniki.",
+  "mowa": "[amused] [delighted] No i proszę. Naleśniki.",
+  "przed": "K:Coś jeszcze dla was? Zostały ostatnie naleśniki."
+ },
+ {
+  "nr": 367,
+  "plik": "g-122mi4q.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Poprosimy. I dwa widelce.",
+  "mowa": "[confident] [smiling] Poprosimy. I dwa widelce.",
+  "przed": "P:No i proszę. Naleśniki."
+ },
+ {
+  "nr": 368,
+  "plik": "p-0f5jn8i.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Jeden. Ja mam szybszą rękę.",
+  "mowa": "[playful] [challenging] Jeden. Ja mam szybszą rękę.",
+  "przed": "G:Poprosimy. I dwa widelce."
+ },
+ {
+  "nr": 369,
+  "plik": "g-1lgf7i0.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Masz jeszcze chwilę?",
+  "mowa": "[gentle] [hopeful] Masz jeszcze chwilę?",
+  "przed": "P:No i proszę. Naleśniki."
+ },
+ {
+  "nr": 370,
+  "plik": "p-0ih993j.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mam. Miałam uciec godzinę temu, a dalej tu siedzę.",
+  "mowa": "[warm] [honest] Mam. Miałam uciec godzinę temu, a dalej tu siedzę.",
+  "przed": "G:Masz jeszcze chwilę?"
+ },
+ {
+  "nr": 371,
+  "plik": "g-1g16lls.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Trochę drogie, nie? Czterdzieści dwa złote za naleśniki.",
+  "mowa": "[stingy] [quiet] Trochę drogie, nie? Czterdzieści dwa złote za naleśniki.",
+  "przed": "P:No i proszę. Naleśniki."
+ },
+ {
+  "nr": 372,
+  "plik": "p-06us1jn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To je zjem sama.",
+  "mowa": "[cold] To je zjem sama.",
+  "przed": "G:Trochę drogie, nie? Czterdzieści dwa złote za naleśniki."
+ },
+ {
+  "nr": 373,
+  "plik": "g-11ttggf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Ja poproszę samo ciasto. Bez naleśnika.",
+  "mowa": "[confused] Ja poproszę samo ciasto. Bez naleśnika.",
+  "przed": "P:No i proszę. Naleśniki."
+ },
+ {
+  "nr": 374,
+  "plik": "k-13jta3w.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Czyli… nic?",
+  "mowa": "[confused] Czyli… nic?",
+  "przed": "G:Ja poproszę samo ciasto. Bez naleśnika."
+ },
+ {
+  "nr": 375,
+  "plik": "p-16oy8zv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Czekaj, nie ruszaj! Zrobisz mi zdjęcie z naleśnikami?",
+  "mowa": "[excited] Czekaj, nie ruszaj! Zrobisz mi zdjęcie z naleśnikami?",
+  "przed": ""
+ },
+ {
+  "nr": 376,
+  "plik": "g-1dny8cx.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Czekaj, tu masz lepsze światło. Broda trochę niżej.",
+  "mowa": "[focused] [helpful] Czekaj, tu masz lepsze światło. Broda trochę niżej.",
+  "przed": "P:Czekaj, nie ruszaj! Zrobisz mi zdjęcie z naleśnikami?"
+ },
+ {
+  "nr": 377,
+  "plik": "p-0xvhvds.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "O, wow. Skąd ty to umiesz?",
+  "mowa": "[impressed] O, wow. Skąd ty to umiesz?",
+  "przed": "G:Czekaj, tu masz lepsze światło. Broda trochę niżej."
+ },
+ {
+  "nr": 378,
+  "plik": "g-0ec7kof.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Kumpel jeździ na desce i ciągle każe się nagrywać.",
+  "mowa": "[amused] Kumpel jeździ na desce i ciągle każe się nagrywać.",
+  "przed": "P:O, wow. Skąd ty to umiesz?"
+ },
+ {
+  "nr": 379,
+  "plik": "g-0k0roxf.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Masz.",
+  "mowa": "[indifferent] Masz.",
+  "przed": "P:Czekaj, nie ruszaj! Zrobisz mi zdjęcie z naleśnikami?"
+ },
+ {
+  "nr": 380,
+  "plik": "p-0d71dj1.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Mam zamknięte oczy.",
+  "mowa": "[unimpressed] Mam zamknięte oczy.",
+  "przed": "G:Masz."
+ },
+ {
+  "nr": 381,
+  "plik": "g-0ozu0a7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Naturalnie wyszło.",
+  "mowa": "[oblivious] Naturalnie wyszło.",
+  "przed": "P:Mam zamknięte oczy."
+ },
+ {
+  "nr": 382,
+  "plik": "p-1ts55g5.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dotknąłeś pierwszy. Płacisz.",
+  "mowa": "[triumphant] [playful] Dotknąłeś pierwszy. Płacisz.",
+  "przed": "*Gracjan bierze swój telefon. Na ekranie dalej otwarty Gemini."
+ },
+ {
+  "nr": 383,
+  "plik": "p-0vdcmw7.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "On dalej tam jest?",
+  "mowa": "[disbelieving] [annoyed] On dalej tam jest?",
+  "przed": "P:Dotknąłeś pierwszy. Płacisz."
+ },
+ {
+  "nr": 384,
+  "plik": "p-0uhpjiz.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "To ja miałam być na tym zdjęciu.",
+  "mowa": "[offended] To ja miałam być na tym zdjęciu.",
+  "przed": "*Gracjan robi selfie. Sobie. Jej telefonem."
+ },
+ {
+  "nr": 385,
+  "plik": "k-1npl1i2.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Razem czy osobno?",
+  "mowa": "[polite] [quick] Razem czy osobno?",
+  "przed": ""
+ },
+ {
+  "nr": 386,
+  "plik": "g-0kl2jre.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Razem. I tak się spóźniłem.",
+  "mowa": "[generous] [smiling] Razem. I tak się spóźniłem.",
+  "przed": "K:Razem czy osobno?"
+ },
+ {
+  "nr": 387,
+  "plik": "p-0cvdpmv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No dobra, należało mi się.",
+  "mowa": "[playful] No dobra, należało mi się.",
+  "przed": "G:Razem. I tak się spóźniłem."
+ },
+ {
+  "nr": 388,
+  "plik": "g-00mcxc9.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Na pół?",
+  "mowa": "[awkward] Na pół?",
+  "przed": "K:Razem czy osobno?"
+ },
+ {
+  "nr": 389,
+  "plik": "p-04gf2uj.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Spoko, na pół.",
+  "mowa": "[neutral] Spoko, na pół.",
+  "przed": "G:Na pół?"
+ },
+ {
+  "nr": 390,
+  "plik": "g-0cx2yqj.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Razem. A ona płaci następnym razem.",
+  "mowa": "[confident] [flirty] Razem. A ona płaci następnym razem.",
+  "przed": "K:Razem czy osobno?"
+ },
+ {
+  "nr": 391,
+  "plik": "p-1dmklok.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Ooo, czyli jest następny raz? Okej.",
+  "mowa": "[flirty] [surprised] Ooo, czyli jest następny raz? Okej.",
+  "przed": "G:Razem. A ona płaci następnym razem."
+ },
+ {
+  "nr": 392,
+  "plik": "p-0a8qesf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Osobno, poproszę.",
+  "mowa": "[cold] [polite] Osobno, poproszę.",
+  "przed": "G:Razem. A ona płaci następnym razem."
+ },
+ {
+  "nr": 393,
+  "plik": "g-0ylz1c6.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "A można na raty?",
+  "mowa": "[embarrassed] A można na raty?",
+  "przed": "K:Razem czy osobno?"
+ },
+ {
+  "nr": 394,
+  "plik": "k-1ceqehc.mp3",
+  "glos": "k2",
+  "postac": "kelner",
+  "napis": "Za jajecznicę?",
+  "mowa": "[disbelieving] Za jajecznicę?",
+  "przed": "G:A można na raty?"
+ },
+ {
+  "nr": 395,
+  "plik": "p-1mmcpdw.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Dobra, jeszcze jedna kawa, bo nie opowiedziałam ci najlepszego. Kinga zamawia bolta, wsiada nie do tego auta, gość rusza…",
+  "mowa": "[excited] [storytelling] [talking fast] Dobra, jeszcze jedna kawa, bo nie opowiedziałam ci najlepszego. Kinga zamawia bolta, wsiada nie do tego auta, gość rusza…",
+  "przed": ""
+ },
+ {
+  "nr": 396,
+  "plik": "p-0ywgvhn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "I nic! Pojechali na lody! Czekaj, bo to nie koniec…",
+  "mowa": "[laughing] [excited] I nic! Pojechali na lody! Czekaj, bo to nie koniec…",
+  "przed": "G:I co?"
+ },
+ {
+  "nr": 397,
+  "plik": "s-05xbv6t.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Stary, grasz już do pustej bramki. My zawijamy.",
+  "mowa": "[whispering] [proud] [amused] Stary, grasz już do pustej bramki. My zawijamy.",
+  "przed": "*Łucja mówi już sama. Gracjan tylko kiwa głową i się uśmiecha."
+ },
+ {
+  "nr": 398,
+  "plik": "g-1nyki7o.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "(cicho) Dzięki, stary.",
+  "mowa": "[whispering] [grateful] Dzięki, stary.",
+  "przed": "S:Stary, grasz już do pustej bramki. My zawijamy."
+ },
+ {
+  "nr": 399,
+  "plik": "s-1pk2n4x.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Powiedz jej coś miłego.",
+  "mowa": "[whispering] Powiedz jej coś miłego.",
+  "przed": "*Łucja mówi już sama. Gracjan tylko kiwa głową i się uśmiecha."
+ },
+ {
+  "nr": 400,
+  "plik": "g-11wz3wc.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Masz oczy.",
+  "mowa": "[blurting out] [awkward] Masz oczy.",
+  "przed": "S:Powiedz jej coś miłego."
+ },
+ {
+  "nr": 401,
+  "plik": "p-0yefl8f.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "…Mam. Na czym ja skończyłam? A, lody!",
+  "mowa": "[confused] [then excited] …Mam. Na czym ja skończyłam? A, lody!",
+  "przed": "G:Masz oczy."
+ },
+ {
+  "nr": 402,
+  "plik": "p-0khnquc.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "No to… fajnie było.",
+  "mowa": "[awkward] [warm] No to… fajnie było.",
+  "przed": "*Wstają od stolika. Obok kolejka na pół Żurawiej. Oskar udaje, że wiąże but."
+ },
+ {
+  "nr": 403,
+  "plik": "g-0hxzz6h.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "No. Bardzo.",
+  "mowa": "[shy] [happy] No. Bardzo.",
+  "przed": "P:No to… fajnie było."
+ },
+ {
+  "nr": 404,
+  "plik": "g-1gzud4r.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Chciałbym to powtórzyć. Tylko już bez spóźnienia.",
+  "mowa": "[honest] [hopeful] Chciałbym to powtórzyć. Tylko już bez spóźnienia.",
+  "przed": "P:No to… fajnie było."
+ },
+ {
+  "nr": 405,
+  "plik": "p-1s2swlf.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "I bez historii z telefonem.",
+  "mowa": "[teasing] [warm] I bez historii z telefonem.",
+  "przed": "G:Chciałbym to powtórzyć. Tylko już bez spóźnienia."
+ },
+ {
+  "nr": 406,
+  "plik": "g-0m5cwar.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To jesteśmy w kontakcie.",
+  "mowa": "[stiff] [formal] To jesteśmy w kontakcie.",
+  "przed": "P:No to… fajnie było."
+ },
+ {
+  "nr": 407,
+  "plik": "p-0l4muju.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "„W kontakcie”. Wyślesz mi podsumowanie mailem?",
+  "mowa": "[sarcastic] W kontakcie. Wyślesz mi podsumowanie mailem?",
+  "przed": "G:To jesteśmy w kontakcie."
+ },
+ {
+  "nr": 408,
+  "plik": "p-0pkz1ch.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Co to było?",
+  "mowa": "[confused] [laughing] Co to było?",
+  "przed": "*Gracjan wyciąga rękę, potem dwie, potem robi żółwika w powietrzu."
+ },
+ {
+  "nr": 409,
+  "plik": "p-0rggaqn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Fajnie było. Dziwnie, ale fajnie.",
+  "mowa": "[warm] [amused] Fajnie było. Dziwnie, ale fajnie.",
+  "przed": ""
+ },
+ {
+  "nr": 410,
+  "plik": "g-089kst6.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "To napiszę?",
+  "mowa": "[hopeful] To napiszę?",
+  "przed": ""
+ },
+ {
+  "nr": 411,
+  "plik": "p-0ft191g.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Napisz. Tylko sam, a nie on.",
+  "mowa": "[playful] [warm] Napisz. Tylko sam, a nie on.",
+  "przed": ""
+ },
+ {
+  "nr": 412,
+  "plik": "p-0hnxl1p.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "A tamten dwa stoliki dalej, co całe śniadanie gada do siebie, to twój kolega?",
+  "mowa": "[amused] [teasing] A tamten dwa stoliki dalej, co całe śniadanie gada do siebie, to twój kolega?",
+  "przed": ""
+ },
+ {
+  "nr": 413,
+  "plik": "p-03gcoco.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wiesz co, jesteś miły, ale chyba nic z tego.",
+  "mowa": "[gentle] [apologetic] Wiesz co, jesteś miły, ale chyba nic z tego.",
+  "przed": ""
+ },
+ {
+  "nr": 414,
+  "plik": "g-0ugn74l.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Jasne. Rozumiem.",
+  "mowa": "[sad] [accepting] Jasne. Rozumiem.",
+  "przed": ""
+ },
+ {
+  "nr": 415,
+  "plik": "p-096ofqv.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Jajecznica za to mega.",
+  "mowa": "[trying to be nice] Jajecznica za to mega.",
+  "przed": ""
+ },
+ {
+  "nr": 416,
+  "plik": "p-0smx8kg.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Wiesz co, ja lecę. Smacznego.",
+  "mowa": "[cold] [polite] Wiesz co, ja lecę. Smacznego.",
+  "przed": ""
+ },
+ {
+  "nr": 417,
+  "plik": "g-0ehbvqp.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Stary… i co teraz?",
+  "mowa": "[devastated] [quiet] Stary… i co teraz?",
+  "przed": ""
+ },
+ {
+  "nr": 418,
+  "plik": "s-0w96i84.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Zjedz tę jajecznicę.",
+  "mowa": "[deadpan] Zjedz tę jajecznicę.",
+  "przed": ""
+ },
+ {
+  "nr": 419,
+  "plik": "p-0ypt9df.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Co? Zalało cię? O nie. Już jadę.",
+  "mowa": "[on the phone] [fake alarmed] Co? Zalało cię? O nie. Już jadę.",
+  "przed": ""
+ },
+ {
+  "nr": 420,
+  "plik": "p-1dma8hn.mp3",
+  "glos": "l1",
+  "postac": "Łucja",
+  "napis": "Sorry, muszę lecieć. Kinga ma… zalanie.",
+  "mowa": "[fake apologetic] [hurried] Sorry, muszę lecieć. Kinga ma… zalanie.",
+  "przed": ""
+ },
+ {
+  "nr": 421,
+  "plik": "g-0lgoys7.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "Przekaż jej, że współczuję.",
+  "mowa": "[naive] [sincere] Przekaż jej, że współczuję.",
+  "przed": ""
+ },
+ {
+  "nr": 422,
+  "plik": "s-0p7l2j7.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Stary. Nikogo nie zalało.",
+  "mowa": "[dry] Stary. Nikogo nie zalało.",
+  "przed": ""
+ },
+ {
+  "nr": 423,
+  "plik": "g-1yqnqua.mp3",
+  "glos": "g3",
+  "postac": "Gracjan",
+  "napis": "(w słuchawce) Stary? Stary, co mam mówić? Halo?",
+  "mowa": "[whispering] [panicking] [on the phone] Stary? Stary, co mam mówić? Halo?",
+  "przed": ""
+ },
+ {
+  "nr": 424,
+  "plik": "s-04sq4p4.mp3",
+  "glos": "oskar",
+  "postac": "Oskar",
+  "napis": "Stary, schowaj ten telefon.",
+  "mowa": "[whispering urgently] Stary, schowaj ten telefon.",
+  "przed": ""
+ }
+]

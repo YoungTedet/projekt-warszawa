@@ -9,14 +9,15 @@ import { clipTexture } from '../../people/human.js';
 import { person } from '../../people/wardrobe.js';
 import { CarFleet, carLook } from '../../world/cars.js';
 import { propMaterial } from '../../world/parts.js';
-import { Kleby, Strzalki, karton, meta, rampa, szyba, warzywo } from './sprzet.js';
+import { Oznaczenia } from './oznaczenia.js';
+import { Kleby, karton, meta, rampa, szyba, warzywo } from './sprzet.js';
 import { META, punkt } from './trasa.js';
 
 const { sin, cos, min, max, abs, hypot } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), BROKULOW = 14;
 const AKTOR = (z) => ({ live: false, wlasny: true, x: 1e6, y: 0, z: 0, ang: 0, shift: z * 7, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', clip: 'walkM', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: undefined, open: 0, smile: 0, brow: 0, bok: 0, v: 0, k: 1 });
 export class Widok {
-  constructor(g, R) {
-    this.g = g; this.R = R; const root = (this.root = new THREE.Group()); root.name = 'wyścig'; root.userData.place = 'both'; root.visible = false; g.scene.add(root); this.kleby = new Kleby(root); this.strzalki = new Strzalki(root); this.O = new THREE.Object3D(); this.t = 0; const pool = (this.pool = g.ruch().crowd.pool);
+  constructor(g, R, wolne) {
+    this.g = g; this.R = R; const root = (this.root = new THREE.Group()); root.name = 'wyścig'; root.userData.place = 'both'; root.visible = false; g.scene.add(root); this.kleby = new Kleby(root); this.znaki = new Oznaczenia(root, wolne, (co, d) => this.zdarza?.(co, d)); this.O = new THREE.Object3D(); this.t = 0; const pool = (this.pool = g.ruch().crowd.pool);
     this.ludzie = R.aktorzy.filter((a) => a.co === 'czlowiek').map((d) => { const z = d.ziarno ?? 0.5, a = pool.add(AKTOR(z)); pool.dress(a, person(z, { age: d.starsza ? 0.92 : 0.28 + ((z * 97) % 1) * 0.4, ...(d.kobieta !== undefined || d.starsza ? { woman: true } : {}), ...(d.robotnik ? { rola: 'robotnik', woman: false } : {}), without: ['trolley'] })); if (d.sport) a.who = { ...a.who, rola: 'sportowiec' }; a.faza = z * 3; return { d, a }; });
     const auta = R.aktorzy.filter((a) => a.co === 'auto'); this.flota = new CarFleet(root); this.auta = auta.map((d, i) => { const c = { x: 1e6, z: 0, a: 0, ...carLook(d.typ === 'taxi' ? 'hatchback' : d.typ, 11 + i * 7, (i * 173 + 61) % 1024), taxi: d.typ === 'taxi', lit: 1, steer: 0 }; d.dl = d.typ === 'van' ? 2.7 : 2.2; return { d, c }; }); this.flota.add(this.auta.map((q) => q.c));
     const kart = R.aktorzy.filter((a) => a.co === 'karton'); this.kart = kart; this.kM = new THREE.InstancedMesh(karton(), propMaterial, kart.length); this.kM.castShadow = this.kM.receiveShadow = true; this.kM.frustumCulled = false; this.kM.name = 'kartony na trasie'; root.add(this.kM);
@@ -27,12 +28,12 @@ export class Widok {
   siatki() { const l = []; this.root.traverse((o) => { if (o.isMesh) l.push(o); }); return l; }
   // Podgania modele aut z plików, żeby były na miejscu, zanim wyścig ruszy.
   przygotuj() { this.flota.refresh(0, 0, 0); }
-  krok(dt, { s, x, z, faza = 0, odOsi = 0 }) {
+  krok(dt, { s, x, z, faza = 0, odOsi = 0, jada = [] }) {
     this.t += dt; for (const q of this.ludzie) this.czlowiek(q, dt);
     for (const { d, c } of this.auta) { c.x = d.live ? d.x : 1e6; c.z = d.z_; c.a = d.ang; c.lit = d.hamuje ? 2 : 1; c.pitch = (c.pitch ?? 0) + ((d.hamuje ? 0.02 : 0) - (c.pitch ?? 0)) * min(1, dt * 7); } const p = this.g.camera.position; this.flota.refresh(p.x, p.y, p.z);
     const O = this.O; this.kart.forEach((d, i) => { if (!d.live) O.scale.setScalar(0.0001); else O.scale.set(d.w, d.w * 0.62, d.w); O.position.set(d.live ? d.x : 0, d.live ? d.y : -9, d.live ? d.z_ : 0); O.rotation.set(d.lec?.r ?? 0, -d.ang + ((i * 37) % 7) * 0.03, (d.lec?.r ?? 0) * 0.7); O.updateMatrix(); this.kM.setMatrixAt(i, O.matrix); }); this.kM.instanceMatrix.needsUpdate = true;
     const S = this.dSzyba; this.szyba.visible = S.live && !S.rozbita; if (this.szyba.visible) { this.szyba.position.set(S.x, 0.02 * sin(this.t * 7), S.z_); this.szyba.rotation.y = -S.ang; } const r = this.dRampa; this.rampa.visible = r.live; if (r.live) { this.rampa.position.set(r.x, 0, r.z_); this.rampa.rotation.y = -r.ang; }
-    this.strzalki.krok(punkt, s, META, this.t, clamp(odOsi / 5)); this.kleby.krok(dt); this.brokuly(x, z, faza);
+    this.znaki.krok(dt, s, clamp(odOsi / 5), jada); this.kleby.krok(dt); this.brokuly(x, z, faza);
   }
   ruch(c, bez = 'walkM') { return CLIPS[c] && (!/^[ngr][A-Z]/.test(c) || jest(c)) ? c : bez; }
   czlowiek({ d, a }, dt) {

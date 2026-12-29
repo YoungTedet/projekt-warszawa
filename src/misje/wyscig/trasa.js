@@ -16,6 +16,9 @@ export function rzut(x, z, blisko = null, zasieg = 40) {
   const i0 = blisko === null ? 0 : max(0, floor((blisko - zasieg) / KROK)), i1 = blisko === null ? N - 2 : min(N - 2, floor((blisko + zasieg) / KROK)); let best = 1e9, o = { s: 0, off: 0, d: 0 };
   for (let i = i0; i <= i1; i++) { const a = P[i], b = P[i + 1], dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1, t = max(0, min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)), d = hypot(a.x + dx * t - x, a.z + dz * t - z); if (d < best) { best = d; o = { s: (i + t) * KROK, off: ((z - a.z) * dx - (x - a.x) * dz) / Math.sqrt(L), d }; } } return o;
 }
+// Zakręty trasy: { a, b początek i koniec, strona +1 w prawo, kat w stopniach }. Służą strzałce na ekranie, tablicom i pachołkom.
+export const ZAKRETY = (() => { const l = []; for (let s = START_S + 6; s < META; s++) { const q = punkt(s).k; if (Math.abs(q) < 0.045) continue; const c = l.at(-1); if (c && Math.sign(q) === c.strona && s - c.b < 5) { c.b = s; c.kat += Math.abs(q) * 57.3; } else l.push({ a: s, b: s, strona: Math.sign(q), kat: Math.abs(q) * 57.3 }); } return l.filter((c) => c.kat > 14); })();
+export const nastepny = (s, przed = 48) => ZAKRETY.find((c) => c.b > s + 1 && c.a - s < przed) ?? null;
 // Największa krzywizna na odcinku przed jadącym, do wskazówek i rywala.
 export function zakret(s, ile = 30) { let k = 0, gdzie = s; for (let d = 0; d <= ile; d += 2) { const q = punkt(s + d).k; if (Math.abs(q) > Math.abs(k)) { k = q; gdzie = s + d; } } return { k, d: gdzie - s }; }
 // Czy punkt jest przy trasie: w trakcie wyścigu znikają stamtąd zwykli przechodnie i auta (siatka 4 m).

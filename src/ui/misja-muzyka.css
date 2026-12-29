@@ -1,0 +1,5 @@
+#hud .misja.muzyka .karta { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%); width: min(480px, calc(100vw - 40px)); box-sizing: border-box; padding: 18px 20px 14px; border-radius: 26px; background: #1c1c1ef2; box-shadow: 0 12px 44px #0008; text-align: center; }
+#hud .misja.muzyka b { display: block; margin-bottom: 12px; font-size: 19px; font-weight: 700; } #hud .misja.muzyka p { margin: 11px 0 0; min-height: 20px; font-size: 15px; color: #fffc; }
+#hud .misja.muzyka .yt { aspect-ratio: 16 / 9; min-height: 200px; border-radius: 14px; overflow: hidden; background: #000; pointer-events: auto; } #hud .misja.muzyka iframe { display: block; width: 100%; height: 100%; border: 0; }
+#hud .misja.muzyka.okno .karta { left: auto; right: 26px; top: 26px; transform: none; width: auto; padding: 0; border-radius: 16px; background: none; } #hud .misja.muzyka.okno b, #hud .misja.muzyka.okno p { display: none; } #hud .misja.muzyka.okno .yt { width: 300px; height: 200px; aspect-ratio: auto; }
+@media (max-width: 1000px) { #hud .misja.muzyka.okno .yt { width: 200px; } }

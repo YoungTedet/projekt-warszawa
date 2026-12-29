@@ -3,6 +3,8 @@
 // więc gdy ich nie ma, gra o nic nie pyta serwera i działa jak bez tego modułu.
 import { Pamiec } from './pamiec.js';
 import { LINES } from './glosy.js';
+import { envelope } from './usta.js';
+export { envelope };
 import { Lektor } from './lektor.js';
 import { current as metro } from '../underground/metro-sim.js';
 import { current as dworzec } from '../underground/dworzec-ruch.js';
@@ -22,11 +24,6 @@ export function hear(p, me) {
   return { g: (1 / (1 + (d / (p.wide ?? 4)) ** 1.35)) * (1 - d / p.reach), pan: clamp(((Math.cos(me.yaw) * dx - Math.sin(me.yaw) * dz) / (d + 1.5)) * 0.85, -0.85, 0.85) };
 }
 
-// Rozwarcie ust z nagrania: głośność co 20 ms względem 95. percentyla, 0–255.
-export function envelope(b) {
-  if (!b.getChannelData) return null; const d = b.getChannelData(0), h = Math.max(1, Math.round(b.sampleRate / 50)), out = new Float32Array(Math.ceil(d.length / h)); for (let i = 0; i < out.length; i++) { let s = 0, n = 0; for (let k = i * h; k < Math.min(d.length, (i + 1) * h); k += 2) { s += d[k] * d[k]; n++; } out[i] = Math.sqrt(s / n); }
-  const top = [...out].sort((a, b) => a - b)[Math.floor(out.length * 0.95)] || 1; return Uint8Array.from(out, (v) => Math.min(255, (v / top) * 255));
-}
 // Bez nagrań: cisza o długości czytania kwestii, żeby rozmowy szły na samych dymkach.
 const mute = (ctx, l) => ctx.createBuffer(1, Math.round(8000 * (0.7 + l.tekst.length / 15)), 8000);
 export class Voices {
@@ -54,7 +51,7 @@ export class Voices {
   part(v, i, buffer, t) {
     const x = this.sound.ctx, { mixer } = this.sound, s = x.createBufferSource(), g = x.createGain(), p = x.createStereoPanner(), from = v.job.src(i) ?? v.last[i], q = hear(from, this.me); s.buffer = buffer; let head = s;
     if (from?.k !== undefined || from?.train !== undefined) for (const [type, f] of [['highpass', 320], ['lowpass', 4600]]) { const e = x.createBiquadFilter(); e.type = type; e.frequency.value = f; head = head.connect(e); } // głośnik stacyjny
-    g.gain.value = q.g; p.pan.value = q.pan; head.connect(g).connect(p).connect(mixer.bus.glosy); if (v.job.room && mixer.room) p.connect(mixer.room);
+    g.gain.value = q.g; p.pan.value = q.pan; head.connect(g).connect(p).connect(mixer.tlo ?? mixer.bus.glosy); if (v.job.room && mixer.room) p.connect(mixer.room);
     s.onended = () => { g.disconnect(); p.disconnect(); }; s.start(t); v.parts.push({ i, s, g, p, mouth: v.job.scene || v.job.mouth ? buffer.mouth ?? null : null, silent: true, t0: t, t1: t + buffer.duration }); return t + buffer.duration;
   }
   end(v, fade = 0) {
@@ -77,7 +74,7 @@ export class Voices {
       v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; job.mouthed?.(v.open); if (v.loud) near = Math.max(near, q.level * (job.vol?.() ?? 1)); if (!q) continue; v.i = q.i; if (!v.loud) continue;
       const n = job.scene ? q.i : 0, loud = q.level > 0.03; if (loud && (v.shown !== n || !v.text)) { v.shown = n; v.text = true; this.show(caption(job, n), job, job.person); } else if (!loud && v.text) { v.text = false; this.show(null, job, job.person); }
     }
-    this.sound.mixer.talk = this.silent ? 0 : Math.min(1, near / 0.25); // 0–1: ktoś mówi blisko; mikser lekko ścisza wtedy miasto
+    this.sound.mixer.talk = Math.max(this.sound.mixer.misja ?? 0, this.silent ? 0 : Math.min(1, near / 0.25)); // 0–1: ktoś mówi blisko; mikser lekko ścisza wtedy miasto
   }
 }
 // Napis: rozmowa po jednej kwestii, zapowiedź w całości.

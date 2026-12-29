@@ -1,0 +1,20 @@
+// Nagrania wyścigu, wczytywane dopiero przed startem. Plik tworzy scripts/wyscig/dzwieki.py; źródła: docs/dzwieki-wyscig.md.
+export const NAGRANIA = {
+  'w:szklo': {"list": ["wyscig-szklo-1.mp3", "wyscig-szklo-2.mp3", "wyscig-szklo-3.mp3", "wyscig-szklo-4.mp3"]},
+  'w:karton': {"list": ["wyscig-karton-1.mp3", "wyscig-karton-2.mp3", "wyscig-karton-3.mp3", "wyscig-karton-4.mp3", "wyscig-karton-5.mp3"]},
+  'w:pacholek': {"list": ["wyscig-pacholek-1.mp3", "wyscig-pacholek-2.mp3", "wyscig-pacholek-3.mp3", "wyscig-pacholek-4.mp3", "wyscig-pacholek-5.mp3"]},
+  'w:gleba': {"list": ["wyscig-gleba-1.mp3", "wyscig-gleba-2.mp3", "wyscig-gleba-3.mp3", "wyscig-gleba-4.mp3", "wyscig-gleba-5.mp3"]},
+  'w:hak': {"list": ["wyscig-hak-1.mp3", "wyscig-hak-2.mp3", "wyscig-hak-3.mp3", "wyscig-hak-4.mp3", "wyscig-hak-5.mp3"]},
+  'w:puszka': {"list": ["wyscig-puszka-1.mp3", "wyscig-puszka-2.mp3", "wyscig-puszka-3.mp3"]},
+  'w:pisniecie': {"list": ["wyscig-pisniecie-1.mp3", "wyscig-pisniecie-2.mp3", "wyscig-pisniecie-3.mp3"]},
+  'w:tarcza': {"list": ["wyscig-tarcza-1.mp3", "wyscig-tarcza-2.mp3", "wyscig-tarcza-3.mp3", "wyscig-tarcza-4.mp3"]},
+  'w:mija': {"list": ["wyscig-mija-1.mp3", "wyscig-mija-2.mp3", "wyscig-mija-3.mp3", "wyscig-mija-4.mp3"]},
+  'w:turbo': {"list": ["wyscig-turbo-1.mp3", "wyscig-turbo-2.mp3"]},
+  'w:wydech': {"list": ["wyscig-wydech-1.mp3", "wyscig-wydech-2.mp3", "wyscig-wydech-3.mp3"]},
+  'w:oj': {"list": ["wyscig-oj-1.mp3", "wyscig-oj-2.mp3"]},
+  'w:konfetti': {"list": ["wyscig-konfetti-1.mp3"]},
+  'w:brawa': {"list": ["wyscig-brawa-1.mp3"]},
+  'w:pisk': {"list": ["wyscig-pisk.mp3"], "dl": 3.9, "v": 9},
+  'w:serce': {"list": ["wyscig-serce.mp3"], "dl": 0.9717},
+  'w:tlum': {"list": ["wyscig-tlum.mp3"], "dl": 9.0997},
+};

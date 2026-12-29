@@ -88,3 +88,5 @@ Stan: próba do odsłuchu. W grze i w repozytorium nie ma żadnego takiego pliku
 ## Grające krawędzie
 
 `src/audio/grajace.js`: krawędź spotu z trzecim polem linii (`[a, b, 'klawisze']` albo `[a, b, 'dzwon']`) gra pod ślizgiem. Klawisze stroją do pentatoniki i rosną od `a` (basy) do `b`, dzwon bije raz na końcu `b`. Oba dźwięki są syntezowane w `src/audio/recipes.js` (`klawisz`, `dzwon`). Sprawdza `npm run test:grajace`.
+
+Nagrania wyścigu na hulajnogach mają osobny spis źródeł: [dzwieki-wyscig.md](dzwieki-wyscig.md).

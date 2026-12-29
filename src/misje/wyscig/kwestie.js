@@ -28,12 +28,15 @@ export const BROKULY = [
   ] },
   q('B', 'Myśmy tu już Hard Boosty otworzyli. Otwartych się nie przenosi.'),
   q('E', 'Poza tym tu jest najlepszy beton do driftu. Sprawdzaliśmy trzy dni.'),
+  q('O', 'Jebać Kukirina.', { lag: 'Walić Kukirina.' }),
+  q('V', 'Hejtujesz Kukirina? Mama ci nie pozwoliła?', { nastroj: 'smiech' }),
   { wybor: [
     q('O', 'Na bank jestem lepszy od was w jeździe na tym Kukirinie.', { dalej: [q('V', 'Ty? Na Kukirinie? Człowieku, ja mam odblokowany licznik. Pięćdziesiąt na prostej.')] }),
     q('O', 'Na waszym Kukirinie też bym was objechał.', { dalej: [q('V', 'Odblokowany licznik, pięćdziesiąt na prostej. Ty się na tym nawet nie złożysz.')] }),
   ] },
   q('O', 'To się ścigamy. Wygrywam, a wy znikacie z Zagrody.'),
-  q('V', 'A jak ja wygram, to zostajemy do zimy. I przynosisz nam Hard Boosty.'),
+  q('V', 'A jak ja wygram, to zostajemy do zimy, a ty dajesz pięć dych na Hard Boosty.'),
+  q('O', 'Pięć dych? Stoi.'),
 ];
 export const HULAJKA = [
   q('B', 'Masz, bierz mojego. Bateria pełna, hamulec opcjonalny.'),
@@ -43,7 +46,7 @@ export const HULAJKA = [
     { ...q('O', 'Czysty wyścig. Kto pierwszy, ten lepszy.'), skrot: 'Czysty wyścig (Oliwier jedzie spokojniej)', wynik: 'spokojnie', dalej: [q('V', 'Czysty to jest mój Kukirin. Dawaj.')] },
   ] },
 ];
-export const ZNOWU = [q('V', 'Znowu ty? Chcesz jeszcze raz zobaczyć moje tylne światło?'), { wybor: [{ ...q('O', 'Rewanż. Teraz.'), wynik: 'tak' }, { ...q('O', 'Zaraz wracam.'), wynik: 'nie' }] }];
+export const ZNOWU = [q('V', 'Znowu ty? Stawka ta sama, pięć dych. Zapraszam za moje tylne światło.'), { wybor: [{ ...q('O', 'Rewanż. Teraz.'), wynik: 'tak' }, { ...q('O', 'Zaraz wracam.'), wynik: 'nie' }] }];
 export const WYGRANA = [
   q('V', 'To była wina wiatru. I opony. I tej babci z gołębiami.'),
   { wybor: [
@@ -55,8 +58,8 @@ export const WYGRANA = [
 ];
 export const PO_WYGRANEJ = [q('D', 'Poszli! Zagroda wolna! Oskar, jesteś królem betonu!'), q('J', 'Widziałam te gołębie. Szacunek.')];
 export const PRZEGRANA = [
-  q('V', 'I tak się jeździ. Dwa Hard Boosty poproszę, zimne.', { nastroj: 'smiech' }),
-  { wybor: [{ ...q('O', 'Jeszcze raz. Już wiem, jak to się prowadzi.'), wynik: 'tak', dalej: [q('V', 'Twoja godność, twoja sprawa. Ustawiaj się.')] }, { ...q('O', 'Muszę to rozchodzić.'), wynik: 'nie', dalej: [q('V', 'Rozchodź. My tu będziemy. Długo.')] }] },
+  q('V', 'I tak się jeździ. Pięć dych się należy. Hard Boosty same się nie kupią.', { nastroj: 'smiech' }),
+  { wybor: [{ ...q('O', 'Jeszcze raz. Już wiem, jak to się prowadzi.'), wynik: 'tak', dalej: [q('V', 'Twoje pięć dych, twoja sprawa. Ustawiaj się.')] }, { ...q('O', 'Muszę to rozchodzić.'), wynik: 'nie', dalej: [q('V', 'Rozchodź. My tu będziemy. Długo.')] }] },
 ];
 export const TOWARZYSKI = [q('D', 'Oskar! Oliwier zostawił Kukirina i numer. Mówi, że chce rewanżu dla zabawy.'), { wybor: [{ ...q('O', 'Dawaj go tu.'), wynik: 'tak' }, { ...q('O', 'Innym razem.'), wynik: 'nie' }] }];
 // W trakcie jazdy, dymki nad głową.
