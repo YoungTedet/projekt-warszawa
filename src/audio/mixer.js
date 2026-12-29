@@ -21,7 +21,7 @@ export class Mixer {
   // Szyny → głośność całości → kompresor → krzywa → głośniki.
   build(x) {
     this.ctx = x; const gain = (v) => { const g = x.createGain(); g.gain.value = v; return g; };
-    this.main = gain(this.level()); for (const n of BUSES) (this.bus[n] = gain(this.busLevel(n))).connect(this.main);
+    this.main = gain(this.level()); for (const n of BUSES) (this.bus[n] = gain(this.busLevel(n))).connect(this.main); this.tlo = gain(1); this.tlo.connect(this.bus.glosy); // tlo: głosy przechodniów, cichną podczas nagranej misji
     const soft = x.createDynamicsCompressor(); soft.threshold.value = -14; soft.ratio.value = 5; soft.attack.value = 0.004; soft.release.value = 0.2;
     const down = gain(1 / RANGE), clip = x.createWaveShaper(), n = 4097; clip.curve = Float32Array.from({ length: n }, (_, i) => bend(((i / (n - 1)) * 2 - 1) * RANGE));
     this.main.connect(soft).connect(down).connect(clip).connect(x.destination); this.end = clip; return this;
@@ -36,6 +36,8 @@ export class Mixer {
   set gra(v) { v = !!v; if (v === this._gra) return; this._gra = v; if (!this.ctx) return; for (const n of BUSES) if (n !== 'radio') this.bus[n].gain.setTargetAtTime(this.busLevel(n), this.ctx.currentTime, 0.3); }
   // Głośność radia dla odtwarzacza spoza WebAudio (YouTube), 0–1.
   get radio() { return this.on ? Math.min(1, GLOSNIEJ * curve(this.vol['całość']) * curve(this.vol.radio)) : 0; }
+  // Nagrana misja: przechodnie i gwar nie zagłuszają rozmowy. misja (0 albo 1): ktoś w misji właśnie mówi.
+  scena(on) { this.misja = 0; if (this.ctx) this.tlo.gain.setTargetAtTime(on ? 0.12 : 1, this.ctx.currentTime, 0.3); }
   apply(tc = 0.03) { this.onApply(); if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(this.busLevel(n), t, tc); }
   set(name, v) { if (!NAMES.includes(name) || !Number.isFinite(v)) return; this.vol[name] = Math.min(1, Math.max(0, v)); this.apply(); volume.save(this.vol); }
   mute(on = !this.on) { this.on = on; this.apply(); return on; }

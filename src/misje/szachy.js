@@ -45,9 +45,9 @@ export const ruchBota = (fen, los = Math.random, elo = ELO) => zKsiazki(fen, los
 export function mysli(fen, elo = ELO, los = Math.random) { const l = ocenRuchy(fen), ruch = zKsiazki(fen, los) ?? jakCzlowiek(l, sila(elo), los), m = l.find((q) => q.from === ruch.from && q.to === ruch.to); return { ruch, ocena: Math.max(...l.map((q) => q.g)), po: m?.g ?? 0 }; }
 
 export class Partia {
-  constructor(ruchy = [], cofniete = 0) { this.c = new Chess(); this.cofniete = cofniete; this.zle = 0; this.poddana = null; for (const r of ruchy) this.c.move(r); }
+  constructor(ruchy = [], cofniete = 0) { this.c = new Chess(); this.cofniete = cofniete; this.zle = 0; this.poddana = null; this.przed = []; this.zbiteWczesniej = { w: [], b: [] }; /* to, co było przed ostatnią zamianą figur, bo chess.js zaczyna wtedy od nowej pozycji */ for (const r of ruchy) if (r[0] === '=') this.zamien(r.slice(1, 3), r.slice(3)); else this.c.move(r); }
   get kolej() { return this.c.turn(); }
-  get ruchy() { return this.c.history(); }
+  get ruchy() { return [...this.przed, ...this.c.history()]; } // zwykłe ruchy i zamiana figur '=b1b2'; z tej listy partia wraca z zapisu
   get fen() { return this.c.fen(); }
   // Figury na planszy: [{ pole: 'e2', typ: 'p', kolor: 'w' }].
   figury() { return this.c.board().flat().filter(Boolean).map((q) => ({ pole: q.square, typ: q.type, kolor: q.color })); }
@@ -61,12 +61,26 @@ export class Partia {
     if (m.color === 'b') { const s = this.saldo(); this.zle = s >= PODDANIE.przewaga && this.c.moveNumber() >= PODDANIE.ruch ? this.zle + 1 : 0; }
     return { z, na, typ: m.piece, kolor: m.color, san: m.san, bite, wieza, awans: m.promotion ? awans : null, szach: this.c.inCheck() };
   }
-  // Cofa ostatni ruch gracza razem z odpowiedzią; true, gdy się udało.
-  cofnij() { if (this.cofniete >= COFNIEC || this.poddana || this.c.isCheckmate() || this.kolej !== 'w' || this.ruchy.length < 2) return false; this.c.undo(); this.c.undo(); this.cofniete++; this.zle = 0; return true; }
+  // Oszustwo po piwie: dwie sąsiednie figury jednego koloru zamieniają się miejscami, a ruch dalej ma ten sam gracz. Zawsze chodzi o białe: Oskar zamienia je sobie, a Tentacion X w odwecie jemu. Oddaje FEN po zamianie albo null, gdy nie wolno: król zostaje na miejscu, pion nie staje na skrajnej linii, nikt nie jest pod szachem i partia trwa dalej.
+  poZamianie(a, b) {
+    const A = this.figura(a), B = this.figura(b), obok = Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(a[1] - b[1])); if (!A || !B || obok !== 1 || A.color !== B.color || A.color !== 'w' || A.type === B.type || A.type === 'k' || B.type === 'k' || this.wynik()) return null;
+    if ([[A, b], [B, a]].some(([f, p]) => f.type === 'p' && /[18]/.test(p[1]))) return null; const c = new Chess(this.fen); c.remove(a); c.remove(b); c.put(A, b); c.put(B, a); const F = c.fen().split(' '), P = new Set([a, b]);
+    F[2] = [...F[2]].filter((z) => !P.has({ K: 'h1', Q: 'a1', k: 'h8', q: 'a8' }[z])).join('') || '-'; F[3] = '-'; const fen = F.join(' '), d = new Chess(fen), on = druga(this.kolej), krol = d.findPiece({ type: 'k', color: on })[0]; return d.inCheck() || d.isAttacked(krol, this.kolej) || d.isGameOver() ? null : fen;
+  }
+  // Z kim figura z tego pola może się zamienić.
+  zamiany(pole) { const l = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const r = Number(pole[1]) + j, q = String.fromCharCode(pole.charCodeAt(0) + i) + r; if ((i || j) && r > 0 && r < 9 && /^[a-h]/.test(q) && this.poZamianie(pole, q)) l.push(q); } return l; }
+  wszystkieZamiany() { return this.figury().filter((f) => f.kolor === 'w').flatMap((f) => this.zamiany(f.pole).filter((q) => q > f.pole).map((q) => [f.pole, q])); }
+  zamien(a, b) { const fen = this.poZamianie(a, b); if (!fen) return null; const z = { z: a, na: b, typy: [this.figura(a).type, this.figura(b).type] }; this.odNowa(fen, `=${a}${b}`); return z; }
+  odNowa(fen, wpis) { this.zbiteWczesniej = this.zbite(); this.przed = [...this.ruchy, wpis]; this.c = new Chess(fen); }
+  // Odwet: zamiana figur gracza, jedna z trzech, które na pierwszy rzut oka najbardziej mu szkodzą, ale nie dają od razu mata.
+  jegoZamiana(los = Math.random) { const l = this.wszystkieZamiany().filter(([a, b]) => !new Chess(this.poZamianie(a, b)).moves().some((m) => m.endsWith('#'))).map(([a, b]) => { const d = parseFEN(this.poZamianie(a, b)); return { a, b, v: Evaluator.evaluate(d, d.turn, 1) }; }).sort((p, q) => q.v - p.v).slice(0, 3); return l[Math.floor(los() * l.length)] ?? null; }
+  // Cofa ostatni ruch gracza razem z odpowiedzią; true, gdy się udało. Przez zamianę figur cofnąć się nie da.
+  get daSieCofnac() { return this.cofniete < COFNIEC && this.c.history().length > 1; }
+  cofnij() { if (!this.daSieCofnac || this.poddana || this.c.isCheckmate() || this.kolej !== 'w') return false; this.c.undo(); this.c.undo(); this.cofniete++; this.zle = 0; return true; }
   // Przewaga białych w pionach.
   saldo() { let s = 0; for (const f of this.figury()) s += (f.kolor === 'w' ? 1 : -1) * WARTOSC[f.typ]; return s; }
   // Co zbito: { w: [typy białych], b: [typy czarnych] }, od najcenniejszych.
-  zbite() { const o = { w: [], b: [] }; for (const m of this.c.history({ verbose: true })) if (m.captured) o[druga(m.color)].push(m.captured); for (const k of ['w', 'b']) o[k].sort((a, b) => WARTOSC[b] - WARTOSC[a]); return o; }
+  zbite() { const o = { w: [...this.zbiteWczesniej.w], b: [...this.zbiteWczesniej.b] }; for (const m of this.c.history({ verbose: true })) if (m.captured) o[druga(m.color)].push(m.captured); for (const k of ['w', 'b']) o[k].sort((a, b) => WARTOSC[b] - WARTOSC[a]); return o; }
   // Pole króla, który stoi pod szachem, albo null.
   szach() { return this.c.inCheck() ? this.c.findPiece({ type: 'k', color: this.kolej })[0] : null; }
   // Przeciwnik oddaje partię, gdy od kilku ruchów jest o hetmana w plecy; dzięki temu wygrana pozycja nie ciągnie się do mata.
