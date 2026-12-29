@@ -5,7 +5,7 @@ import { B, nameOf } from '../player/gamepad.js';
 import { EkranMisji } from '../ui/misja.js';
 import { Postac } from './postac.js';
 
-export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), czasKwestii = (t) => 1.1 + t.length / 15.5; // s: ile kwestia zostaje na ekranie bez nagrania
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), czasKwestii = (t) => 1.1 + t.length / 15.5, klucz = (q) => `${q.kto}:${q.tekst}`; // s: ile kwestia zostaje na ekranie bez nagrania
 const KLUCZ = 'warszawa.misje', JASNIEJ = { day: 1, golden: 1.3, night: 1.15 }; // ekspozycja w rozmowie
 const czytaj = () => { try { return JSON.parse(localStorage.getItem(KLUCZ)) ?? {}; } catch { return {}; } };
 
@@ -23,7 +23,14 @@ export class Scena {
   ruch() {} // ruch postaci i rzeczy w klatce sceny
   poScenie() {}
   skutek() {} // odpowiedź z polem `skutek`
-  glos() { return null; } // nagrania dojdą po zatwierdzeniu tekstów; do tego czasu rozmowa idzie na podpisach
+  glosniej() { if (this.sciszone) { this.sciszone = false; this.g.sound.mixer.scena(false); } }
+  // Nagrania: misja ustawia this.nagr (Kwestie z src/audio/kwestie.js) i dostaje głos w kwestia() i rozmowa(). Klucz to litera mówiącego i tekst; kwestia bez pliku idzie na samych napisach.
+  gotujGlos(l) { if (this.nagr) this.nagr.gotuj(l.flatMap((q) => (q.wybor ?? [q]).flatMap((p) => [p, ...(p.dalej ?? []).slice(0, 1)])).filter((q) => q?.tekst).map(klucz)); }
+  // Okrzyk poza sceną, z miejsca `skad` [x, y, z]: strona i głośność według odległości. Oddaje { dur, usta } albo null, gdy nagranie jeszcze się nie wczytało.
+  glos(q, skad = null) {
+    const b = this.nagr?.wez(klucz(q))?.b; if (!b) return null; if (!skad) return this.nagr.graj(b); const m = this.g.mover, w = this.g.controls.yaw ?? 0, dx = skad[0] - m.x, dz = skad[2] - m.z, d = Math.hypot(dx, dz);
+    return this.nagr.graj(b, { pan: clamp((Math.cos(w) * dx - Math.sin(w) * dz) / (d + 1), -1, 1) * 0.7, g: 1 / (1 + (d / 14) ** 2) });
+  }
 
   // ---------- wejście i wyjście ----------
   // Zaczyna scenę: zsiada z deski, bierze ciało gracza i kamerę. stoi: gdzie staje Oskar [x, z], z: z kim rozmawia, deska: gdzie odkłada deskę niesioną w ręku { x, z, dir }.
@@ -37,7 +44,7 @@ export class Scena {
   // Deska niesiona w dłoni ląduje na chodniku.
   odloz(d) { const s = this.g.skate; if (!s.carry.on && !s.parked) return; const mial = s.carry.on; s.carry.stop(); if (mial && d) s.parked = s.skater.loose = { x: d.x, y: this.poziom, z: d.z, dir: d.dir ?? 0, yaw: 0, roll: 0, vx: 0, vy: 0, vz: 0, wy: 0, wr: 0, rest: true, fell: false }; if (s.parked) s.rider.park(s.parked, [0, 0], 1); s.ui.foot(null); }
   koniec() {
-    const g = this.g, c = g.camera, m = g.mover, T = this.z; this.scena = null; g.sky.jasniej = 1; g.controls.scena = null; this.ekran.otworz(false); T.mowi = 0; T.wzrok = null; const [X, Z] = this.poRozmowie?.() ?? [T.x, T.z]; g.controls.yaw = m.yaw = Math.atan2(-(X - m.x), -(Z - m.z)); g.controls.pitch = -0.12; g.body.outside = null; g.body.bare.mesh.position.set(0, 0, 0); g.body.reset(); this.widokCiala(true); if (c.near !== this.bliska) { c.near = this.bliska; c.updateProjectionMatrix(); } g.widok(c); this.poScenie();
+    const g = this.g, c = g.camera, m = g.mover, T = this.z; this.scena = null; this.glosniej(); g.sky.jasniej = 1; g.controls.scena = null; this.ekran.otworz(false); T.mowi = 0; T.wzrok = null; const [X, Z] = this.poRozmowie?.() ?? [T.x, T.z]; g.controls.yaw = m.yaw = Math.atan2(-(X - m.x), -(Z - m.z)); g.controls.pitch = -0.12; g.body.outside = null; g.body.bare.mesh.position.set(0, 0, 0); g.body.reset(); this.widokCiala(true); if (c.near !== this.bliska) { c.near = this.bliska; c.updateProjectionMatrix(); } g.widok(c); this.poScenie();
   }
   widokCiala(zOczu) { if (this.zOczu === zOczu) return; this.zOczu = zOczu; const b = this.g.body; b.full.mesh.layers.set(zOczu ? 1 : 0); b.bare.mesh.visible = zOczu; }
 
@@ -85,15 +92,15 @@ export class Scena {
   dalejNapis() { const u = this.urzadzenie; return u === 'pad' ? `${nameOf(this.g.controls.pad.kind, B.A)}: dalej` : u === 'klawisze' ? 'Spacja: dalej' : 'Kliknij: dalej'; }
   // Jedna kwestia: { kto: 'O' to Oskar, każda inna litera to rozmówca (this.z), tekst, klip, nastroj, wzrok, patrz }. `wzrok` i `patrz` to nazwy punktów z this.naCo: na co patrzy mówiący, a na co Oskar. Pomija ją A, spacja albo klik.
   *kwestia(q) {
-    if (this.osoby[q.kto]) this.z = this.osoby[q.kto]; const O = q.kto === 'O', m = O ? this.ja : this.z, s = O ? this.z : this.ja, gra = this.wTle(), czas = Math.max(czasKwestii(q.tekst), this.glos(q)?.dur ?? 0); this.ekran.mowa(q.kto, this.imiona[q.kto], q.tekst); this.ostatnia = q;
+    if (this.osoby[q.kto]) this.z = this.osoby[q.kto]; const O = q.kto === 'O', m = O ? this.ja : this.z, s = O ? this.z : this.ja, gra = this.wTle(), b = this.nagr ? yield* this.nagr.czekaj(klucz(q)) : null, nagranie = b && this.nagr.graj(b), czas = nagranie ? nagranie.dur + 0.15 : czasKwestii(q.tekst); m.nagranie = nagranie?.usta ?? null; this.ekran.mowa(q.kto, this.imiona[q.kto], q.tekst); this.ostatnia = q;
     const siedzi = m.co === 'siad' || m.co === 'sit' || typeof m.co === 'function'; /* własna poza misji zostaje, np. Rysiek trzyma wąż */ if (!siedzi) m.robi(q.klip ?? 'talk'); m.mowi = 1; s.mowi = 0; m.nastroj = q.nastroj ?? null; s.nastroj = null; this.patrz = this.naCo?.[q.patrz] ?? null; const patrzy = (t) => { if (t > czas * 0.55) this.patrz = null; /* zerknął i wraca wzrokiem do rozmówcy */ this.ja.wzrok = this.z.oczy(); this.z.wzrok = this.naCo?.[q.wzrok] ?? this.ja.oczy(); };
-    for (let t = 0; t < czas; ) { patrzy(t); if (!gra) this.ekran.dalej(this.dalejNapis()); t += yield; if (t > 0.25 && !gra && (this.we.a || this.mysz.klik)) break; if (t > czas - 0.35) m.mowi = 0; }
-    m.mowi = 0; if (!siedzi) m.robi('listen'); this.ekran.dalej(null); this.ekran.mowa(null); this.patrz = null; yield* this.czekaj(gra ? 0.05 : 0.12);
+    for (let t = 0; t < czas; ) { patrzy(t); if (!gra) this.ekran.dalej(this.dalejNapis()); t += yield; if (t > 0.25 && !gra && (this.we.a || this.mysz.klik)) break; if (t > czas - (nagranie ? 0.12 : 0.35)) m.mowi = 0; }
+    m.mowi = 0; m.nagranie = null; if (nagranie) this.nagr.cicho(); if (!siedzi) m.robi('listen'); this.ekran.dalej(null); this.ekran.mowa(null); this.patrz = null; yield* this.czekaj(gra ? 0.05 : 0.12);
   }
   // Rozmowa to lista kwestii i wyborów. Wybór: { wybor: [kwestia Oskara, …] }, a każda odpowiedź może mieć `skrot` (napis na przycisku zamiast całej kwestii), `dalej` (co pada potem), `wynik` i `skutek` (trafia do metody skutek(): od słów Oskara coś się zmienia).
   // Gracz wskazuje, co powie Oskar, Oskar to mówi i rozmowa idzie dalej. Zwraca `wynik` ostatniej odpowiedzi, która go miała.
   *rozmowa(l) {
-    let w; for (const q of l) { if (!q.wybor) { yield* this.kwestia(q); continue; } const o = q.wybor[yield* this.wybor(q.wybor.map((p) => p.skrot ?? p.tekst), -1, this.ostatnia)]; if (o.skutek) this.skutek(o.skutek); if (o.tekst) yield* this.kwestia(o); if (o.wynik !== undefined) w = o.wynik; w = (yield* this.rozmowa(o.dalej ?? [])) ?? w; } return w;
+    let w; const ciszej = !this.sciszone && this.nagr && l.some((q) => (q.wybor ?? [q]).some((p) => p.tekst && this.nagr.ma(klucz(p)))); if (ciszej) { this.sciszone = true; this.g.sound.mixer.scena(true); } /* przechodnie cichną na czas nagranej rozmowy */ this.gotujGlos(l); for (const q of l) { if (!q.wybor) { yield* this.kwestia(q); continue; } const o = q.wybor[yield* this.wybor(q.wybor.map((p) => p.skrot ?? p.tekst), -1, this.ostatnia)]; if (o.skutek) this.skutek(o.skutek); if (o.tekst) yield* this.kwestia(o); if (o.wynik !== undefined) w = o.wynik; w = (yield* this.rozmowa(o.dalej ?? [])) ?? w; } if (ciszej) this.glosniej(); return w;
   }
   // Wybór z przycisków; zwraca numer, a po anulowaniu `nie` (−1: nie da się anulować). `po`: kwestia, na którą Oskar odpowiada; zostaje nad przyciskami.
   *wybor(l, nie = l.length - 1, po = null) {

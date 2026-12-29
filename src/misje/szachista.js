@@ -9,6 +9,8 @@ import { gracz } from '../people/miasto.js';
 import { STALI } from '../people/obsada.js';
 import { compile } from '../world/shaders.js';
 import { Scena, clamp, czasKwestii } from './scena.js';
+import { Kwestie, spis } from '../audio/kwestie.js';
+import { URLS } from './nagrania.js';
 import { Kolega } from './kolega.js';
 import { Postac } from './postac.js';
 import { Gadanie, zostaloTematow } from './gadanie.js';
@@ -32,7 +34,7 @@ const wPunkcie = ({ u, w }, y) => { const [x, z] = punkt(u, w); return [x, y, z]
 export class Szachista extends Scena {
   // g jak w Scena, do tego paczka(): nagroda za pierwszą wygraną
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'szachista', K.IMIE, { ...NOWA, wygrane: 0, przegrane: 0 }); if (odNowa) Object.assign(this.zapis, NOWA); this.ejT = 0; this.skala = 0; this.slyszane = new Set(); this.pija = new Set(); this.czat = new Czat();
+    super(g, 'szachista', K.IMIE, { ...NOWA, wygrane: 0, przegrane: 0 }); if (odNowa) Object.assign(this.zapis, NOWA); this.ejT = 0; this.skala = 0; this.slyszane = new Set(); this.pija = new Set(); this.czat = new Czat(); this.nagr = new Kwestie(g.sound, spis(URLS));
     this.root = new THREE.Group(); this.root.name = 'szachista'; this.root.visible = false; g.scene.add(this.root); this.grupa = new THREE.Group(); this.root.add(this.grupa); this.jonasz = new Kolega(this);
     this.bryla = { id: 'szachista', y0: WYS, y1: WYS + 0.95, rings: [BRYLA], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(...punkt(STOI.u, STOI.w), 0.5); g.walkers?.post(...punkt(6.4, 1.9), 1);
     this.wolna = this.zapis.stan === 'wygrana'; if (!this.wolna) this.zajmij();
@@ -76,15 +78,15 @@ export class Szachista extends Scena {
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie.
   krok(dt, me, deska) {
     const [X, Z] = this.gdzie, d = Math.hypot(me.x - X, me.z - Z); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((e) => { console.warn('Szachista:', e.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); /* zerwane pobieranie: druga próba */ else this.zwolnij(); });
-    if (!this.gotowy) return; this.root.visible = d < WIDAC; if (!this.root.visible) { this.podpowiedz = null; return; } this.szczegoly(d);
+    if (!this.gotowy) return; this.root.visible = d < WIDAC; if (!this.root.visible) { this.podpowiedz = null; return; } this.szczegoly(d); if (d < 45 && this.g.sound.ctx && !this.okrzyki) { this.okrzyki = true; this.gotujGlos([...K.WOLA, K.NASZ, K.POMYSL, ...K.EJ]); }
     if (d < 45) { // pozycja na planszy, a co jakiś czas zerknięcie na gracza
       const A = this.on; this.zerka = (this.zerka ?? 3) - dt; if (this.zerka < -2.6) this.zerka = 3 + Math.random() * 6; const oczy = [me.x, me.y + 1.6, me.z], nad = this.wolna ? [this.plansza.root.position.x, 0.5, this.plansza.root.position.z] : wPunkcie(PLANSZA, WYS); A.wzrok = d < 7 && this.zerka < 0 ? oczy : this.wolna || this.zerka > 4.5 ? this.naCo.telefon : nad;
-      this.ejT -= dt; if (deska && !this.wolna && d < 3.8 && me.v > 1.6 && this.ejT < 0) { this.ejT = EJ_CO; this.krzyk(); } A.mowi = this.mowiDo > 0 ? 1 : 0; this.mowiDo = (this.mowiDo ?? 0) - dt; A.krok(dt); this.plansza.krok(dt); if (d < 14) this.streamuj(dt); // z daleka nie widać, co jest na ekranie
+      this.ejT -= dt; if (deska && !this.wolna && d < 3.8 && me.v > 1.6 && this.ejT < 0) { this.ejT = EJ_CO; this.krzyk(); } A.mowi = this.mowiDo > 0 ? 1 : 0; this.mowiDo = (this.mowiDo ?? 0) - dt; if (A.nagranie && this.mowiDo <= 0) { A.nagranie = null; this.nagr.cicho(); } A.krok(dt); this.plansza.krok(dt); if (d < 14) this.streamuj(dt); // z daleka nie widać, co jest na ekranie
     }
     const dj = this.jonasz.zyj(dt, me), wolno = !(deska && me.v > 1.5), on = wolno && d < BLISKO && Math.abs(me.y - (this.wolna ? 0 : 0.25)) < 0.6, jonasz = wolno && dj < 2.6 && Math.abs(me.y) < 0.6; this.podpowiedz = on && !(jonasz && dj < d) ? K.IMIE.T : jonasz ? K.IMIE.J : null;
   }
   szczegoly(d) { const P = this.plansza, on = d < FIGURY; if (P.bliskie === on) return; P.bliskie = on; for (const m of P.root.children) if (m !== P.deska) m.visible = on; if (on) P.pokaz({}); }
-  krzyk() { this.czat.zdarz('deska'); const q = K.EJ[Math.floor(Math.random() * K.EJ.length)], dur = czasKwestii(q.tekst); this.mowiDo = dur; const h = () => { const [x, y, z] = this.on.oczy(); return { x, y, z, top: y + 0.22 }; }; this.g.captions()?.bubbles.say({ key: 'szachista', group: 'szachista', kto: K.IMIE.T, tekst: q.tekst, mood: 'krzyk', dur, src: h }); this.glos(q); }
+  krzyk() { this.czat.zdarz('deska'); const q = K.EJ[Math.floor(Math.random() * K.EJ.length)], gra = this.glos(q, this.on.oczy()), dur = Math.max(czasKwestii(q.tekst), gra?.dur ?? 0); this.mowiDo = dur; this.on.nagranie = gra?.usta ?? null; const h = () => { const [x, y, z] = this.on.oczy(); return { x, y, z, top: y + 0.22 }; }; this.g.captions()?.bubbles.say({ key: 'szachista', group: 'szachista', kto: K.IMIE.T, tekst: q.tekst, mood: 'krzyk', dur, src: h }); }
 
   // ---------- wejście i wyjście ze sceny ----------
   // Klawisz E albo B na padzie obok niego; true, gdy zaczyna się rozmowa.
@@ -93,7 +95,7 @@ export class Szachista extends Scena {
     this.naCzacie = true; this.czat.zdarz('gosc'); this.czat.tlo('gosc');    const c = Math.cos(LAWKA.a), s = Math.sin(LAWKA.a), [dx, dz] = this.wolna ? [LAWKA.x + c * 1.6 + s * 1.3, LAWKA.z + s * 1.6 - c * 1.3] : punkt(STOI.u + 0.25, STOI.w - 1.3); return this.zacznij(this.scenariusz(), { z: this.on, stoi: this.wolna ? [LAWKA.x + c * 1.25 + s * 0.5, LAWKA.z + s * 1.25 - c * 0.5] : punkt(STOI.u, STOI.w), deska: { x: dx, z: dz, dir: -KAT_W - Math.PI / 2 + 0.25 } });
   }
   poRozmowie() { return this.gdzie; } // po każdej rozmowie Oskar patrzy w stronę szachisty
-  poScenie() { this.naCzacie = false; this.czat.tlo('zwykle'); this.ekranik(); this.plansza.pokaz({}); this.scenaGry = false; this.on.siega = 0; this.on.cel = null; this.on.puszka = this.ja.puszka = null; this.on.pije = 0; this.pija.clear(); this.puszki(); }
+  poScenie() { this.nagr.cicho(); this.on.nagranie = this.ja.nagranie = this.jonasz.kto.nagranie = null; this.naCzacie = false; this.czat.tlo('zwykle'); this.ekranik(); this.plansza.pokaz({}); this.scenaGry = false; this.on.siega = 0; this.on.cel = null; this.on.puszka = this.ja.puszka = null; this.on.pije = 0; this.pija.clear(); this.puszki(); }
 
   // ---------- klatka sceny ----------
   ruch(dt) { if (this.naCzacie && this.ekran.czatEl.hidden) this.ekran.czat(this.czat); this.streamuj(dt); this.gadaj(dt); for (const l of this.pija) if (l.next(dt).done) this.pija.delete(l); this.on.krok(dt); this.on.naScene(this.grupa); this.jonasz.krok(dt); this.plansza.krok(dt); this.root.visible = true; }
