@@ -8,7 +8,7 @@ import { compile } from '../../world/shaders.js';
 import { wczytaj, wczytajZestaw } from '../../world/modele.js';
 import { Postac } from '../postac.js';
 import { AKTORZY, EKIPA, KAMERA, KARTONY, KLIN, OKRUSZKI, ROZMOWA, SPRZET, TOR, ZNAK, kat, w } from './miejsce.js';
-import { KLAPS, TUBA, klapser, operator, rezyser } from './pozy.js';
+import { KLAPS, PALCE, W_DLONI, klapser, operator, rezyser } from './pozy.js';
 
 const { PI, sin, cos, min, max, hypot, random } = Math, KAR = 26, UP = new THREE.Vector3(0, 1, 0);
 const los = (n) => { const x = sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -38,7 +38,7 @@ export class Plan {
     this.tuba = model('Megaphone_01', 1); this.root.add(this.tuba); this.klaps = new THREE.Group(); { const b = siatka([paint(box(0.012, 0.21, 0.3, 0, 0, 0), 0.035, 0.036, 0.04), ...[-0.06, 0, 0.055].map((y) => paint(box(0.003, 0.004, 0.27, 0.008, y, 0), 0.8))], 'klaps'), l = this.listwa = new THREE.Group(); l.add(siatka(Array.from({ length: 6 }, (_, i) => paint(box(0.016, 0.036, 0.05, 0, 0.02, 0.025 + i * 0.05), i % 2 ? 0.9 : 0.03)), 'listwa klapsa')); l.position.set(0, 0.107, -0.15); this.klaps.add(b, l); } this.root.add(this.klaps);
     // Ludzie
     this.osoby = {}; this.wezly = {}; ['K', 'J', 'B', 'L', 'T'].forEach((id, i) => { const p = new Postac(osoby[i]), n = new THREE.Group(); n.add(osoby[i].mesh); osoby[i].mesh.name = `plan ${id}`; this.root.add(n); this.osoby[id] = p; this.wezly[id] = n; });
-    const O = this.osoby, R = O.K; this.pozaK = (t) => rezyser(t, { krzyczy: this.krzyczy, mowi: R.gest }); this.naMiejsca(); for (const id in O) { O[id].krok(0.1); O[id].naScene(this.wezly[id]); }
+    const O = this.osoby, R = O.K; this.pozaK = (t, kto) => rezyser(t, { krzyczy: this.krzyczy, mowi: R.gest }, kto); R.chwyt = PALCE; this.naMiejsca(); for (const id in O) { O[id].krok(0.1); O[id].naScene(this.wezly[id]); }
     this.trzymane(); const l = []; this.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(g.renderer, l, g.camera, g.scene, g.target()); this.gotowy = true; return this;
   }
   // Wszyscy na swoich miejscach: reżyser przodem do rozmówcy, aktorzy do siebie.
@@ -50,7 +50,7 @@ export class Plan {
   filmowo(on) { this.kamera.visible = this.wezly.T.visible = !on; }
   // Rzeczy w rękach idą za pozami.
   trzymane() {
-    const K = this.osoby.K, T = TUBA(this.krzyczy); this.tuba.position.set(...K.swiat(T.p)); this.tuba.rotation.set(0, -K.ang, T.pion, 'YXZ'); const J = this.osoby.J; this.klaps.position.set(...J.swiat(KLAPS)); this.klaps.rotation.set(0, -J.ang, -0.12, 'YXZ'); this.listwa.rotation.x = -0.75 * this.klap;
+    this.osoby.K.wDloni(this.tuba, W_DLONI); const J = this.osoby.J; this.klaps.position.set(...J.swiat(KLAPS)); this.klaps.rotation.set(0, -J.ang, -0.12, 'YXZ'); this.listwa.rotation.x = -0.75 * this.klap;
   }
   krzyknij(s = 1.8) { this.krzyk = max(this.krzyk, s); }
   // Aktorzy grają kwestię z taśmy (albo milczą); na: punkt świata, na który patrzy Liliana.
