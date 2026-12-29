@@ -1,0 +1,4320 @@
+{
+ "misja": "Randka w ciemno",
+ "data": "2026-12-29",
+ "model": "eleven_v4",
+ "ustawienia": {
+  "stability": 0.35,
+  "similarity_boost": 0.75,
+  "language_code": "pl"
+ },
+ "glosy": {
+  "Gracjan": [
+   "Igor - Friendly Narrator",
+   "8ELYE1G2hajxSg7oMeDZ"
+  ],
+  "Łucja": [
+   "Kinga – Warm & Energetic Polish Voice",
+   "hq1SDzCP9HutY7Ea9PAW"
+  ],
+  "kelner": [
+   "Matt – Deep & Calm",
+   "jGk1sjruA9wQTyWDbhL9"
+  ],
+  "Oskar": [
+   "Wiktor - Hoarse and Moody",
+   "Mmjvne5i15kUnfr4fQF3"
+  ],
+  "Magda": [
+   "Nikola - Enthusiastic & matter-of-fact",
+   "ykDBnRZutaXI5uM62p9r"
+  ]
+ },
+ "format": "mono, 44,1 kHz, mp3 64 kb/s; mowa −19 LUFS, szept −24, krzyk −16",
+ "kredyty_razem": 9515,
+ "sekundy_razem": 1204,
+ "uwagi": [
+  "zgodnosc_slow: podobieństwo liter tekstu i zapisu lokalnego faster-whisper large-v3-turbo; śmiech i liczby zapisane cyframi obniżają wynik.",
+  "f0_hz: mediana wysokości głosu; przy bardzo krótkich kwestiach i szepcie bywa niedokładna albo pusta."
+ ],
+ "pliki": [
+  {
+   "nr": 1,
+   "plik": "g-1op4lis.mp3",
+   "postac": "Gracjan",
+   "sekundy": 6.18,
+   "kredyty": 59,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": 2,
+   "plik": "p-028wnrp.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.79,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 201
+  },
+  {
+   "nr": 3,
+   "plik": "g-07ddhnh.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.82,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 137
+  },
+  {
+   "nr": 4,
+   "plik": "p-0n5rjsc.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.06,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 5,
+   "plik": "g-1j4d8vi.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.99,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 148
+  },
+  {
+   "nr": 6,
+   "plik": "p-16eu0ag.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.46,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 7,
+   "plik": "g-11lg19e.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.33,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 177
+  },
+  {
+   "nr": 8,
+   "plik": "p-09hlo43.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.65,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 201
+  },
+  {
+   "nr": 9,
+   "plik": "g-15cghxg.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.99,
+   "kredyty": 40,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 117
+  },
+  {
+   "nr": 10,
+   "plik": "p-014k4qj.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.95,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.961,
+   "f0_hz": 211,
+   "uwaga": "Różnica tylko w zapisie Whispera: „O, mega słodko. Dobra, siadaj, bo umieram z głodu.”"
+  },
+  {
+   "nr": 11,
+   "plik": "g-06hdwbg.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.75,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": 12,
+   "plik": "p-0ll8ewf.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.46,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.831,
+   "f0_hz": 187,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Czekaj, do szpitala? W 20 minut? W Warszawie?”"
+  },
+  {
+   "nr": 13,
+   "plik": "g-0w40d89.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.24,
+   "kredyty": 45,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 122
+  },
+  {
+   "nr": 14,
+   "plik": "p-00yo9oc.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.38,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 15,
+   "plik": "g-1489giz.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.59,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 226
+  },
+  {
+   "nr": 16,
+   "plik": "p-1vfqm6t.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.19,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 17,
+   "plik": "g-089j2gj.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.55,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 113
+  },
+  {
+   "nr": 18,
+   "plik": "p-12ly065.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.12,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 19,
+   "plik": "g-0wnn184.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.07,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 119
+  },
+  {
+   "nr": 20,
+   "plik": "p-0selbjh.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.21,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 21,
+   "plik": "g-0myphfn.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.99,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 130
+  },
+  {
+   "nr": 22,
+   "plik": "p-1poutw9.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.09,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 23,
+   "plik": "g-1wuubhk.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.35,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 125
+  },
+  {
+   "nr": 24,
+   "plik": "p-0btxito.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.07,
+   "kredyty": 9,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 25,
+   "plik": "g-1hkyipt.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.49,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 114
+  },
+  {
+   "nr": 26,
+   "plik": "p-1ph17tf.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.59,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 178
+  },
+  {
+   "nr": 27,
+   "plik": "g-1ot9ly4.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.78,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": 28,
+   "plik": "p-19pgv3n.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.48,
+   "kredyty": 20,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 29,
+   "plik": "g-0irj4o7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.34,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 126
+  },
+  {
+   "nr": 30,
+   "plik": "p-1h9wlj9.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.47,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 31,
+   "plik": "g-1xr3wth.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.81,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 135
+  },
+  {
+   "nr": 32,
+   "plik": "p-1m68mu8.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.03,
+   "kredyty": 9,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 173,
+   "uwaga": "Barwa trochę inna niż w reszcie kwestii Łucji, bardzo krótkie."
+  },
+  {
+   "nr": 33,
+   "plik": "g-1fc2n6u.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.96,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 177
+  },
+  {
+   "nr": 34,
+   "plik": "p-0djlc5r.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.37,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 35,
+   "plik": "g-1uuc9ms.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.96,
+   "kredyty": 38,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 175
+  },
+  {
+   "nr": 36,
+   "plik": "p-0qm93la.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.07,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 37,
+   "plik": "g-1esd8kz.mp3",
+   "postac": "Gracjan",
+   "sekundy": 6.07,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": 38,
+   "plik": "p-0trsw5m.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.15,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 280
+  },
+  {
+   "nr": 39,
+   "plik": "g-1uji1az.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.48,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 131
+  },
+  {
+   "nr": 40,
+   "plik": "p-0w0dz5u.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.29,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 168
+  },
+  {
+   "nr": 41,
+   "plik": "g-11q2b5w.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.43,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.978,
+   "f0_hz": 156
+  },
+  {
+   "nr": 42,
+   "plik": "p-1gm3yol.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.38,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 43,
+   "plik": "g-1fd34tx.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.65,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 106
+  },
+  {
+   "nr": 44,
+   "plik": "p-1c2py75.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.22,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 45,
+   "plik": "g-0knrkgs.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.44,
+   "kredyty": 38,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.725,
+   "f0_hz": 126,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Na Solec. Szpital Solec. Ulica Solec 93.”"
+  },
+  {
+   "nr": 46,
+   "plik": "p-1yp0scq.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.86,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 47,
+   "plik": "p-1xcy9ti.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.93,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 181
+  },
+  {
+   "nr": 48,
+   "plik": "g-14ye9rh.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.0,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 179
+  },
+  {
+   "nr": 49,
+   "plik": "p-1d992ga.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.15,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 50,
+   "plik": "g-0b5tkx3.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.14,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 150
+  },
+  {
+   "nr": 51,
+   "plik": "p-1r2n4vl.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.58,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 253
+  },
+  {
+   "nr": 52,
+   "plik": "g-13vwnla.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.22,
+   "kredyty": 41,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 106
+  },
+  {
+   "nr": 53,
+   "plik": "p-0unybe3.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.45,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.976,
+   "f0_hz": 188
+  },
+  {
+   "nr": 54,
+   "plik": "g-1mqefnp.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.31,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 445
+  },
+  {
+   "nr": 55,
+   "plik": "p-1ualnm2.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.43,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 163
+  },
+  {
+   "nr": 56,
+   "plik": "p-054k4oc.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.05,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 57,
+   "plik": "g-1sqtmu4.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.07,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 113
+  },
+  {
+   "nr": 58,
+   "plik": "p-00p24x2.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.25,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 216
+  },
+  {
+   "nr": 59,
+   "plik": "g-1aq01ih.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.45,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": 60,
+   "plik": "p-1gbydef.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.35,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 201
+  },
+  {
+   "nr": 61,
+   "plik": "p-0xy5rzm.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.27,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 188
+  },
+  {
+   "nr": 62,
+   "plik": "g-1nea1gy.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.77,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 188
+  },
+  {
+   "nr": 63,
+   "plik": "p-0ctp5es.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.56,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 64,
+   "plik": "g-1m994ln.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.74,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": 65,
+   "plik": "p-15n0qks.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.89,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 66,
+   "plik": "g-0fv86e0.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.44,
+   "kredyty": 36,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 137
+  },
+  {
+   "nr": 67,
+   "plik": "p-19d5xjy.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.72,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 68,
+   "plik": "g-1xpu3ng.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.28,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 131
+  },
+  {
+   "nr": 69,
+   "plik": "p-17im1dg.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.95,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 181
+  },
+  {
+   "nr": 70,
+   "plik": "g-07ewsh7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.64,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 267,
+   "uwaga": "Głos wyżej niż zwykle u Gracjana."
+  },
+  {
+   "nr": 71,
+   "plik": "p-14kce6z.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.94,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.906,
+   "f0_hz": 207,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Zawsze, niestety. Mama też mi to mówi.”"
+  },
+  {
+   "nr": 72,
+   "plik": "p-0axb1g2.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.3,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 249
+  },
+  {
+   "nr": 73,
+   "plik": "p-19qkoqt.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.49,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 217
+  },
+  {
+   "nr": 74,
+   "plik": "g-0c0pw03.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.03,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120
+  },
+  {
+   "nr": 75,
+   "plik": "k-1yfc468.mp3",
+   "postac": "kelner",
+   "sekundy": 1.19,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 173
+  },
+  {
+   "nr": 76,
+   "plik": "p-0byngkr.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.55,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 77,
+   "plik": "g-1rcrldp.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.59,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 376
+  },
+  {
+   "nr": 78,
+   "plik": "p-0jt407k.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.84,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.976,
+   "f0_hz": 216
+  },
+  {
+   "nr": 79,
+   "plik": "g-0encgny.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.98,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 298,
+   "uwaga": "Głos wyżej niż zwykle u Gracjana."
+  },
+  {
+   "nr": 80,
+   "plik": "p-0ztejgq.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.1,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.9,
+   "f0_hz": 198,
+   "uwaga": "„Slay” przeczytane jak „slej”."
+  },
+  {
+   "nr": 81,
+   "plik": "g-11ugiw4.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.23,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 151
+  },
+  {
+   "nr": 82,
+   "plik": "p-0row9p1.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.68,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 170
+  },
+  {
+   "nr": 83,
+   "plik": "g-1145on3.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.96,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 147
+  },
+  {
+   "nr": 84,
+   "plik": "p-0ze5x60.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.54,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 85,
+   "plik": "g-03y9u57.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.44,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 119
+  },
+  {
+   "nr": 86,
+   "plik": "p-0ys4jwj.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.18,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 87,
+   "plik": "p-0tl05t7.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.12,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 227
+  },
+  {
+   "nr": 88,
+   "plik": "p-08ue8ry.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.68,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.906,
+   "f0_hz": 165,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Trochę basic, no może być, ale nie.”"
+  },
+  {
+   "nr": 89,
+   "plik": "p-0zxbcgw.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.2,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 90,
+   "plik": "g-0q5wqtr.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.13,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 113
+  },
+  {
+   "nr": 91,
+   "plik": "p-00uxxld.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.31,
+   "kredyty": 7,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 183
+  },
+  {
+   "nr": 92,
+   "plik": "p-17gijrg.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.17,
+   "kredyty": 36,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 93,
+   "plik": "g-1yhhh70.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.03,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 109
+  },
+  {
+   "nr": 94,
+   "plik": "p-09rt5mp.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.23,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.953,
+   "f0_hz": 233,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Dobra, przynajmniej masz tego świadomość. Mordor?”"
+  },
+  {
+   "nr": 95,
+   "plik": "g-0d97aeb.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.44,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 126
+  },
+  {
+   "nr": 96,
+   "plik": "p-152zbro.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.84,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 226
+  },
+  {
+   "nr": 97,
+   "plik": "g-1ckf6mo.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.45,
+   "kredyty": 54,
+   "podejscia": 2,
+   "zgodnosc_slow": 0.886,
+   "f0_hz": 106,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Jestem programistą, backend, głównie Java.”"
+  },
+  {
+   "nr": 98,
+   "plik": "p-14annjh.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.95,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 175
+  },
+  {
+   "nr": 99,
+   "plik": "g-183n3cc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.26,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 100,
+   "plik": "p-1esunus.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.01,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 178
+  },
+  {
+   "nr": 101,
+   "plik": "g-1l525e7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.54,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.929,
+   "f0_hz": 129,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Mam swój startup.”"
+  },
+  {
+   "nr": 102,
+   "plik": "p-1kbu49c.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.18,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.964,
+   "f0_hz": 196,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Boże, każdy ma startup. A co robicie?”"
+  },
+  {
+   "nr": 103,
+   "plik": "g-01rbu0k.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.81,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 140
+  },
+  {
+   "nr": 104,
+   "plik": "p-0mv5cy0.mp3",
+   "postac": "Łucja",
+   "sekundy": 0.86,
+   "kredyty": 7,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 105,
+   "plik": "g-0np0tjc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.5,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 138
+  },
+  {
+   "nr": 106,
+   "plik": "g-0kcavz0.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.9,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.884,
+   "f0_hz": 107,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Nie mogę powiedzieć. NDA.”"
+  },
+  {
+   "nr": 107,
+   "plik": "p-13sphyu.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.86,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 249
+  },
+  {
+   "nr": 108,
+   "plik": "g-1kndhq3.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.88,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 151
+  },
+  {
+   "nr": 109,
+   "plik": "p-1n05nti.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.23,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.87,
+   "f0_hz": 227,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Okej, sprytne. A tak serio?”"
+  },
+  {
+   "nr": 110,
+   "plik": "g-0wp859o.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.17,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.923,
+   "f0_hz": 113,
+   "uwaga": "Różnica tylko w zapisie Whispera: „A tak serio? To klepie kot w korpo.”"
+  },
+  {
+   "nr": 111,
+   "plik": "p-1pfaxc2.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.5,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 187
+  },
+  {
+   "nr": 112,
+   "plik": "p-0w4y2hk.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.6,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 177
+  },
+  {
+   "nr": 113,
+   "plik": "g-0lxgp8q.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.18,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 119
+  },
+  {
+   "nr": 114,
+   "plik": "p-03ocny8.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.19,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.826,
+   "f0_hz": 253,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Czyli normalny startup.”"
+  },
+  {
+   "nr": 115,
+   "plik": "g-0p468uk.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.69,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 110
+  },
+  {
+   "nr": 116,
+   "plik": "p-017lo60.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.75,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 173
+  },
+  {
+   "nr": 117,
+   "plik": "g-15xueza.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.82,
+   "kredyty": 51,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.976,
+   "f0_hz": 115
+  },
+  {
+   "nr": 118,
+   "plik": "p-0qy76b8.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.07,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 119,
+   "plik": "g-0i7c0jv.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.73,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 235,
+   "uwaga": "Panika, głos dużo wyżej niż zwykle."
+  },
+  {
+   "nr": 120,
+   "plik": "p-1806ckz.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.33,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 121,
+   "plik": "k-0z82878.mp3",
+   "postac": "kelner",
+   "sekundy": 1.36,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 140
+  },
+  {
+   "nr": 122,
+   "plik": "k-1ntbndo.mp3",
+   "postac": "kelner",
+   "sekundy": 6.28,
+   "kredyty": 55,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 128
+  },
+  {
+   "nr": 123,
+   "plik": "k-1yq3rjd.mp3",
+   "postac": "kelner",
+   "sekundy": 1.35,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 131
+  },
+  {
+   "nr": 124,
+   "plik": "k-1rfxkea.mp3",
+   "postac": "kelner",
+   "sekundy": 6.1,
+   "kredyty": 57,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 159
+  },
+  {
+   "nr": 125,
+   "plik": "s-1l8j940.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.59,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 183
+  },
+  {
+   "nr": 126,
+   "plik": "k-1i6r2gs.mp3",
+   "postac": "kelner",
+   "sekundy": 1.9,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 159
+  },
+  {
+   "nr": 127,
+   "plik": "s-08070yl.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.58,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 128,
+   "plik": "g-1qr9ue8.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.61,
+   "kredyty": 41,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 108
+  },
+  {
+   "nr": 129,
+   "plik": "p-09t19er.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.29,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 130,
+   "plik": "g-0jqe8h6.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.96,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 98
+  },
+  {
+   "nr": 131,
+   "plik": "p-0hl91ij.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.31,
+   "kredyty": 34,
+   "podejscia": 2,
+   "zgodnosc_slow": 0.933,
+   "f0_hz": 201,
+   "uwaga": "Whisper słyszy „pozdrów mamy” zamiast „mamę”, w obu podejściach."
+  },
+  {
+   "nr": 132,
+   "plik": "g-0tuetpf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.9,
+   "kredyty": 39,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 118
+  },
+  {
+   "nr": 133,
+   "plik": "p-1a7vj2k.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.87,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 159
+  },
+  {
+   "nr": 134,
+   "plik": "g-0drydep.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.24,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 138
+  },
+  {
+   "nr": 135,
+   "plik": "p-1vpbx15.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.72,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 136,
+   "plik": "g-1yirabc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.17,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 294
+  },
+  {
+   "nr": 137,
+   "plik": "g-0kdzren.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.25,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 99
+  },
+  {
+   "nr": 138,
+   "plik": "p-0ozii0e.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.52,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 84,
+   "uwaga": "Niski, chropawy ton (ok. 84 Hz)."
+  },
+  {
+   "nr": 139,
+   "plik": "p-0mcxqoo.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.09,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 140,
+   "plik": "g-0gxhjtw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.14,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 172
+  },
+  {
+   "nr": 141,
+   "plik": "p-006as1a.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.88,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 142,
+   "plik": "p-1r0xh24.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.11,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 143,
+   "plik": "g-0imsqse.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.56,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 189
+  },
+  {
+   "nr": 144,
+   "plik": "p-0juv8rm.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.33,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 145,
+   "plik": "g-0f9nfk8.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.11,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 146,
+   "plik": "p-1ii0e5f.mp3",
+   "postac": "Łucja",
+   "sekundy": 0.59,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 147,
+   "plik": "g-0sx6ok5.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.59,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 253
+  },
+  {
+   "nr": 148,
+   "plik": "p-1umgqgz.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.65,
+   "kredyty": 47,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 149,
+   "plik": "g-0v1fcr6.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.79,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 99
+  },
+  {
+   "nr": 150,
+   "plik": "p-1wq0qo2.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.7,
+   "kredyty": 35,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.896,
+   "f0_hz": 229,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Bo mam 10 minut do pracy i kota, który kocha ten śmietnik.”"
+  },
+  {
+   "nr": 151,
+   "plik": "g-0dzuqrq.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.74,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": 152,
+   "plik": "p-1g3kvgn.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.06,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.906,
+   "f0_hz": 222,
+   "uwaga": "Różnica tylko w zapisie Whispera: „śmietnik najlepszy jest rano fakt”"
+  },
+  {
+   "nr": 153,
+   "plik": "p-06n1jag.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.88,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 154,
+   "plik": "g-0du44oy.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.51,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 133
+  },
+  {
+   "nr": 155,
+   "plik": "p-0dyyw0c.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.4,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 156,
+   "plik": "g-0eivtpf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.47,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 241
+  },
+  {
+   "nr": 157,
+   "plik": "p-0xfb2a9.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.91,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 267
+  },
+  {
+   "nr": 158,
+   "plik": "p-1wqn9jg.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.74,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 159,
+   "plik": "g-0spfe7y.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.81,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 160,
+   "plik": "p-1vl578c.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.15,
+   "kredyty": 42,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 161,
+   "plik": "g-0rv3f6f.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.12,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 117
+  },
+  {
+   "nr": 162,
+   "plik": "p-0oqkxn8.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.47,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 163,
+   "plik": "p-1tz40qi.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.07,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 156
+  },
+  {
+   "nr": 164,
+   "plik": "g-0usmcm9.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.83,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 145
+  },
+  {
+   "nr": 165,
+   "plik": "p-1vb9hdw.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.69,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 166,
+   "plik": "g-197isd5.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.41,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 130
+  },
+  {
+   "nr": 167,
+   "plik": "p-0z87yfg.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.19,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 205
+  },
+  {
+   "nr": 168,
+   "plik": "p-1t4nr4o.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.5,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 169,
+   "plik": "g-0xypwr5.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.78,
+   "kredyty": 30,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120,
+   "uwaga": "Głos powtarzał „Słoik” w obu podejściach; powtórka wycięta z pierwszego."
+  },
+  {
+   "nr": 170,
+   "plik": "p-0ivrwx1.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.16,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.914,
+   "f0_hz": 216,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Szanuję, ja siedlcę, ale mówię, że Mokotów.”"
+  },
+  {
+   "nr": 171,
+   "plik": "g-1ikwb95.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.48,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 138
+  },
+  {
+   "nr": 172,
+   "plik": "p-02cj0sm.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.82,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 160
+  },
+  {
+   "nr": 173,
+   "plik": "g-0yth5ig.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.98,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 137
+  },
+  {
+   "nr": 174,
+   "plik": "p-1t1cqdb.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.07,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 177
+  },
+  {
+   "nr": 175,
+   "plik": "g-1xfdmx9.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.65,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 112
+  },
+  {
+   "nr": 176,
+   "plik": "p-11b66un.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.61,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 177,
+   "plik": "g-13ssycl.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.6,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 178,
+   "plik": "g-0q669y7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.17,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 179,
+   "plik": "p-15wmnpd.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.7,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 180,
+   "plik": "p-1qa7867.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.41,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 262
+  },
+  {
+   "nr": 181,
+   "plik": "g-1n7sc6e.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.74,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 182,
+   "plik": "p-04zja1y.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.02,
+   "kredyty": 36,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 183,
+   "plik": "g-1y2ubvd.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.03,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120
+  },
+  {
+   "nr": 184,
+   "plik": "p-16iuwa6.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.68,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 185,
+   "plik": "g-15az0q0.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.57,
+   "kredyty": 60,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 140
+  },
+  {
+   "nr": 186,
+   "plik": "p-1ol0tko.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.3,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 170
+  },
+  {
+   "nr": 187,
+   "plik": "p-0h41k8i.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.73,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 188,
+   "plik": "p-0ozoufj.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.52,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 189,
+   "plik": "g-17wa2ll.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.72,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": 190,
+   "plik": "p-10hvwco.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.45,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.912,
+   "f0_hz": 226,
+   "uwaga": "Różnica tylko w zapisie Whispera: „No tak, to wyjaśnia Corpo, Excela, wszystko.”"
+  },
+  {
+   "nr": 191,
+   "plik": "g-0yuusrz.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.03,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 102
+  },
+  {
+   "nr": 192,
+   "plik": "p-0ny9nnn.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.59,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 193,
+   "plik": "p-1qnib3n.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.5,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 194,
+   "plik": "g-0h4pdjb.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.72,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 397
+  },
+  {
+   "nr": 195,
+   "plik": "p-15r0773.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.66,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 196,
+   "plik": "g-16m7scp.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.78,
+   "kredyty": 40,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 253,
+   "uwaga": "Głos wyżej niż zwykle u Gracjana, w obu podejściach."
+  },
+  {
+   "nr": 197,
+   "plik": "p-06vo56g.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.56,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 183
+  },
+  {
+   "nr": 198,
+   "plik": "p-0sov1nx.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.93,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 196
+  },
+  {
+   "nr": 199,
+   "plik": "g-0625klh.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.59,
+   "kredyty": 39,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 133
+  },
+  {
+   "nr": 200,
+   "plik": "p-14aufrf.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.85,
+   "kredyty": 41,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 201,
+   "plik": "g-1v3g6gc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.75,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 116
+  },
+  {
+   "nr": 202,
+   "plik": "p-1e6nt8x.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.15,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 203,
+   "plik": "g-1tfsvhk.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.41,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": 204,
+   "plik": "p-1jkhjnf.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.1,
+   "kredyty": 28,
+   "podejscia": 2,
+   "zgodnosc_slow": 0.5,
+   "f0_hz": 167,
+   "uwaga": "„Mhm” brzmi jak „yhym, yhym”, w obu podejściach; długie jak na dwa słowa."
+  },
+  {
+   "nr": 205,
+   "plik": "g-0e6dalf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.62,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 89
+  },
+  {
+   "nr": 206,
+   "plik": "p-0xuoj31.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.93,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 207,
+   "plik": "p-1d59a0s.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.03,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 208,
+   "plik": "g-0shshwf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.64,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 101
+  },
+  {
+   "nr": 209,
+   "plik": "p-0xip184.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.43,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 211
+  },
+  {
+   "nr": 210,
+   "plik": "g-1u7lgmk.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.18,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 146
+  },
+  {
+   "nr": 211,
+   "plik": "p-1mth3np.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.45,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.909,
+   "f0_hz": 188,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Dobra, przejrzałeś mnie.”"
+  },
+  {
+   "nr": 212,
+   "plik": "p-0m7kll5.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.24,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 274
+  },
+  {
+   "nr": 213,
+   "plik": "g-1vr1tuc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.46,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 214,
+   "plik": "p-1kd4oo2.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.14,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 215,
+   "plik": "g-0td1iaa.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.31,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 96
+  },
+  {
+   "nr": 216,
+   "plik": "p-1rwv7v1.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.7,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 217,
+   "plik": "p-12dvbzk.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.48,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 218,
+   "plik": "g-108q7mo.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.69,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 158
+  },
+  {
+   "nr": 219,
+   "plik": "p-032j2km.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.15,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 220,
+   "plik": "g-14wycx4.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.18,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 107
+  },
+  {
+   "nr": 221,
+   "plik": "p-0zzkmpg.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.2,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 222,
+   "plik": "g-05j584v.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.26,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": 223,
+   "plik": "p-0wbdigb.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.66,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 170
+  },
+  {
+   "nr": 224,
+   "plik": "g-0hhqail.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.86,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 330
+  },
+  {
+   "nr": 225,
+   "plik": "p-0v6bd09.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.78,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 224
+  },
+  {
+   "nr": 226,
+   "plik": "p-0czdvw6.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.96,
+   "kredyty": 30,
+   "podejscia": 2,
+   "zgodnosc_slow": 0.941,
+   "f0_hz": 208,
+   "uwaga": "Na początku „O, o, ożył” zamiast „O, ożył”, w obu podejściach."
+  },
+  {
+   "nr": 227,
+   "plik": "p-10e3tq5.mp3",
+   "postac": "Łucja",
+   "sekundy": 6.58,
+   "kredyty": 55,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.992,
+   "f0_hz": 189
+  },
+  {
+   "nr": 228,
+   "plik": "g-0eunjjb.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.81,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.938,
+   "f0_hz": 120,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Bo się stresowałem, zależało mi, a na żywo gadam jak na daily.”"
+  },
+  {
+   "nr": 229,
+   "plik": "p-0u22g03.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.42,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 230,
+   "plik": "p-1qshm35.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.82,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 98,
+   "uwaga": "Niski, chropawy ton (ok. 98 Hz)."
+  },
+  {
+   "nr": 231,
+   "plik": "g-0bzpnrm.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.99,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": 232,
+   "plik": "p-03up5pd.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.29,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 253
+  },
+  {
+   "nr": 233,
+   "plik": "p-1mnjzv9.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.7,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 188
+  },
+  {
+   "nr": 234,
+   "plik": "g-1wqxbsi.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.27,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 118
+  },
+  {
+   "nr": 235,
+   "plik": "p-0p0kwmc.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.4,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 236,
+   "plik": "g-0h7v2hg.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.96,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 217
+  },
+  {
+   "nr": 237,
+   "plik": "p-19wj7mn.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.76,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 183
+  },
+  {
+   "nr": 238,
+   "plik": "p-1ot5zuh.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.0,
+   "kredyty": 35,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 277
+  },
+  {
+   "nr": 239,
+   "plik": "g-0jwuq5z.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.79,
+   "kredyty": 7,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 240,
+   "plik": "p-126302r.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.36,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 241,
+   "plik": "g-07vaokn.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.36,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 138
+  },
+  {
+   "nr": 242,
+   "plik": "p-1l7jzgz.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.4,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 202
+  },
+  {
+   "nr": 243,
+   "plik": "g-1tmey1m.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.61,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 98
+  },
+  {
+   "nr": 244,
+   "plik": "g-0stis1m.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.64,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 108
+  },
+  {
+   "nr": 245,
+   "plik": "p-052xc66.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.38,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 246,
+   "plik": "g-1y3ctgh.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.61,
+   "kredyty": 44,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 247,
+   "plik": "p-0thx3z0.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.76,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 248,
+   "plik": "g-1lppg04.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.78,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 137
+  },
+  {
+   "nr": 249,
+   "plik": "p-01tf8d1.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.92,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 250,
+   "plik": "p-00hiau8.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.39,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 194
+  },
+  {
+   "nr": 251,
+   "plik": "g-0jz7x7m.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.22,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 267
+  },
+  {
+   "nr": 252,
+   "plik": "p-0dfedw4.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.45,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 242
+  },
+  {
+   "nr": 253,
+   "plik": "g-1qhmp4c.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.26,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 121
+  },
+  {
+   "nr": 254,
+   "plik": "p-16bj8aq.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.49,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 255,
+   "plik": "p-1ydxl8k.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.49,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.952,
+   "f0_hz": 214,
+   "uwaga": "Whisper nie słyszy „Yyy” na początku."
+  },
+  {
+   "nr": 256,
+   "plik": "g-0qpgxmr.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.37,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 257
+  },
+  {
+   "nr": 257,
+   "plik": "p-1movdys.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.84,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.741,
+   "f0_hz": 154,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Spokojnie, Joey.”"
+  },
+  {
+   "nr": 258,
+   "plik": "g-0tdvu41.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.28,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 264
+  },
+  {
+   "nr": 259,
+   "plik": "p-15l4fku.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.5,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 260,
+   "plik": "g-1pskybh.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.74,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 100
+  },
+  {
+   "nr": 261,
+   "plik": "g-1b1gxej.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.95,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 107
+  },
+  {
+   "nr": 262,
+   "plik": "p-1vsb1or.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.28,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 263,
+   "plik": "g-0waqf9f.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.33,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 264,
+   "plik": "p-1j09ubx.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.27,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 300
+  },
+  {
+   "nr": 265,
+   "plik": "g-1gdckre.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.1,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 151
+  },
+  {
+   "nr": 266,
+   "plik": "g-0lvmiok.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.33,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 267,
+   "plik": "p-1npi7dp.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.74,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 268,
+   "plik": "p-1n3rrtj.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.48,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 235
+  },
+  {
+   "nr": 269,
+   "plik": "g-0bx8nmy.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.03,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 108
+  },
+  {
+   "nr": 270,
+   "plik": "b-0dkjvak.mp3",
+   "postac": "Magda",
+   "sekundy": 2.74,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 271,
+   "plik": "p-02asmpf.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.26,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 201
+  },
+  {
+   "nr": 272,
+   "plik": "p-0vl1467.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.61,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 272
+  },
+  {
+   "nr": 273,
+   "plik": "g-11nf3et.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.12,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 274,
+   "plik": "b-056ohuh.mp3",
+   "postac": "Magda",
+   "sekundy": 2.87,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 277
+  },
+  {
+   "nr": 275,
+   "plik": "p-0auetnf.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.97,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 210
+  },
+  {
+   "nr": 276,
+   "plik": "g-0rxir9n.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.52,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 126
+  },
+  {
+   "nr": 277,
+   "plik": "b-0oudeq5.mp3",
+   "postac": "Magda",
+   "sekundy": 2.73,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 278,
+   "plik": "p-13e1c1j.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.11,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 279,
+   "plik": "p-0u6b5zo.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.34,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 280,
+   "plik": "g-0f16x99.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.61,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.98,
+   "f0_hz": 148
+  },
+  {
+   "nr": 281,
+   "plik": "b-0ztugbg.mp3",
+   "postac": "Magda",
+   "sekundy": 1.18,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 233
+  },
+  {
+   "nr": 282,
+   "plik": "p-1jhy8yd.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.0,
+   "kredyty": 30,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 319,
+   "uwaga": "Barwa i wysokość odbiegają od reszty kwestii Łucji; drugie podejście było gorsze, zostało pierwsze."
+  },
+  {
+   "nr": 283,
+   "plik": "g-037zxv3.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.03,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 147
+  },
+  {
+   "nr": 284,
+   "plik": "b-0910rkb.mp3",
+   "postac": "Magda",
+   "sekundy": 1.54,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 188
+  },
+  {
+   "nr": 285,
+   "plik": "p-0293hur.mp3",
+   "postac": "Łucja",
+   "sekundy": 6.98,
+   "kredyty": 51,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 249
+  },
+  {
+   "nr": 286,
+   "plik": "g-1ltv9k2.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.38,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 154
+  },
+  {
+   "nr": 287,
+   "plik": "p-1exftid.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.28,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 226
+  },
+  {
+   "nr": 288,
+   "plik": "g-1iek3uj.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.79,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 459
+  },
+  {
+   "nr": 289,
+   "plik": "p-1415g5h.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.14,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 168
+  },
+  {
+   "nr": 290,
+   "plik": "g-0ba0mxq.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.29,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 291,
+   "plik": "p-1gp19ne.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.45,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 292,
+   "plik": "g-0uohqq7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.4,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 137
+  },
+  {
+   "nr": 293,
+   "plik": "p-1k03tet.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.72,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 294,
+   "plik": "g-1s307g5.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.56,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 124
+  },
+  {
+   "nr": 295,
+   "plik": "g-1fh54lm.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.56,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 296,
+   "plik": "p-1dpank4.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.56,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 251
+  },
+  {
+   "nr": 297,
+   "plik": "g-03miden.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.27,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 125
+  },
+  {
+   "nr": 298,
+   "plik": "p-0kks0sq.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.15,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 299,
+   "plik": "g-0nm9g2s.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.64,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 172
+  },
+  {
+   "nr": 300,
+   "plik": "p-11oqir1.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.3,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 301,
+   "plik": "g-16oobfw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.01,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 141
+  },
+  {
+   "nr": 302,
+   "plik": "p-0j5x3ay.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.48,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 303,
+   "plik": "g-15hysaw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.69,
+   "kredyty": 5,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 304,
+   "plik": "p-05mq2bv.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.34,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 200
+  },
+  {
+   "nr": 305,
+   "plik": "g-0ybf1c4.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.83,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 103
+  },
+  {
+   "nr": 306,
+   "plik": "g-0cezf3a.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.36,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 120
+  },
+  {
+   "nr": 307,
+   "plik": "p-0dh7r5t.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.61,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 308,
+   "plik": "g-0vw0a0u.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.27,
+   "kredyty": 12,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 309,
+   "plik": "p-047lsp8.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.26,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 310,
+   "plik": "g-17pt3mn.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.79,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 112
+  },
+  {
+   "nr": 311,
+   "plik": "p-1xzvi0o.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.22,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 312,
+   "plik": "g-1kb2pqw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.32,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 122
+  },
+  {
+   "nr": 313,
+   "plik": "p-0ewsrgv.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.45,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 217
+  },
+  {
+   "nr": 314,
+   "plik": "g-0tkgpjj.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.07,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 315,
+   "plik": "p-024y0w1.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.67,
+   "kredyty": 35,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.988,
+   "f0_hz": 213
+  },
+  {
+   "nr": 316,
+   "plik": "g-0bfdqv0.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.14,
+   "kredyty": 52,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 100
+  },
+  {
+   "nr": 317,
+   "plik": "p-0v2bouj.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.38,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 318,
+   "plik": "g-1ovit7b.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.81,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 319,
+   "plik": "p-0spysso.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.03,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 205
+  },
+  {
+   "nr": 320,
+   "plik": "p-1s1rn40.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.6,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 321,
+   "plik": "g-1m3bjbp.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.51,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 322,
+   "plik": "p-08ixgg4.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.9,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 350
+  },
+  {
+   "nr": 323,
+   "plik": "p-157vd58.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.93,
+   "kredyty": 48,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 324,
+   "plik": "g-1r5qw1a.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.58,
+   "kredyty": 37,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 115
+  },
+  {
+   "nr": 325,
+   "plik": "p-1g6moyh.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.24,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 226
+  },
+  {
+   "nr": 326,
+   "plik": "g-06pf9b2.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.02,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 102
+  },
+  {
+   "nr": 327,
+   "plik": "p-0jyxccv.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.96,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 211
+  },
+  {
+   "nr": 328,
+   "plik": "p-1kxm66r.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.22,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 186
+  },
+  {
+   "nr": 329,
+   "plik": "g-0e5dxz8.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.63,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 330,
+   "plik": "p-10clpzm.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.52,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 331,
+   "plik": "g-1qrqr5d.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.46,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 154
+  },
+  {
+   "nr": 332,
+   "plik": "p-0bg9m5q.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.41,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 191
+  },
+  {
+   "nr": 333,
+   "plik": "p-0k98phs.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.17,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 262
+  },
+  {
+   "nr": 334,
+   "plik": "g-1mcva1l.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.86,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 335,
+   "plik": "s-0hdjznc.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.8,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 445
+  },
+  {
+   "nr": 336,
+   "plik": "g-07ochl3.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.86,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 337,
+   "plik": "s-0xdaex9.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.65,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 123
+  },
+  {
+   "nr": 338,
+   "plik": "g-142clyz.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.34,
+   "kredyty": 24,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 339,
+   "plik": "s-177gbn9.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.34,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 432
+  },
+  {
+   "nr": 340,
+   "plik": "g-15b14hz.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.96,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 341,
+   "plik": "s-02mzuol.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.86,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 342,
+   "plik": "g-0bvqkhu.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.73,
+   "kredyty": 23,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 125
+  },
+  {
+   "nr": 343,
+   "plik": "g-0nw3khn.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.09,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 344,
+   "plik": "p-1wwukif.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.5,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 345,
+   "plik": "g-0pprn2e.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.24,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 231
+  },
+  {
+   "nr": 346,
+   "plik": "g-0uhasm9.mp3",
+   "postac": "Gracjan",
+   "sekundy": 4.08,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 108
+  },
+  {
+   "nr": 347,
+   "plik": "p-0ae3kje.mp3",
+   "postac": "Łucja",
+   "sekundy": 0.91,
+   "kredyty": 7,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 348,
+   "plik": "g-0q86kq1.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.44,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 107
+  },
+  {
+   "nr": 349,
+   "plik": "p-1d16vhm.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.11,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 187
+  },
+  {
+   "nr": 350,
+   "plik": "g-143lif2.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.02,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 140
+  },
+  {
+   "nr": 351,
+   "plik": "p-02ol563.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.61,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 161
+  },
+  {
+   "nr": 352,
+   "plik": "g-0hkjmhw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.83,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 353,
+   "plik": "p-0we0owb.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.28,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 354,
+   "plik": "g-1rj43ji.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.1,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 355,
+   "plik": "p-16u8auv.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.04,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 233
+  },
+  {
+   "nr": 356,
+   "plik": "p-0xge3ot.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.55,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.968,
+   "f0_hz": 194,
+   "uwaga": "Różnica tylko w zapisie Whispera: „A co robisz w niedzielę? Tak normalnie.”"
+  },
+  {
+   "nr": 357,
+   "plik": "g-13w6ffs.mp3",
+   "postac": "Gracjan",
+   "sekundy": 5.03,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 126
+  },
+  {
+   "nr": 358,
+   "plik": "p-070tfoo.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.83,
+   "kredyty": 33,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 272
+  },
+  {
+   "nr": 359,
+   "plik": "g-10r531b.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.53,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 156
+  },
+  {
+   "nr": 360,
+   "plik": "p-0zwa4pd.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.27,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 194
+  },
+  {
+   "nr": 361,
+   "plik": "g-0rf3npa.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.84,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 170
+  },
+  {
+   "nr": 362,
+   "plik": "p-1tz1hup.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.75,
+   "kredyty": 40,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 363,
+   "plik": "g-1xhs6uw.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.89,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.976,
+   "f0_hz": 113
+  },
+  {
+   "nr": 364,
+   "plik": "p-1iu6206.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.51,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 213
+  },
+  {
+   "nr": 365,
+   "plik": "k-1vabwcr.mp3",
+   "postac": "kelner",
+   "sekundy": 2.93,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 163
+  },
+  {
+   "nr": 366,
+   "plik": "p-0r8viw2.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.8,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 294
+  },
+  {
+   "nr": 367,
+   "plik": "g-122mi4q.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.59,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 127
+  },
+  {
+   "nr": 368,
+   "plik": "p-0f5jn8i.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.33,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 239
+  },
+  {
+   "nr": 369,
+   "plik": "g-1lgf7i0.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.18,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 117
+  },
+  {
+   "nr": 370,
+   "plik": "p-0ih993j.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.06,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 214
+  },
+  {
+   "nr": 371,
+   "plik": "g-1g16lls.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.92,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.785,
+   "f0_hz": 103,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Trochę drogie, nie? 42 złote za naleśniki.”"
+  },
+  {
+   "nr": 372,
+   "plik": "p-06us1jn.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.22,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 221
+  },
+  {
+   "nr": 373,
+   "plik": "g-11ttggf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.66,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 100
+  },
+  {
+   "nr": 374,
+   "plik": "k-13jta3w.mp3",
+   "postac": "kelner",
+   "sekundy": 1.81,
+   "kredyty": 10,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 118
+  },
+  {
+   "nr": 375,
+   "plik": "p-16oy8zv.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.16,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 262
+  },
+  {
+   "nr": 376,
+   "plik": "g-1dny8cx.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.56,
+   "kredyty": 31,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 172
+  },
+  {
+   "nr": 377,
+   "plik": "p-0xvhvds.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.2,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 257
+  },
+  {
+   "nr": 378,
+   "plik": "g-0ec7kof.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.36,
+   "kredyty": 26,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 207
+  },
+  {
+   "nr": 379,
+   "plik": "g-0k0roxf.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.78,
+   "kredyty": 8,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 380,
+   "plik": "p-0d71dj1.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.67,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 176
+  },
+  {
+   "nr": 381,
+   "plik": "g-0ozu0a7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.49,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 106
+  },
+  {
+   "nr": 382,
+   "plik": "p-1ts55g5.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.62,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 245
+  },
+  {
+   "nr": 383,
+   "plik": "p-0vdcmw7.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.62,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 384,
+   "plik": "p-0uhpjiz.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.11,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 219
+  },
+  {
+   "nr": 385,
+   "plik": "k-1npl1i2.mp3",
+   "postac": "kelner",
+   "sekundy": 1.38,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 183
+  },
+  {
+   "nr": 386,
+   "plik": "g-0kl2jre.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.58,
+   "kredyty": 21,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 101
+  },
+  {
+   "nr": 387,
+   "plik": "p-0cvdpmv.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.47,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 190
+  },
+  {
+   "nr": 388,
+   "plik": "g-00mcxc9.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.78,
+   "kredyty": 7,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 103
+  },
+  {
+   "nr": 389,
+   "plik": "p-04gf2uj.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.48,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 216
+  },
+  {
+   "nr": 390,
+   "plik": "g-0cx2yqj.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.99,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": 391,
+   "plik": "p-1dmklok.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.59,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.962,
+   "f0_hz": 201,
+   "uwaga": "Różnica tylko w zapisie Whispera: „O, czyli jest następny raz. Okej.”"
+  },
+  {
+   "nr": 392,
+   "plik": "p-0a8qesf.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.57,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 181
+  },
+  {
+   "nr": 393,
+   "plik": "g-0ylz1c6.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.73,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.957,
+   "f0_hz": 100,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Można na raty?”"
+  },
+  {
+   "nr": 394,
+   "plik": "k-1ceqehc.mp3",
+   "postac": "kelner",
+   "sekundy": 1.46,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 119
+  },
+  {
+   "nr": 395,
+   "plik": "p-1mmcpdw.mp3",
+   "postac": "Łucja",
+   "sekundy": 7.6,
+   "kredyty": 71,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 262
+  },
+  {
+   "nr": 396,
+   "plik": "p-0ywgvhn.mp3",
+   "postac": "Łucja",
+   "sekundy": 5.02,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 306
+  },
+  {
+   "nr": 397,
+   "plik": "s-05xbv6t.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.89,
+   "kredyty": 34,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 150
+  },
+  {
+   "nr": 398,
+   "plik": "g-1nyki7o.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.13,
+   "kredyty": 17,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 399,
+   "plik": "s-1pk2n4x.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.75,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 386
+  },
+  {
+   "nr": 400,
+   "plik": "g-11wz3wc.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.59,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 401,
+   "plik": "p-0yefl8f.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.6,
+   "kredyty": 28,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 240
+  },
+  {
+   "nr": 402,
+   "plik": "p-0khnquc.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.52,
+   "kredyty": 16,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 237
+  },
+  {
+   "nr": 403,
+   "plik": "g-0hxzz6h.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.46,
+   "kredyty": 11,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 144
+  },
+  {
+   "nr": 404,
+   "plik": "g-1gzud4r.mp3",
+   "postac": "Gracjan",
+   "sekundy": 3.54,
+   "kredyty": 30,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 136
+  },
+  {
+   "nr": 405,
+   "plik": "p-1s2swlf.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.03,
+   "kredyty": 19,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 197
+  },
+  {
+   "nr": 406,
+   "plik": "g-0m5cwar.mp3",
+   "postac": "Gracjan",
+   "sekundy": 1.4,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 153
+  },
+  {
+   "nr": 407,
+   "plik": "p-0l4muju.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.17,
+   "kredyty": 25,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 249
+  },
+  {
+   "nr": 408,
+   "plik": "p-0pkz1ch.mp3",
+   "postac": "Łucja",
+   "sekundy": 1.72,
+   "kredyty": 15,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 181
+  },
+  {
+   "nr": 409,
+   "plik": "p-0rggaqn.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.25,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 193
+  },
+  {
+   "nr": 410,
+   "plik": "g-089kst6.mp3",
+   "postac": "Gracjan",
+   "sekundy": 0.93,
+   "kredyty": 9,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 131
+  },
+  {
+   "nr": 411,
+   "plik": "p-0ft191g.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.03,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 198
+  },
+  {
+   "nr": 412,
+   "plik": "p-0hnxl1p.mp3",
+   "postac": "Łucja",
+   "sekundy": 4.95,
+   "kredyty": 42,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 226
+  },
+  {
+   "nr": 413,
+   "plik": "p-03gcoco.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.72,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 216
+  },
+  {
+   "nr": 414,
+   "plik": "g-0ugn74l.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.49,
+   "kredyty": 30,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 112
+  },
+  {
+   "nr": 415,
+   "plik": "p-096ofqv.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.24,
+   "kredyty": 18,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 204
+  },
+  {
+   "nr": 416,
+   "plik": "p-0smx8kg.mp3",
+   "postac": "Łucja",
+   "sekundy": 2.73,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 229
+  },
+  {
+   "nr": 417,
+   "plik": "g-0ehbvqp.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.38,
+   "kredyty": 34,
+   "podejscia": 2,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 418,
+   "plik": "s-0w96i84.mp3",
+   "postac": "Oskar",
+   "sekundy": 1.82,
+   "kredyty": 13,
+   "podejscia": 1,
+   "zgodnosc_slow": 0.882,
+   "f0_hz": 116,
+   "uwaga": "Różnica tylko w zapisie Whispera: „Zjedz te jajecznice.”"
+  },
+  {
+   "nr": 419,
+   "plik": "p-0ypt9df.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.31,
+   "kredyty": 27,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 267
+  },
+  {
+   "nr": 420,
+   "plik": "p-1dma8hn.mp3",
+   "postac": "Łucja",
+   "sekundy": 3.65,
+   "kredyty": 29,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 222
+  },
+  {
+   "nr": 421,
+   "plik": "g-0lgoys7.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.04,
+   "kredyty": 20,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": null
+  },
+  {
+   "nr": 422,
+   "plik": "s-0p7l2j7.mp3",
+   "postac": "Oskar",
+   "sekundy": 3.15,
+   "kredyty": 14,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 127
+  },
+  {
+   "nr": 423,
+   "plik": "g-1yqnqua.mp3",
+   "postac": "Gracjan",
+   "sekundy": 2.98,
+   "kredyty": 32,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 216
+  },
+  {
+   "nr": 424,
+   "plik": "s-04sq4p4.mp3",
+   "postac": "Oskar",
+   "sekundy": 2.3,
+   "kredyty": 22,
+   "podejscia": 1,
+   "zgodnosc_slow": 1.0,
+   "f0_hz": 408
+  }
+ ]
+}
