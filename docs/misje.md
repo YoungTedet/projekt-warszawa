@@ -114,7 +114,7 @@ Sprawdzone gotowe rozwiązania: otwarte projekty gry w kubki to małe gry 2D (np
 
 ## 4. Randka w ciemno (misja poboczna)
 
-Znajomy Oskara, Gracjan (27 lat, programista w korpo), pisze SMS-a: jest spóźniony na randkę z Łucją (26) w śniadaniowni „Baked” i nic nie ogarnia. Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania na Żurawiej.
+Znajomy Oskara, Gracjan (27 lat, programista w korpo), pisze SMS-a: jest spóźniony na randkę z Łucją (26) w śniadaniowni „Baked” i nic nie ogarnia. Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania na Żurawiej. SMS wisi na ekranie: z daleka (do 95 m) mówi, dokąd iść, a do 18 m od ogródka zostaje z przyciskiem „Odpisz” (E, B na padzie). Z linku i z menu rozmowa zaczyna się sama po 2,5 s.
 
 **Drzewko** (`drzewko.js`) powstało razem z Tadeuszem: każda odpowiedź prowadzi gdzie indziej, w jednej randce jest około 30 pytań. Teksty zmieniaj tylko tam. `G:` Gracjan, `P:` Łucja, `K:` kelner, `S:` Oskar, `B:` Magda, `*` opis, `?flaga:` kwestia tylko wtedy, gdy coś wcześniej padło; `r` i `p` zmieniają paski, `ryz` to próg, od którego mocny tekst siada, `auto` dzieje się, gdy minie czas.
 
