@@ -5,12 +5,14 @@ import { folder } from '../radio/pliki.js';
 import { TAPETA, IKONY } from './telefon-rysunki.js';
 import { Talia } from '../karty/apka.js';
 import { kontakty } from '../gracz/kontakty.js';
+import { wiadomosci } from '../gracz/wiadomosci.js';
 // Telefon gracza: krzyżak w lewo na padzie albo klawisz P. Gra toczy się dalej, telefon zabiera tylko krzyżak, A i B (na klawiaturze strzałki, Enter i Esc).
 // Trzy stany: „ukryty”, „otwarty” i „nizej” (samo okienko z filmem w rogu, bo film z YouTube musi być widoczny, dopóki gra).
 const MOJE = new Set([B.UP, B.DOWN, B.LEFT, B.RIGHT, B.A, B.B]), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const GODZINA = { day: 12 * 60 + 40, golden: 19 * 60 + 25, night: 23 * 60 + 5 }, DZIEN = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }), PODPOWIEDZ = 7000;
 const DLON = (pora) => `${import.meta.env?.BASE_URL ?? '/'}img/telefon/dlon-${{ golden: 'zlota', night: 'noc' }[pora] ?? 'dzien'}.webp`;
-const BAZA = (ekran) => (ekran === 'zdjecie' ? 'zdjecia' : ekran.split('-')[0]); // aplikacja, do której należy ekran
+const BAZA = (ekran) => (ekran === 'zdjecie' ? 'zdjecia' : ekran === 'wiadomosc' ? 'wiadomosci' : ekran.split('-')[0]); // aplikacja, do której należy ekran
+const KOLUMNY = (n) => (n > 5 ? Math.ceil(n / 2) : n); // od sześciu ikon dok ma dwa rzędy
 const minuty = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, SLUPKI = '<i class="slupki"><u></u><u></u><u></u><u></u></i>';
 // Sprężyna jako krzywa CSS: rozwiązanie tłumionego oscylatora. `odbicie` 0 = bez przeskoku.
 export function sprezyna(odbicie = 0.2, n = 36) {
@@ -20,7 +22,7 @@ const zna = (w) => globalThis.CSS?.supports?.('transition-timing-function', w), 
 
 export class Telefon {
   // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia; naDesce(): widać całą postać, więc telefon trzyma ona (src/player/telefon-reka.js), a nie dłoń na ekranie.
-  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', naDesce = () => false, poGlosnosci = () => {}, karty = {} }) {
+  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', naDesce = () => false, poGlosnosci = () => {}, karty = {}, dzwonek = () => {} }) {
     Object.assign(this, { controls, radio, aparat, mixer, pora, naDesce, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 2; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon'); this.lagodna = KRZYWA(0); this.zywa = KRZYWA(0.22); el.style.setProperty('--lagodna', this.lagodna); el.style.setProperty('--zywa', this.zywa);
     el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="nad"></div><div class="dok"></div></div>
@@ -32,11 +34,12 @@ export class Telefon {
     el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
     // Kliknięcie w film oddaje klawiaturę ramce YouTube, więc zaraz potem wraca ona do gry.
     addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' && el.contains(document.activeElement)) { document.activeElement.blur(); window.focus(); } }, 80));
-    this.talia = new Talia(this, karty);
+    this.talia = new Talia(this, karty); this.dzwonek = dzwonek; this.ban = document.createElement('button'); this.ban.type = 'button'; this.ban.className = 'sms-baner'; this.ban.hidden = true; this.ban.addEventListener('click', () => { this.przez = 'mysz'; this.rozmowa(this.banId); }); root.append(this.ban); wiadomosci.sluchaj((id, t) => this.sms(id, t));
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
-  otworz() { if (this.otwarty) return; this.mapa?.przygotuj(); const zFilmu = this.stan === 'nizej'; this.stan = 'otwarty'; this.odswiez(); this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.wDloni(); this.rysuj(true); this.wyjmij(zFilmu); }
+  // Dopóki jest coś nieprzeczytanego, telefon otwiera się od razu na rozmowie.
+  otworz() { if (this.otwarty) return; const nowy = wiadomosci.watki.find((w) => w.nowe); if (nowy && this.ekran !== 'wiadomosc') { this.ekran = 'wiadomosc'; this.kto = nowy.id; this.wiersz = 0; this.apka.hidden = false; } this.powiadom(null); this.mapa?.przygotuj(); const zFilmu = this.stan === 'nizej'; this.stan = 'otwarty'; this.odswiez(); this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.wDloni(); this.rysuj(true); this.wyjmij(zFilmu); if (this.ekran === 'wiadomosc') wiadomosci.przeczytane(this.kto); }
   // Z kieszeni: przedramię unosi się z prawego dolnego rogu, a nadgarstek odwraca ekran do oczu. Z okienkiem filmu ruch jest krótszy, żeby film nie znikał z ekranu.
   wyjmij(zFilmu) {
     const el = this.el; if (!this.ruszaj || !el.classList.contains('w-dloni')) return; const gdzie = (x, y, a, b) => `perspective(1500px) translate(${x}px, ${y}px) rotate(${a}deg) rotateY(${b}deg)`, dol = el.offsetHeight;
@@ -47,7 +50,7 @@ export class Telefon {
   wDloni() { const a = DLON(this.pora()); if (this.dlon.getAttribute('src') !== a) this.dlon.src = a; this.el.classList.toggle('w-dloni', !this.naDesce()); }
   // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
   schowaj() { this.wyj?.cancel(); this.el.style.transition = ''; if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
-  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.talia.wroc()) return; if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
+  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.talia.wroc()) return; if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); if (this.ekran === 'wiadomosc') return this.idz('wiadomosci', -1); this.idz('pulpit'); }
   // Przejścia jak w telefonie: aplikacja wyrasta z ikony i do niej wraca, a kolejne strony wjeżdżają z boku (`bok` 1 albo -1).
   idz(ekran, bok = 1) {
     const byl = this.ekran; if (byl === ekran) return this.rysuj(true); this.ekran = ekran; this.wiersz = ekran === 'pulpit' ? Math.max(0, this.pulpit().findIndex((q) => q.ekran === BAZA(byl))) : 0;
@@ -97,9 +100,16 @@ export class Telefon {
   // ---------- ekrany ----------
   // Przycisk chowania z klawiszem, którym zrobi się to samo bez szukania go na ekranie.
   chowanie(klasa) { return { klasa: `${klasa} schowaj`, html: `${IKONY.schowaj}<span>Schowaj telefon</span><kbd>${this.przez === 'pad' ? `przytrzymaj ${nameOf(this.rodzaj, B.B)}` : 'P'}</kbd>`, zrob: () => this.schowaj() }; }
-  pulpit() { return [{ klasa: 'wt-widget', ekran: 'talia', nazwa: 'Twoja Talia', html: this.talia.widget(), zrob: () => this.talia.idz('talia') }, this.chowanie('pigula'), { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, ...(kontakty.lista.length ? [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'kontakty', html: `${IKONY.kontakty}<span>Kontakty</span>`, zrob: () => this.idz('kontakty') }] : [])].map((q, _, l) => (q.grupa === 'dok' ? { ...q, kolumny: l.length - 2 } : q)); }
+  pulpit() { return [{ klasa: 'wt-widget', ekran: 'talia', nazwa: 'Twoja Talia', html: this.talia.widget(), zrob: () => this.talia.idz('talia') }, this.chowanie('pigula'), { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'wiadomosci', html: `${IKONY.wiadomosci}${wiadomosci.ile ? `<em class="licznik">${wiadomosci.ile}</em>` : ''}<span>Wiadomości</span>`, zrob: () => this.idz('wiadomosci') }, ...(kontakty.lista.length ? [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'kontakty', html: `${IKONY.kontakty}<span>Kontakty</span>`, zrob: () => this.idz('kontakty') }] : [])].map((q, _, l) => (q.grupa === 'dok' ? { ...q, kolumny: KOLUMNY(l.length - 2) } : q)); }
   // Numery zdobyte w misjach (src/gracz/kontakty.js); wybrany kontakt odbiera i mówi jedno zdanie.
   kontaktyRzedy() { return [...kontakty.lista.map((k) => ({ klasa: 'rzad', html: `${IKONY.sluchawka}<span>${esc(k.imie)}<small>${esc(k.opis)}</small></span>`, zrob: () => { this.odebral = { id: k.id, tekst: kontakty.zadzwon(k.id) }; this.rysuj(); } })), this.chowanie('rzad')]; }
+  // ---------- wiadomości ----------
+  // Wątki i odpowiedzi: src/gracz/wiadomosci.js. Nowy SMS spada na ekran gry jako powiadomienie, z dowolnego miejsca w mieście.
+  sms(id, tekst) { const tu = this.otwarty && this.ekran === 'wiadomosc' && this.kto === id; if (tekst) { this.dzwonek(); if (tu) wiadomosci.przeczytane(id); else this.powiadom(id, tekst); } this.rysuj(tu); }
+  powiadom(id, tekst) { const el = this.ban; clearTimeout(this.banT); el.hidden = !id; if (!id) return; this.banId = id; const imie = wiadomosci.lista.find((w) => w.id === id)?.imie ?? '', pad = this.przez === 'pad' || this.controls.pad?.raw; el.innerHTML = `<i>${esc(imie[0] ?? '')}</i><span><b>${esc(imie)}</b>${esc(tekst)}</span><small><kbd>${pad ? 'krzyżak ◀' : 'P'}</kbd>Odpisz</small>`; this.banT = setTimeout(() => this.powiadom(null), 20000); }
+  rozmowa(id) { this.kto = id; this.powiadom(null); if (this.otwarty) { if (this.ekran !== 'wiadomosc') this.idz('wiadomosc'); } else { this.ekran = 'wiadomosc'; this.wiersz = 0; this.otworz(); } wiadomosci.przeczytane(id); this.rysuj(true); }
+  wiadomosciRzedy() { return [...wiadomosci.lista.map((w) => ({ klasa: `rzad watek${w.nowe ? ' nowy' : ''}`, html: `<i>${esc(w.imie[0])}</i><span>${esc(w.imie)}<small>${esc(wiadomosci.pisza[w.id] ? 'pisze…' : w.l.at(-1)?.[1] ?? '')}</small></span>${w.nowe ? `<em class="licznik">${w.nowe}</em>` : ''}`, zrob: () => { this.kto = w.id; this.idz('wiadomosc'); wiadomosci.przeczytane(w.id); } })), this.chowanie('rzad')]; }
+  wiadomoscRzedy() { return [...(wiadomosci.pyta[this.kto]?.o ?? []).map((t, i) => ({ klasa: 'odpisz', html: esc(t), zrob: () => { wiadomosci.odpowiedz(this.kto, i); this.wiersz = 0; } })), this.chowanie('rzad')]; }
   ustawGlos(v) { this.mixer.set('radio', Math.min(1, Math.max(0, Math.round(v * 20) / 20))); this.poGlosnosci(); this.glos(); }
   async wybierzFolder(f) {
     const R = this.radio; if (navigator.userActivation && !navigator.userActivation.isActive) { R.stan = 'Przeglądarka otworzy folder tylko po kliknięciu myszą albo klawiszu Enter.'; return this.rysuj(); }
@@ -121,6 +131,8 @@ export class Telefon {
   gora() {
     if (this.ekran === 'zdjecia') return `<h2><button data-w="1" aria-label="Wróć">‹</button>Zdjęcia</h2>${this.aparat.zdjecia.length ? '' : '<p class="nota">Nie ma jeszcze żadnych zdjęć.</p>'}`;
     if (this.ekran === 'kontakty') { const q = this.odebral, k = q && kontakty.lista.find((w) => w.id === q.id); return `<h2><button data-w="1" aria-label="Wróć">‹</button>Kontakty</h2>${k ? `<p class="rozmowa"><b>${esc(k.imie)}</b>${esc(q.tekst)}</p>` : ''}`; }
+    if (this.ekran === 'wiadomosci') return `<h2><button data-w="1" aria-label="Wróć">‹</button>Wiadomości</h2>${wiadomosci.watki.length ? '' : '<p class="nota">Na razie nikt nie napisał.</p>'}`;
+    if (this.ekran === 'wiadomosc') { const w = wiadomosci.lista.find((q) => q.id === this.kto); return `<h2 class="kto"><button data-w="1" aria-label="Wróć">‹</button><small>${esc(w?.imie ?? '')}</small></h2><div class="czat">${(w?.l ?? []).map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join('')}${wiadomosci.pisza[this.kto] ? '<p class="on kropki"><i></i><i></i><i></i></p>' : ''}</div>`; }
     if (this.ekran === 'zdjecie') return `<h2><button data-w="1" aria-label="Wróć">‹</button><small>${esc(this.wybrane.kiedy)}</small></h2><img class="duze" src="${this.wybrane.url}" alt="Zdjęcie z ${esc(this.wybrane.kiedy)}">`;
     const R = this.radio, q = R.teraz, p = q?.p; return `<div class="utwor${R.stan ? ' uwaga' : ''}"><b>${esc(p ? p.t : q ? (q.za ? `Zaraz: ${q.za.t}` : 'Wiadomości z miasta') : R.stacja.nazwa)}</b><small>${esc(R.stan || (p ? p.a || R.stacja.nazwa : q ? R.stacja.nazwa : 'Radio'))}</small></div><div class="postep"><i><em></em></i><span></span><span></span></div>`;
   }
@@ -128,7 +140,7 @@ export class Telefon {
   // Treść składana od nowa po każdym wyjęciu telefonu i zmianie ekranu, na wypadek gdyby przeglądarka zgubiła jej obraz, gdy była ukryta.
   odswiez() { const t = this.tresc; this.bylo = null; t.style.display = 'none'; void t.offsetHeight; t.style.display = ''; }
   // Przewija samą listę. scrollIntoView ruszało też ramki nad nią, a płynny ruch w trakcie wymiany treści gubił w Safari obraz.
-  przewin(b, plynnie) { const t = this.tresc, H = t.clientHeight, moj = this.talia.moj(this.ekran), y = !b || (moj ? b.offsetTop < 230 : this.wiersz < 3) ? 0 : Math.max(0, Math.min(b.offsetTop - 26 - (moj ? this.talia.odGory() : 0), Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 + (moj ? this.talia.odDolu() : 0) - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
+  przewin(b, plynnie) { if (this.ekran === 'wiadomosc') { this.tresc.scrollTop = 1e5; return; } const t = this.tresc, H = t.clientHeight, moj = this.talia.moj(this.ekran), y = !b || (moj ? b.offsetTop < 230 : this.wiersz < 3) ? 0 : Math.max(0, Math.min(b.offsetTop - 26 - (moj ? this.talia.odGory() : 0), Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 + (moj ? this.talia.odDolu() : 0) - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
   godzina() { const m = (GODZINA[this.pora()] ?? 720) + Math.floor((performance.now() - this.start) / 60000); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; }
   przyciski() { return (this.ekran === 'pulpit' ? this.dom : this.tresc).querySelectorAll('[data-i]'); }
   html(W, od = 0) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i + od}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
@@ -137,8 +149,8 @@ export class Telefon {
     const film = R.film && (R.gra || (this.stan !== 'ukryty' && !!R.teraz));
     el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
     if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
-    const D = this.pulpit(), nad = this.html(D.slice(0, 2)); if (this.dok.children.length !== D.length - 2) { this.dok.innerHTML = this.html(D.slice(2), 2); this.dok.style.setProperty('--ile', D.length - 2); } /* piąta ikona dochodzi z pierwszym kontaktem */ if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
-    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy(), kontakty: () => this.kontaktyRzedy() }[this.ekran]?.() ?? this.talia.wiersze(this.ekran); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
+    const D = this.pulpit(), nad = this.html(D.slice(0, 2)); const dok = this.html(D.slice(2), 2); if (this.bylDok !== dok) { this.dok.innerHTML = this.bylDok = dok; this.dok.style.setProperty('--ile', KOLUMNY(D.length - 2)); this.el.classList.toggle('dwa-rzedy', D.length > 7); } /* szósta ikona dochodzi z pierwszym kontaktem, a licznik z nową wiadomością */ if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
+    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy(), kontakty: () => this.kontaktyRzedy(), wiadomosci: () => this.wiadomosciRzedy(), wiadomosc: () => this.wiadomoscRzedy() }[this.ekran]?.() ?? this.talia.wiersze(this.ekran); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
     if (this.ekran !== 'pulpit') { this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; }
     if (this.talia.moj(this.ekran)) this.nowa = this.talia.wstaw(this.wiersze);
     else if (this.ekran !== 'pulpit') {

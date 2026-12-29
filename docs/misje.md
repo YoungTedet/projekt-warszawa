@@ -114,11 +114,11 @@ Sprawdzone gotowe rozwiązania: otwarte projekty gry w kubki to małe gry 2D (np
 
 ## 4. Randka w ciemno (misja poboczna)
 
-Znajomy Oskara, Gracjan (27 lat, programista w korpo), pisze SMS-a: jest spóźniony na randkę z Łucją (26) w śniadaniowni „Baked” i nic nie ogarnia. Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania na Żurawiej. SMS wisi na ekranie: z daleka (do 95 m) mówi, dokąd iść, a do 18 m od ogródka zostaje z przyciskiem „Odpisz” (E, B na padzie). Z linku i z menu rozmowa zaczyna się sama po 2,5 s.
+Znajomy Oskara, Gracjan (27 lat, programista w korpo), pisze SMS-a: jest spóźniony na randkę z Łucją (26) w śniadaniowni „Baked” i nic nie ogarnia. Oskar siada w ogródku dwa stoliki dalej i podpowiada mu przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania na Żurawiej. SMS wpada do aplikacji „Wiadomości” w telefonie po około 40 s gry, gdziekolwiek jest gracz (z linku i z menu od razu). Odpowiada się tam, a ostatnia odpowiedź („Zaczynamy”) zaczyna randkę: ekran ciemnieje i Oskar siedzi już w ogródku. Do 18 m od Baked rozmowę otwiera też E (B na padzie). `sms` w zapisie misji mówi, gdzie rozmowa stanęła.
 
 **Drzewko** (`drzewko.js`) powstało razem z Tadeuszem: każda odpowiedź prowadzi gdzie indziej, w jednej randce jest około 30 pytań. Teksty zmieniaj tylko tam. `G:` Gracjan, `P:` Łucja, `K:` kelner, `S:` Oskar, `B:` Magda, `*` opis, `?flaga:` kwestia tylko wtedy, gdy coś wcześniej padło; `r` i `p` zmieniają paski, `ryz` to próg, od którego mocny tekst siada, `auto` dzieje się, gdy minie czas.
 
-1. **Rizz i Przypał.** Dwa paski od 0 do 100. Dobra randka to Rizz od 80 i Przypał do 50. Przypał 100 kończy randkę.
+1. **Rizz i Przypał.** Dwa paski od 0 do 100. Dobra randka to Rizz od 80 i Przypał do 50. Przypał 100 kończy randkę. Gra nie pokazuje progów ani szans, bo wynik ma być zagadką (życzenie Tadeusza): 🔥 znaczy tylko, że tekst jest mocny.
 2. **Czas.** Na podpowiedź jest 10 s, w gorących chwilach 4–6 s. Kto nie zdąży, temu Gracjan sam robi przypał. LB, RB, RT albo 1, 2, 3; Y (C) przybliża twarz Łucji.
 3. **Telefon.** Gracjan wyciąga pod stołem Geminiego. X (Z) to „Stary, schowaj ten telefon”: do 1,7 s zdąży, do 3,2 s prawie.
 4. **Kelner.** Po piątym pytaniu podchodzi do Oskara. Trzeba coś zamówić, bo inaczej wyprasza i misja jest przegrana. W tym czasie Oskar nie słyszy Gracjana.
