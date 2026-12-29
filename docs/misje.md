@@ -32,7 +32,7 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 - Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
 - Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Tadeusz wybrał 700.
-- Głosów jeszcze nie ma, rozmowa idzie na napisach. Numery kwestii w `kwestie.js` będą nazwami nagrań.
+- **Głosy** (wybór Tadeusza z 29.12.2026, ElevenLabs, eleven_v4): Tentacion X to Dawid, Jonasz Jakub, Oskar Wiktor. Nagrane jest 75 kwestii sprzed partii i po niej (`glosy/szachista/`, spis w `src/misje/nagrania.js`). Rozmowy w trakcie partii, po piwie i przy zamianie figur (`gadka.js`) idą na napisach do odnowienia kredytów 25.01.2027. Nazwa pliku to skrót treści: po zmianie tekstu uruchom `node scripts/szachista-nagrania.mjs` i nagraj to, co wypisze `npm run test:szachy`. Każda misja na `Scena` dostaje głos, gdy ustawi `this.nagr` (`Kwestie`).
 
 ### Kod
 
