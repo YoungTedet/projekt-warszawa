@@ -5,7 +5,7 @@ import { EkranMuzyki } from '../ui/misja-muzyka.js';
 
 const CZEKA = 9; // s: tyle czeka na start filmu, zanim zaproponuje jazdę bez muzyki
 export class Muzyka {
-  constructor(g, film) { this.g = g; this.film = film; this.ekran = new EkranMuzyki(g.hud.root); this.chce = false; this.gra = false; this.zle = null; this.blok = false; this.yt = new YouTube(this.ekran.film, { koniec: () => this.chce && this.pusc(), blad: () => this.zepsute('Tego filmu nie da się tu odtworzyć.'), gra: () => { this.gra = true; this.blok = false; this.cicho(); this.oddajKlawisze(); if (!this.wolno) this.yt.stop(); }, stoi: () => { this.gra = false; this.cicho(); }, blokada: () => { this.blok = true; } }); }
+  constructor(g, film, ekran = new EkranMuzyki(g.hud.root)) { this.g = g; this.film = film; this.ekran = ekran; this.chce = false; this.gra = false; this.zle = null; this.blok = false; this.yt = new YouTube(this.ekran.film, { koniec: () => this.chce && this.pusc(), blad: () => this.zepsute('Tego filmu nie da się tu odtworzyć.'), gra: () => { this.gra = true; this.blok = false; this.cicho(); this.oddajKlawisze(); if (!this.wolno) this.yt.stop(); }, stoi: () => { this.gra = false; this.cicho(); }, blokada: () => { this.blok = true; this.cicho(); } }); }
   zepsute(t) { this.zle = t; this.gra = false; this.cicho(); }
   cicho() { const m = this.g.sound?.mixer; if (m) m.gra = this.gra; } // miasto cichnie jak przy radiu
   oddajKlawisze() { setTimeout(() => { document.activeElement?.blur?.(); window.focus(); }, 0); } // po kliknięciu w film klawisze trafiałyby do niego

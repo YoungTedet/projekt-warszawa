@@ -21,6 +21,10 @@ Grafika obu jest własna, nic nie pochodzi z gier Nintendo ani z Pokémonów. Pi
 
 Przed partią „Karty rywala” pokazują jego całą talię, ale nie to, co wylosuje na rękę.
 
+### Muzyka
+
+Od siadania do stołu aż do wstania gra film z YouTube (`FILM` w `src/karty/muzyka.js`), w oficjalnym, widocznym odtwarzaczu nad ekranem partii, z lewej. Włącza i wyłącza go klawisz N, RT na padzie albo przycisk „Muzyka”, a wybór pamięta `localStorage` pod kluczem `warszawa3d.muzyka-partii`. Radio na ten czas milknie i wraca po partii. `ustawWyglad()` zostawia nad ekranem partii miejsce na 200 × 200 px filmu, a w oknie gry niższym niż 500 px muzyki nie ma. Safari puszcza dźwięk dopiero po kliknięciu w film, wystarczy raz na wczytanie strony. Gdy film się nie wczyta, partia idzie bez muzyki.
+
 ## Pieniądze
 
 Jeden portfel dla całej gry: `src/gracz/portfel.js`, zapis `warszawa3d.portfel`, na start 100 zł.

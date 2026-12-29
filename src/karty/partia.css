@@ -21,7 +21,16 @@
 /* góra: rundy i pula */
 #hud .pk-glowa { display: flex; justify-content: space-between; align-items: end; padding: 0 calc(var(--p) * 8) calc(var(--p) * 5); }
 #hud .pk-rundy { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-rundy button { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-rundy button:disabled { cursor: default; } #hud .pk .pk-rundy button:not([aria-current=true]) { background: #b8bccc; box-shadow: 0 calc(var(--p) * -2) 0 var(--tusz), 0 calc(var(--p) * 2) 0 var(--tusz), calc(var(--p) * -2) 0 0 var(--tusz), calc(var(--p) * 2) 0 0 var(--tusz); }
-#hud .pk-rundy b { font-weight: 400; } #hud .pk-rundy b:empty { display: none; } #hud .pk-rundy [data-wyn="0"] b { color: #1f8a3c; } #hud .pk-rundy [data-wyn="1"] b { color: #c8283a; } #hud .pk-prawo { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-wyglad { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-pula { height: calc(var(--p) * 17); line-height: calc(var(--p) * 18); padding: 0 calc(var(--p) * 7); }
+#hud .pk-rundy b { font-weight: 400; } #hud .pk-rundy b:empty { display: none; } #hud .pk-rundy [data-wyn="0"] b { color: #1f8a3c; } #hud .pk-rundy [data-wyn="1"] b { color: #c8283a; } #hud .pk-prawo { display: flex; gap: calc(var(--p) * 8); } #hud .pk .pk-prawo button:not([hidden]) { display: flex; align-items: center; gap: calc(var(--p) * 5); height: calc(var(--p) * 17); padding: 0 calc(var(--p) * 6); background: var(--papier); } #hud .pk .pk-pula { height: calc(var(--p) * 17); line-height: calc(var(--p) * 18); padding: 0 calc(var(--p) * 7); }
+
+#hud .pk .pk-muzyka:is([data-stan=nie], [data-stan=brak]) { background: #b8bccc; }
+@media (max-aspect-ratio: 5/3) { #hud .pk-rundy button:not([aria-current=true]):has(b:not(:empty)) span { display: none; } } /* w węższym oknie rozegrana runda to ikonka i wynik */
+
+/* Film z muzyką stoi nad ekranem partii, z lewej. Zasady YouTube: co najmniej 200 × 200 px i nic na nim nie leży. */
+#hud .pk { --film: clamp(200px, 20vw, 356px); }
+#hud .pk-film:not([hidden]) { position: absolute; left: calc(var(--p) * 10); bottom: calc(100% + calc(var(--p) * 5)); display: flex; align-items: end; gap: calc(var(--p) * 7); } #hud .pk-yt { width: var(--film); height: 200px; background: #000; box-shadow: 0 0 0 calc(var(--p) * 2) var(--tusz); } #hud .pk-yt iframe { display: block; width: 100%; height: 100%; border: 0; }
+#hud .pk .pk-film p { padding: calc(var(--p) * 5) calc(var(--p) * 7) calc(var(--p) * 4); white-space: nowrap; font: 400 calc(var(--p) * 10)/calc(var(--p) * 10) var(--ft); }
+body:has(#hud .pk:not([hidden]) .pk-film:not([hidden])) #osm { left: calc(clamp(200px, 20vw, 356px) + 48px); }
 
 /* plansza */
 #hud .pk-mata { position: relative; border-top: calc(var(--p) * 2) solid var(--tusz); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--p) * 132); grid-template-rows: calc(var(--p) * 191) calc(var(--p) * 48); gap: calc(var(--p) * 5) calc(var(--p) * 8); padding: calc(var(--p) * 4) calc(var(--p) * 8) calc(var(--p) * 7); overflow: hidden; box-shadow: 0 calc(var(--p) * -2) 0 var(--papier), 0 calc(var(--p) * -4) 0 var(--tusz); }
