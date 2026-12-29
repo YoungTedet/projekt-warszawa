@@ -232,7 +232,7 @@ else if (p.pet) p.pet.tall = a.tall;
     gestykuluj(a, dt, now, d, { ruch: idzie || czeka(a), mowi: kto === 0, slucha: kto === 1, para: !!m }); if (m) gestykuluj(m, dt, now, d, { ruch: idzie || czeka(m), mowi: kto === 1, slucha: kto === 0, para: true });
     if (kto >= 0 && idzie) { const s = kto ? a : m; if (s.at !== 'gracz') s.at = 'para'; } // kto słucha, zerka na mówiącego
   }
-  // Misja „Protest o nic”: w marszu ręce niosą baner albo tabliczkę, a przy okrzyku klaszczą i wygrażają. Kto coś trzyma, zostaje przy swoim (true).
+  // Misja „Ostatnia małpka”: w marszu ręce niosą baner albo tabliczkę, a przy okrzyku klaszczą i wygrażają. Kto coś trzyma, zostaje przy swoim (true).
   wPochodzie(a, p, dt, now, drugi) {
     const M = p.marsz, wolny = (wolne(a) & 6) === 6 && !a.tel && !a.niesie; if (!drugi) { M.plakat = wolny && !p.gap && (M.tryb === 'stoi' ? p.id % 2 === 0 : M.tryb === 'idzie' && M.rzad > 0 && (p.seed * 389) % 1 < 0.42); M.hej = M.P.glosno > 0; } if (!wolny) return true;
     const T = (a.gest ??= { row: 0, w: 0, maska: 0, lustro: false, stale: 0 }), hej = M.P.glosno > 0, s = (p.seed * 57 + (drugi ? 0.37 : 0)) % 1, clip = M.tryb === 'odchodzi' ? null : M.plakat ? 'plakat' : M.tryb === 'idzie' && M.rzad === 0 ? 'transparent' : hej ? (s < 0.55 ? 'fist' : 'clap') : null; a.gra = null; T.stale = 0; T.lustro = false;

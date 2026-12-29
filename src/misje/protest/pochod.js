@@ -53,7 +53,7 @@ export class Pochod {
     }
     const dx = tx - p.x, dz = tz - p.z, D = hypot(dx, dz), duch = (M.duch = M.klin > 2.2 ? 1.6 : max(0, (M.duch ?? 0) - dt)) > 0; if (M.klin > 2.2) M.klin = 0; let wx = 0, wz = 0; if (v && D > 0.02) { wx = (dx / D) * v; wz = (dz / D) * v; const tempo = p.pace; p.pace = v; /* granica prędkości w avoid() */ if (!duch && W.avoid(p, wx, wz, null, dt)) { wx = W.wynik.x; wz = W.wynik.z; } p.pace = tempo; }
     const ox = p.x, oz = p.z, wolno = (x, z) => !W.sim.blocked(x, z, p.y || 0); let nx = p.x + wx * dt, nz = p.z + wz * dt; if (!duch && !wolno(nx, nz) && wolno(ox, oz)) { if (wolno(nx, oz)) nz = oz; else if (wolno(ox, nz)) nx = ox; else { nx = ox; nz = oz; } M.k = max(0, M.k - dt * 2.5); } else M.k = min(1, M.k + dt * 0.25);
-    p.x = nx; p.z = nz; const szlo = hypot(nx - ox, nz - oz) / dt; if (v > 0.5 && szlo < v * 0.25) M.klin += dt; else M.klin = max(0, M.klin - dt * 1.5);
+    p.x = nx; p.z = nz; const szlo = hypot(nx - ox, nz - oz) / dt; if (v > 0.5 && szlo < v * 0.35) M.klin += dt; else M.klin = max(0, M.klin - dt * (v > 2 && szlo < 1 ? 0.3 : 1.5)); /* kto drepcze w miejscu, choć goni kolumnę, też w końcu się przeciska */
     const chce = szlo > 0.25 ? atan2(nz - oz, nx - ox) : face ?? p.ang, r = clamp(wrap(chce - p.ang) * 7, -4.2, 4.2); p.turn = r; p.ang = wrap(p.ang + r * dt); p.v = szlo * max(0.2, cos(wrap(chce - p.ang))); p.wide = p.gap ? 0.8 : 0; p.szyk = p.gap ? wrap(p.szyk + clamp(wrap(p.ang - p.szyk), -2 * dt, 2 * dt)) : p.ang; p.owe = 0;
     const y = W.ground.height(p.x, p.z), skok = this.podskok > 0 && M.tryb === 'idzie' ? 0.17 * abs(sin((this.t + (p.seed * 0.17)) * PI / 0.6)) : 0; M.y = (M.y ?? y) + clamp(y - (M.y ?? y), -1.3 * dt, 1.3 * dt); p.y = M.y + skok;
   }

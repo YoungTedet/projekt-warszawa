@@ -1,4 +1,4 @@
-// Miejsca misji „Protest o nic”, bez three.js: wspólne dla gry, map i testu. Pochód rusza z placyku za Domami Centrum, przecina Marszałkowską i idzie na wprost do głównego wejścia Pałacu.
+// Miejsca misji „Ostatnia małpka”, bez three.js: wspólne dla gry, map i testu. Pochód rusza z placyku za Domami Centrum, przecina Marszałkowską i idzie na wprost do głównego wejścia Pałacu.
 export const LESZEK = { x: 375.5, z: 6.5, ang: Math.PI }; // stoi między Pasażem Wiecha a przejściem przez Domy Centrum, twarzą na zachód
 export const ROZMOWA = [373.6, 6.9];
 export const KONTRA = { x: 262, z: 27, ang: 0 }; // kontrprotest za Marszałkowską, twarzą do nadchodzących

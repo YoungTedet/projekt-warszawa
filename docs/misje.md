@@ -204,21 +204,24 @@ Szef budy Kebab Lessi (postać M166, stoi przy oknie od strony Alej) idzie „na
 - **Kod:** `src/misje/kebab/`: `miejsce.js` (osie budy, kolejka, drogi), `zasady.js`, `kwestie.js` (teksty; `sl` mówi, co z danej kwestii da się zrozumieć), `lada.js` (blat i składniki; buduje się po kawałku przez `Lada.zbuduj`), `material.js` (atlas i światło budy), `reka.js` (dłonie: siatka z kośćmi, pozy palców w `POZY`), `klient.js`, `kebab.js` (przebieg); wskaźniki `src/ui/misja-kebab.js`. Nowy klient = wpis w `KLIENCI`; osoby z numerem spoza M sprawdź, bo nie każda ma obrazy do wczytania w pojedynkę (np. D08 nie ma).
 - **Gotowe rozwiązania:** gry o kebabach na GitHubie nie mają licencji albo są na GPL, więc nie wzięto z nich niczego. Modele jedzenia: `docs/modele.md`. Teksty czekają na zatwierdzenie, nagrań jeszcze nie ma.
 
-## 8. Protest o nic (misja poboczna)
+## 8. Ostatnia małpka (misja poboczna, dawniej „Protest o nic”)
 
-W Pasażu Wiecha Leszek ma zgodę na zgromadzenie, megafon, bęben i transparent, tylko nie ma powodu. Oskar wymyśla hasło i prowadzi pochód prawdziwych przechodniów przez Marszałkowską pod Pałac. Skrót: `?misja=protest` albo menu, zakładka Miasto.
+Zakazali sprzedaży alkoholu w całym mieście. Leszek w Pasażu Wiecha ma zgodę na zgromadzenie, bęben i transparent, ale protestujących jest z nim czterech. Oskar prowadzi pochód prawdziwych przechodniów przez Marszałkowską pod Pałac i dopisuje do transparentu cudze sprawy. Skrót: `?misja=protest` albo menu, zakładka Miasto.
 
-Na czym polega gra:
+Pomysł Tadeusza z 29.12.2026: im więcej postulatów, tym więcej ludzi przychodzi, ale gdy za bardzo się od siebie różnią, ludzie odchodzą.
 
-1. **Podsłuchujesz.** Nad głowami przechodniów widać pomruki („Dwadzieścia osiem złotych. Za ciepłe mleko.”). Z nich trzeba się domyślić, które hasło kogo ruszy.
-2. **Krzyczysz w rytm.** Leszek bije w bęben. Hasło wykrzyczane na uderzenie (LB, RB, RT albo 1, 2, 3) niesie się dalej i przyciąga tych, którzy myślą podobnie, a przeciwników obraża. Powtarzane w kółko się nudzi.
-3. **Dogadujesz się.** Zagadnięta osoba (A albo E) mówi wprost, czego chce. Na transparencie są trzy miejsca, więc trzeba wybrać: dopisać, skreślić cudze hasło (jego ludzie odejdą) albo pogodzić dwie strony ogólnikiem. Ogólnik nikogo nie obraża, ale słabiej grzeje. Im szersza zgoda, tym bardziej protest jest o nic.
-4. **Pilnujesz zapału.** Spada z czasem i tym szybciej, im większy tłum. Poniżej progu ludzie odchodzą. Przy 90 można zawołać „Kto nie skacze, ten za!” (Y albo C).
-5. **Ulica i rywalka.** Dwanaście osób zatrzymuje auta na Marszałkowskiej. Na placu czeka kontrprotest Jolanty: trzy zarzuty, na każdy działa inny rodzaj odpowiedzi.
-6. **Pałac.** Urzędnik liczy ludzi (potrzeba 30) i pyta, czego chcą.
+1. **Grupy.** Każdy przechodzień należy do jednej z 14 grup (`TEMATY`), w jednej rozgrywce chodzi ich dziesięć. Pomruki nad głowami zdradzają, kto czego chce. Na sam zakaz przychodzi kilka osób.
+2. **Postulaty.** Dopisuje się je na trzy sposoby: ktoś z tłumu rzuca pomysł (bez odpowiedzi Leszek dopisuje sam), zagadnięty przechodzień mówi, czego chce, albo stawia warunek pani Jolanta. Każdy postulat przyciąga swoją grupę, a długi transparent także ciekawskich. Ciekawscy bez swojego postulatu po chwili odchodzą.
+3. **Spójność.** Spada przy sporach z listy `SPORY` (waga 1 albo 2, mocniej, gdy obie strony są liczne) i przy bardzo długim transparencie. Biała kreska na pasku pokazuje, dokąd zmierza. Poniżej `KLOTLIWIE` ludzie się wykruszają.
+4. **Kłótnie.** Gdy obie strony sporu już idą, wybucha kłótnia i jest 10 s na decyzję: hasło godzące (łączy najwyżej dwie grupy, słabiej rozpala), skreślenie postulatu (grupa odchodzi) albo „Żeby było normalnie” (raz na marsz, godzi wszystkich, kosztuje zapał). Bez decyzji słabsza strona odchodzi cała.
+5. **Okrzyki.** LB i RB wybierają hasło, RT krzyczy je w rytm bębna (na klawiaturze cyfry od razu krzyczą). Zapał ładuje „Kto nie skacze, ten kefir!” (Y albo C), które porywa sześć najbliższych osób i na chwilę ucisza kłótnie.
+6. **Trasa.** Dwanaście osób zatrzymuje auta na Marszałkowskiej. Na placu stoi Komitet Świętego Spokoju pani Jolanty: po trzech pytaniach dołączy, ale tylko z „Ciszą po 20:00”.
+7. **Finał.** Urzędnik liczy ludzi (potrzeba 30), Leszek czyta cały transparent. Przy spójności od `ZGODNIE` Oskar dostaje to, o co poprosi, więc zakaz może zniknąć. Skłóconemu pochodowi urzędnik podpisuje losowy postulat (`DAJE`).
 
-Nagroda: 150 zł (`portfel.raz('misja-protest')`) i karta „Protest” (`zMisji` w `src/karty/dane.js`, nie ma jej w paczkach ani w sklepie).
+Wybory przed marszem też działają: ton transparentu (`ton`) i zadanie Leszka (`dobosz`, `lagodzi`, `werbuje`).
 
-Pliki w `src/misje/protest/`: `hasla.js` (zasady bez three.js), `pochod.js` (kolumna ludzi; osoba w marszu ma pole `marsz` w `walkers.js`), `protest.js` (przebieg, kamera, dźwięk), `transparenty.js`, `kwestie.js` (teksty), `miejsce.js` (trasa). Wskaźniki: `src/ui/misja-protest.js`. Test `npm run test:protest` przechodzi trasę trzema botami: dobrym, słabym i takim, który nic nie robi.
+Nagroda: 150 zł i karta „Protest o nic” za dotarcie, 50 zł premii za zniesienie zakazu, każda raz (`portfel.raz`). Stan misji jest pod nazwą `malpka`, więc kto przeszedł starą wersję, widzi ją znowu jako nową.
 
-Gotowe rozwiązania: omijanie się ludzi w pochodzie to ORCA, które już jest w grze (`src/people/orca.js`), a transparenty i ręce trzymających pochodzą z wiecu na Patelni. Osobnej biblioteki do pochodu ani do rytmu nie dokładaliśmy, bo rytm to jeden licznik czasu.
+Pliki w `src/misje/protest/`: `hasla.js` (zasady bez three.js), `pochod.js` (kolumna ludzi; osoba w marszu ma pole `marsz` w `walkers.js`), `protest.js` (przebieg, kamera, dźwięk), `transparenty.js`, `kwestie.js` (teksty), `miejsce.js` (trasa). Wskaźniki: `src/ui/misja-protest.js`. Nowa grupa = wpis w `TEMATY`, jej spory w `SPORY` i odpowiedź urzędnika w `DAJE`. Test `npm run test:protest` przechodzi trasę pięcioma botami: rozsądny zbiera tłum, uparty (sam zakaz), zachłanny (dopisuje wszystko i nie godzi) i bierny go nie zbierają.
+
+Gotowe rozwiązania: omijanie się ludzi w pochodzie to ORCA, które już jest w grze (`src/people/orca.js`), transparenty i ręce trzymających pochodzą z wiecu na Patelni, a megafon z Poly Haven. Bibliotek do symulacji grup i poglądów nie dokładaliśmy, bo cała zasada to jedna tabela sporów i dwa liczniki.
