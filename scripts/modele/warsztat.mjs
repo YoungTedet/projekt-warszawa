@@ -1,11 +1,11 @@
-// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> [plan] → public/modele/warsztat.glb albo plan.glb (sprzęt filmowy, src/misje/statysta)
+// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> [plan | scenografia] → public/modele/warsztat.glb, plan.glb albo scenografia.glb (sprzęt i scenografia filmu, src/misje/statysta)
 // Wyposażenie sklepu z częściami (src/misje/auto/sklep.js) i narzędzia, wszystko CC0 z polyhaven.com; autorzy: docs/modele.md. Jeden plik, każdy model to osobna siatka z własnym materiałem.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { clean, simplify, tris, joined } from '../auta/narzedzia.mjs';
 
 const [, , M, I, PLIK = 'warsztat'] = process.argv;
-// bok: obraz w pikselach, cel: trójkąty, k: skala, bez: pomijany drugi materiał (szkło, klosz)
+// bok: obraz w pikselach, cel: trójkąty, wez: tylko części o takich nazwach, k: skala, bez: pomijany drugi materiał (szkło, klosz)
 const LISTY = { warsztat: {
   steel_frame_shelves_01: { bok: 512, cel: 2200, k: 0.1 },
   worn_metal_rack: { bok: 512, cel: 2200 },
@@ -33,13 +33,30 @@ const LISTY = { warsztat: {
   vintage_video_camera: { bok: 512, cel: 4200 },
   folding_wooden_stool: { bok: 256, cel: 1400 },
   portable_searchlight: { bok: 512, cel: 2200 },
+}, scenografia: {
+  vintage_electric_kettle: { bok: 512, cel: 2600 },
+  ArmChair_01: { bok: 512, cel: 3200 },
+  Television_01: { bok: 512, cel: 1900 },
+  hand_truck: { bok: 512, cel: 2400 },
+  WetFloorSign_01: { bok: 256, cel: 400 },
+  portable_generator: { bok: 512, cel: 3400 },
+  flood_lights: { bok: 512, cel: 4200, wez: /standing_double_a/ },
+  croissant: { bok: 256, cel: 700 },
+  plastic_thermos: { bok: 256, cel: 1400 },
+  strawberry_chocolate_cake: { bok: 256, cel: 1500 },
+  tea_set_01: { bok: 256, cel: 900, wez: /cup_small_01/ },
+  clipboard: { bok: 256, cel: 1200 },
+  vintage_suitcase: { bok: 512, cel: 2400 },
+  wooden_crate_02: { bok: 512, cel: 1500 },
+  painted_wooden_table: { bok: 512, cel: 700 },
+  ornate_mirror_01: { bok: 512, cel: 2600 },
 } }, LISTA = LISTY[PLIK];
 const ROZMIAR = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, TAB = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
-function wczytaj(nazwa) {
+function wczytaj(nazwa, wez) {
   const dom = readdirSync(M).map((d) => `${M}/${d}/${nazwa}/1k`).find(existsSync), J = JSON.parse(readFileSync(`${dom}/${readdirSync(dom).find((f) => f.endsWith('.gltf'))}`)), B = J.buffers.map((b) => readFileSync(`${dom}/${b.uri}`));
   const tab = (i) => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], T = TAB[a.componentType], n = ROZMIAR[a.type], b = B[v.buffer], o = b.byteOffset + (v.byteOffset ?? 0) + (a.byteOffset ?? 0), krok = v.byteStride ?? n * T.BYTES_PER_ELEMENT, out = new T(n * a.count); for (let k = 0; k < a.count; k++) out.set(new T(b.buffer.slice(o + k * krok, o + k * krok + n * T.BYTES_PER_ELEMENT)), k * n); return out; };
   const l = [], idz = (nr, m0) => { const n = J.nodes[nr], m = n.matrix ? new THREE.Matrix4().fromArray(n.matrix) : new THREE.Matrix4().compose(new THREE.Vector3(...(n.translation ?? [0, 0, 0])), new THREE.Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new THREE.Vector3(...(n.scale ?? [1, 1, 1]))); m.premultiply(m0);
-    if (n.mesh !== undefined) for (const p of J.meshes[n.mesh].primitives) { if ((p.material ?? 0) !== 0) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(tab(p.attributes.POSITION), 3)); g.setAttribute('normal', new THREE.BufferAttribute(tab(p.attributes.NORMAL), 3)); g.setAttribute('uv', new THREE.BufferAttribute(tab(p.attributes.TEXCOORD_0), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(tab(p.indices)), 1)); l.push(clean(g, true).applyMatrix4(m)); }
+    if (n.mesh !== undefined && (!wez || wez.test(n.name))) for (const p of J.meshes[n.mesh].primitives) { if ((p.material ?? 0) !== 0) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(tab(p.attributes.POSITION), 3)); g.setAttribute('normal', new THREE.BufferAttribute(tab(p.attributes.NORMAL), 3)); g.setAttribute('uv', new THREE.BufferAttribute(tab(p.attributes.TEXCOORD_0), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(tab(p.indices)), 1)); l.push(clean(g, true).applyMatrix4(m)); }
     for (const k of n.children ?? []) idz(k, m); };
   for (const n of J.scenes[J.scene ?? 0].nodes) idz(n, new THREE.Matrix4()); return l.length > 1 ? joined(l) : l[0];
 }
@@ -47,7 +64,7 @@ const czesci = [], widoki = [], dostep = [], siatki = [], wezly = [], obrazy = [
 const widok = (buf, target) => { const p = (4 - (buf.length % 4)) % 4; czesci.push(buf, Buffer.alloc(p)); widoki.push({ buffer: 0, byteOffset: at, byteLength: buf.length, ...(target ? { target } : {}) }); at += buf.length + p; return widoki.length - 1; };
 const dane = (T, tab, typ, extra = {}) => { const a = T.from(tab), ct = { Int16Array: 5122, Int8Array: 5120, Uint16Array: 5123, Uint32Array: 5125, Float32Array: 5126 }[T.name], n = ROZMIAR[typ]; dostep.push({ bufferView: widok(Buffer.from(a.buffer), typ === 'SCALAR' ? 34963 : 34962), componentType: ct, count: a.length / n, type: typ, ...extra }); return dostep.length - 1; };
 for (const [nazwa, o] of Object.entries(LISTA)) {
-  const full = wczytaj(nazwa); if (o.k) full.scale(o.k, o.k, o.k); let q = Math.min(1, o.cel / tris(full)), g = full; for (let i = 0; i < 12 && q < 1; i++) { g = simplify(full.clone(), q, 0.04, { lock: false }); if (tris(g) < o.cel * 1.15) break; q *= 0.85; }
+  const full = wczytaj(nazwa, o.wez); if (o.k) full.scale(o.k, o.k, o.k); let q = Math.min(1, o.cel / tris(full)), g = full; for (let i = 0; i < 12 && q < 1; i++) { g = simplify(full.clone(), q, 0.04, { lock: false }); if (tris(g) < o.cel * 1.15) break; q *= 0.85; }
   g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.computeBoundingBox();
   const P = g.attributes.position.array, max = P.reduce((m, v) => Math.max(m, Math.abs(v)), 0), N = g.attributes.normal.array, n = P.length / 3, B = g.boundingBox, n4 = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) n4[i * 4 + k] = Math.round(N[i * 3 + k] * 127); // bajt zapasu, bo wiersze muszą być podzielne przez cztery
   const p4 = new Int16Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) p4[i * 4 + k] = Math.round((P[i * 3 + k] / max) * 32767);
