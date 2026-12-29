@@ -27,4 +27,4 @@ export class Jezdziec {
   stoi(dt) { const P = this.P; P.krok(dt); P.naScene(this.w); this.w.rotation.order = 'YXZ'; this.reszta(!!this.pali && buchO(P.t).k > 0.05 || !!this.trzymaEp); if (this.puszka) { this.puszka.visible = this.w.visible; if (this.w.visible) wPalcach(P, this.puszka, true, -0.6 * (this.pije ?? 0)); } }
 }
 // Prowadzi hulajnogę obok siebie na piechotę.
-export const prowadzi = (faza) => { const P = DEFS.walkM.pose(((faza % 1) + 1) % 1), S = DEFS.scoot.pose(0); return { ...P, armL: { ...S.armR, to: [0.3, 1.1, -0.2], pole: [-0.4, -1, -0.5], handM: S.armL.handM }, armR: { ...S.armR, to: [0.3, 1.1, 0.12] } }; };
+export const prowadzi = (faza) => { const P = DEFS.walkM.pose(((faza % 1) + 1) % 1), S = DEFS.scoot.pose(0); return { ...P, armL: { ...S.armR, to: [0.311, 1.213, -0.56], pole: [-0.4, -1, -0.5], handM: S.armL.handM }, armR: { ...S.armR, to: [0.311, 1.213, -0.2] } }; };
