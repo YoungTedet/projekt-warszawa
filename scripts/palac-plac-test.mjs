@@ -9,6 +9,8 @@ import { distToSegment, inPolygon } from '../src/geo/polygon.js';
 import { cityEdges } from '../src/skate/edges.js';
 import { Skater, LEVELS } from '../src/skate/skater.js';
 import { MUREK, LAWA_GLAZ, GRANIT, LAWA, LAWKI, KRAG, placSolids } from '../src/landmarks/palac-plac.js';
+import { RURKI, MEBLE } from '../src/landmarks/plac-meble.js';
+import { probny } from './proba-slizgu.mjs';
 import { palacPlac } from '../src/landmarks/decor/palac-plac.js';
 
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), W = CollisionWorld.fromCity(city), G = Ground.of(city), P = new Places(city), E = cityEdges(city, W), MOJE = placSolids(), DT = 1 / 60;
@@ -44,6 +46,13 @@ for (const [n, o, u0, u1, v0, v1, daleko, bok] of [['murek', MUREK, MUREK.u0, MU
 }
 { let trawa = 0; for (const [o, u0, u1, v] of [[D, -5, 5, D.v], [MUREK, MUREK.u0 - 5, MUREK.u1 + 5, -0.1]]) for (let u = u0; u < u1; u += 0.2) if (!(o === MUREK && u > MUREK.u0 && u < MUREK.u1) && P.at(...o.w(u, v)) === 'trawa') trawa++; ok('na wprost murka i głazu-ławy nie ma trawy', !trawa, `${trawa} punktów`); }
 { let n = 0; for (const [u, v] of LAWKI) { const [x, z] = MUREK.w(u, v); if (Object.values(city.tiles).some((t) => { for (let i = 0; i < t.props.length; i += 5) if (t.props[i] === 0 &&  Math.hypot(t.props[i + 1] / 100 - x, t.props[i + 2] / 100 - z) < 1.6) return true; return false; })) n++; } ok('ławki z oparciem stoją przy murku', n === LAWKI.length); ok('okrągła ławka obejmuje drzewo', drzewa.some(([x, z]) => Math.hypot(x - KRAG.drzewo[0], z - KRAG.drzewo[1]) < 0.1)); }
+{ // rurki przy trawniku: od strony płyt da się na nie wskoczyć w obu kierunkach, a zeskok i zjazd z końca nie kończą się na trawie
+  const { s: d, start, ride } = probny(W, E, null), DRAG = { trawa: 4 }, R = E.filter((e) => e.place === 'rurka przy trawniku'), dl = (e) => Math.hypot(e.bx - e.ax, e.bz - e.az), suma = R.reduce((q, e) => q + dl(e), 0), plan = MEBLE.rurki.reduce((q, r) => q + r.p.slice(1).reduce((w, b, i) => w + Math.hypot(b[0] - r.p[i][0], b[1] - r.p[i][1]), 0), 0); d.surface = (x, z) => (d.y > 0.12 ? 0 : DRAG[P.at(x, z)] ?? 0);
+  ok('rurki przy trawniku: całe są na liście do ślizgu', suma > plan * 0.97 && R.every((e) => Math.abs(e.y - RURKI.h - RURKI.r) < 0.01), `${suma.toFixed(0)} z ${plan.toFixed(0)} m`);
+  let trawa = 0; for (const e of R) for (let t = 0.1; t < dl(e); t += 0.2) if (P.at(e.ax + ((e.bx - e.ax) * t) / dl(e), e.az + ((e.bz - e.az) * t) / dl(e)) === 'trawa') trawa++; ok('rurki przy trawniku: stoją na płytach', !trawa, `${trawa} miejsc na trawie`);
+  const zle = {}, brak = []; let n = 0, dobre = 0; for (const e of R.filter((q) => dl(q) > 3.2)) for (const sgn of [1, -1]) for (const out of [0.3, 9]) { let jest = false, czysto = false; for (const k of [1, -1]) for (const ang of [10, 16, 24]) for (const v of [4, 5]) for (const part of [0.2, 0.4]) { if (czysto) continue; const q = start(e, k, sgn, ang, v, part); if (!q || P.at(q.x, q.z) === 'trawa') continue; const r = ride(q, v, out); if (!r.grind) continue; jest = true; if (r.bail) zle[r.bail] = (zle[r.bail] ?? 0) + 1; else czysto = true; } n++; if (czysto) dobre++; else brak.push(`${jest ? 'gleba' : 'nie złapana'} ${e.ax.toFixed(0)},${e.az.toFixed(0)} ${sgn > 0 ? '→' : '←'}${out < 1 ? ' zeskok' : ' koniec'}`); }
+  ok('rurki przy trawniku: ślizg i czyste zejście', dobre >= n * 0.85, `${dobre} z ${n} ${JSON.stringify(zle)} ${brak.join('; ')}`);
+}
 { // rysunek: bez złych liczb, nic pod ziemią, trójkąty zwrócone tak jak normalne, wierzchy na wysokości kolizji
   const [m] = palacPlac({ propMaterial: undefined }), g = m.geometry, p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, ix = g.index.array; let nan = 0, dol = 0, odwrotne = 0;
   for (const a of [p, n, c]) for (const v of a) if (!Number.isFinite(v)) nan++; for (let i = 1; i < p.length; i += 3) if (p[i] < 0) dol++;
