@@ -3,7 +3,7 @@ const { hypot, atan2, PI } = Math;
 // Ściana wieży od Alej Jerozolimskich: E wzdłuż elewacji na wschód, N na zewnątrz (na północ).
 const A = [-101.17, 445.19], C = [-72.84, 435.42], L = hypot(C[0] - A[0], C[1] - A[1]), E = [(C[0] - A[0]) / L, (C[1] - A[1]) / L];
 export const N = [E[1], -E[0]], PRAWO = [-E[0], -E[1]]; // PRAWO: w prawo dla kogoś, kto patrzy na ścianę
-export const O = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2], WYSTAJE = 1.0, Y0 = 21.2; // m: wykusz stoi przed elewacją, taras techniczny na szóstym piętrze
+export const O = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2], WYSTAJE = 3.3, Y0 = 21.2; // m: wykusz z pokojami (głębokość GLEB w sciana.js) stoi przed elewacją, taras techniczny na szóstym piętrze
 // Punkt ściany: u w prawo, v w górę od tarasu, d przed szybą → świat.
 export const naScianie = (u, v, d = 0) => [O[0] + PRAWO[0] * u + N[0] * (WYSTAJE + d), Y0 + v, O[1] + PRAWO[1] * u + N[1] * (WYSTAJE + d)];
 export const DO_SCIANY = atan2(-N[1], -N[0]); // kąt postaci patrzącej na ścianę

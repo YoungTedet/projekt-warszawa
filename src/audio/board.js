@@ -25,6 +25,7 @@ export class Board {
     if (type === 'pop') { const p = clamp(d.power ?? 0.5); this.play('pop', (soft ? 0.12 : 0.2) + 0.8 * p, { rate: (s.nollie ? 1.07 : 1) * (0.96 + 0.08 * p), cut: 3500 + 11000 * p }); this.play('thud', 0.16 * p * S.body, { rate: 1.5 }); }
     else if (type === 'flip') this.play('flick', 0.2, { hard: true });
     else if (type === 'touch') this.land(s, d);
+    else if (type === 'rzucona') { this.land({}, { k: 0.38 }); this.play('clatter', 0.16, { delay: 0.05 }); } else if (type === 'wskok') { this.play('thud', 0.3 * S.body, { rate: 1.2 }); this.play('catch', 0.2, { hard: true, rate: 0.85 }); } // deska rzucona pod nogi i stopy na blacie
     else if (type === 'catch') this.play('catch', d.perfect ? 0.5 : 0.36, { hard: true, rate: d.perfect ? 1.08 : 0.94 });
     else if (type === 'grind') this.hitEdge(s.grind, d.swap);
     else if (type === 'kerb') { const g = 0.32 + (d.k ?? 0.3); this.play('kerb', g); if (d.scrape) this.play('stone', 0.3, { hard: true }); else if (!d.stop) this.play('kerb', g * 0.8, { delay: 0.41 / Math.max(1.2, s.v ?? 2) }); } // druga oś chwilę później
