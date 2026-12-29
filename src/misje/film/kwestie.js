@@ -61,6 +61,8 @@ export const PRZERWANE_WYBOR = [O('71', 'Nic, od początku.', { wynik: 'znowu', 
 export const MONTAZ = [
   R('80', 'Mamy trzy ujęcia! Składam to teraz, na kolanie. Potrzebuję tylko tytułu.'),
   { wybor: [O('81', 'Radek kontra Pałac.', { skutek: 't0', dalej: [R('82', 'Mocne. Tylko musi się coś dziać, bo inaczej Pałac wygra.')] }), O('83', 'Spokojna niedziela.', { skutek: 't1', dalej: [R('84', 'Ładne. Pod spokojną jazdę będzie jak znalazł.')] }), O('85', 'Warszawa z chodnika.', { skutek: 't2', dalej: [R('86', 'Klasyka. Pasuje do wszystkiego.')] })] },
+  R('114', 'I muzyka. Bez muzyki to jest monitoring, nie film.'),
+  { wybor: [O('115', 'Punk. Szybko i brudno.', { skutek: 'punk', dalej: [R('116', 'Trzy akordy i do przodu. Do ostrej jazdy idealne.')] }), O('117', 'Spokojny bit, taki do kiwania głową.', { skutek: 'bity', dalej: [R('118', 'O, na luzie. Jak ktoś spokojnie płynie, to siada elegancko.')] }), O('119', 'Bez muzyki. Niech słychać deskę.', { skutek: 'cisza', dalej: [R('120', 'Szanuję. Same kółka i beton.')] })] },
   R('87', 'Dobra, oglądamy.'),
 ];
 export const TYTULY = ['Radek kontra Pałac', 'Spokojna niedziela', 'Warszawa z chodnika'];
@@ -80,5 +82,5 @@ export const KOMENTARZE = {
   sredni: [['mokotow_crew', 'triki spoko, kamera mniej'], ['kasia.w', 'trochę mi się zakręciło w głowie']],
   slaby: [['mokotow_crew', 'fajny chodnik'], ['mama_radka', 'Synku, a gdzie ty tu jesteś?']],
   daleko: ['bartek_bmx', 'podjedź bliżej, potrzebuję lornetki'], blisko: ['bartek_bmx', 'widzę tylko sznurówki'], kadr: ['bartek_bmx', 'kamera szukała go częściej niż ja kluczy'], trzesie: ['bartek_bmx', 'nagrywane w pralce?'], zaslona: ['bartek_bmx', 'najlepsza rola drzewa w tym roku'],
-  wpadka: ['fail_kompilacja', 'oglądam tę glebę ósmy raz'], ostro: ['zuza.na.kolkach', 'ten 360 flip!!'], luz: ['kasia.w', 'włączam to sobie do snu'],
+  wpadka: ['fail_kompilacja', 'oglądam tę glebę ósmy raz'], ostro: ['zuza.na.kolkach', 'wrzuciłam to w pętlę'], luz: ['kasia.w', 'włączam to sobie do snu'],
 };

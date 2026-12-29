@@ -11,6 +11,7 @@ import { Nagranie } from './nagranie.js';
 import { Tasma } from './tasma.js';
 
 const { max, min, hypot, atan, atan2, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ODLICZA = 3.2, KONIEC = 1.1, ZGUBA = 26, NIC = { gest: true, fwd: 0, back: 0, side: 0, crouch: 0 };
+const OSTRE = 800; // tyle linii gry na wysokość wizjera; zapas, bo rybie oko powiększa środek
 const ZAPOWIEDZ = 2.1; // s przed trikiem wizjer mówi, co będzie
 
 export class Filmowanie {
@@ -18,8 +19,10 @@ export class Filmowanie {
   // Ustawia obu na starcie i odlicza. naKoniec({ powod, ...wynik oceny, klip }): powod 'gotowe' | 'gleba' (gracza) | 'jego gleba' | 'zgubiony' | 'przerwane'. klip to obietnica nagrania.
   start({ trasa, styl = 'blisko', bok = 1.6, pomoc = 1, czeka = 7, nazwa = '', opis = '', naKoniec }) {
     const g = this.g, K = g.skate, A = this.aktor; A.ustaw(trasa); this.op = new Operator(A.droga, { styl, bok, pomoc }); this.oc = new Ocena(styl); this.czeka = czeka; /* m: od tej odległości skater zwalnia */ this.naKoniec = naKoniec; this.stan = 'start'; this.t = 0; this.byl = null; this.zagubiony = 0; this.zaslona = false; this.zaslT = 0; this.powod = null; this.trikNr = null;
-    const [x, z, dir] = zaSkaterem(trasa.droga, 2.6, bok * 0.6); g.goTo(x, z); if (!K.active) { K.hop = true; g.toggleBoard(); } K.film = this; g.controls.film = this; K.skater.place(x, z, dir); K.input.reset(); this.op.wyceluj(K.skater, A.cel); g.controls.yaw = this.op.yaw; this.tasma.zeruj(); this.ekran.otworz({ nazwa, opis }); if (!g.controls.locked && navigator.userActivation?.isActive) g.controls.lock();
+    const [x, z, dir] = zaSkaterem(trasa.droga, 2.6, bok * 0.6); g.goTo(x, z); if (!K.active) { K.hop = true; g.toggleBoard(); } K.film = this; g.controls.film = this; g.ostrosc?.(); K.skater.place(x, z, dir); K.input.reset(); this.op.wyceluj(K.skater, A.cel); g.controls.yaw = this.op.yaw; this.tasma.zeruj(); this.ekran.otworz({ nazwa, opis }); if (!g.controls.locked && navigator.userActivation?.isActive) g.controls.lock();
   }
+  // Taśma ma 576 linii, więc w trakcie ujęcia gra nie musi rysować w pełnej ostrości okna. linie: wysokość okna w pikselach obrazu.
+  ostrosc(linie) { return min(1, OSTRE / (this.ekran.kadr().h * linie)); }
   get trwa() { return !!this.stan; }
   // ---------- z sesji deski (src/skate/session.js) ----------
   // Pad, klawisze i mysz → wejście fizyki.
@@ -45,7 +48,7 @@ export class Filmowanie {
   }
   ocen(dt) {
     const A = this.aktor, c = A.cel, k = this.kam; if (!k) return; if ((this.zaslT -= dt) < 0) { this.zaslT = 0.1; this.zaslona = this.zasloniety(k.p, [c.x, c.y + 1, c.z]); } const q = A.trwa, O = this.oc;
-    if (q !== this.trikNr) { if (this.trikNr) { const w = O.skonczTrik(!A.gleba); if (w) { this.ekran.trik(w); this.drga(w.ok ? 0.35 : 0.1, 70); } } this.trikNr = q; if (q) O.zacznijTrik(nazwaTriku(q)); } O.klatka(dt, k, c, this.zaslona);
+    if (q !== this.trikNr) { if (this.trikNr) { const w = O.skonczTrik(!A.gleba); if (w) { this.ekran.trik(w); this.drga(w.petarda ? 0.8 : w.ok ? 0.35 : 0.1, w.petarda ? 160 : 70); } } this.trikNr = q; if (q) O.zacznijTrik(nazwaTriku(q)); } O.klatka(dt, k, c, this.zaslona);
   }
   // Ściana, drzewo albo człowiek między kamerą a skaterem.
   zasloniety(a, b) {
@@ -60,5 +63,5 @@ export class Filmowanie {
   drga(m, ms) { if (this.pad) this.g.controls.pad.rumble(m, m * 0.7, ms); }
   przerwij() { if (this.stan === 'start' || this.stan === 'jazda') this.zakoncz('przerwane', 0.45); }
   zakoncz(powod, po = powod === 'gleba' ? 1.9 : KONIEC) { if (this.stan === 'koniec') return; if (this.trikNr) { const w = this.oc.skonczTrik(!this.aktor.gleba); if (w) this.ekran.trik(w); this.trikNr = null; } this.stan = 'koniec'; this.powod = powod; this.zostalo = po; this.ekran.odliczaj(null); this.ekran.uwaga({ gleba: 'Gleba! Ujęcie do powtórki', zgubiony: 'Skater uciekł', 'jego gleba': 'Leży!' }[powod] ?? null); if (powod === 'gleba') this.ekran.pokazKamere(false); }
-  zamknij() { const K = this.g.skate; this.stan = null; const klip = this.nagranie.stop(); K.film = null; this.g.controls.film = null; this.g.controls.steal = false; this.aktor.schowaj(); this.ekran.zamknij(true); this.naKoniec?.({ powod: this.powod, ...this.oc.wynik(), klip }); }
+  zamknij() { const K = this.g.skate; this.stan = null; const klip = this.nagranie.stop(); K.film = null; this.g.controls.film = null; this.g.ostrosc?.(); this.g.controls.steal = false; this.aktor.schowaj(); this.ekran.zamknij(true); this.naKoniec?.({ powod: this.powod, ...this.oc.wynik(), klip }); }
 }

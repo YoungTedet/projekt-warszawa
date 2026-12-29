@@ -6,7 +6,7 @@ export class Nagranie {
   constructor(mixer = null) { this.mixer = mixer; this.rec = null; this.t = 0; }
   // zrodlo: płótno, które widać w wizjerze.
   start(zrodlo) {
-    this.t = 0; this.kawalki = []; if (!Nagranie.mozna()) return false;
+    this.t = 0; this.zegar = 0; this.od = performance.now(); this.kawalki = []; if (!Nagranie.mozna()) return false;
     try {
       const tory = [...zrodlo.captureStream(FPS).getVideoTracks()];
       if (this.mixer?.ctx?.state === 'running' && this.mixer.end) { this.ucho = this.mixer.ctx.createMediaStreamDestination(); this.mixer.end.connect(this.ucho); tory.push(...this.ucho.stream.getAudioTracks()); }
@@ -14,11 +14,12 @@ export class Nagranie {
     } catch (e) { console.warn('Nagranie:', e.message); this.sprzatnij(); return false; }
   }
   czas(dt) { if (this.rec?.state === 'recording') this.t += dt; }
-  pauza(on) { const r = this.rec; try { if (on && r?.state === 'recording') r.pause(); else if (!on && r?.state === 'paused') r.resume(); } catch { /* bez pauzy film ma tylko dłuższy postój */ } }
+  pauza(on) { const r = this.rec; try { if (on && r?.state === 'recording') { r.pause(); this.zegar += performance.now() - this.od; } else if (!on && r?.state === 'paused') { r.resume(); this.od = performance.now(); } } catch { /* bez pauzy film ma tylko dłuższy postój */ } }
   sprzatnij() { for (const t of this.tory ?? []) t.stop(); this.tory = null; if (this.ucho) { try { this.mixer.end.disconnect(this.ucho); } catch { /* już odłączone */ } this.ucho = null; } this.rec = null; }
-  // Kończy i oddaje { url, typ, czas } albo null, gdy nagranie się nie udało.
+  // skala: ile sekund filmu przypada na sekundę gry; przy wolnych klatkach gra zwalnia, a nagranie nie.
+  // Kończy i oddaje { url, typ, czas, skala } albo null, gdy nagranie się nie udało.
   stop() {
-    const r = this.rec, czas = this.t; if (!r) return Promise.resolve(null); return new Promise((ok) => { let po = false; const koniec = () => { if (po) return; po = true; this.sprzatnij(); const typ = r.mimeType || 'video/mp4', blob = new Blob(this.kawalki, { type: typ }); ok(blob.size > 2000 ? { url: URL.createObjectURL(blob), typ, czas } : null); }; r.onstop = koniec; setTimeout(koniec, 2500); try { r.stop(); } catch { koniec(); } });
+    const r = this.rec, czas = this.t, skala = czas > 0.5 ? (this.zegar + (r?.state === 'paused' ? 0 : performance.now() - this.od)) / 1000 / czas : 1; if (!r) return Promise.resolve(null); return new Promise((ok) => { let po = false; const koniec = () => { if (po) return; po = true; this.sprzatnij(); const typ = r.mimeType || 'video/mp4', blob = new Blob(this.kawalki, { type: typ }); ok(blob.size > 2000 ? { url: URL.createObjectURL(blob), typ, czas, skala } : null); }; r.onstop = koniec; setTimeout(koniec, 2500); try { r.stop(); } catch { koniec(); } });
   }
 }
 export const zwolnij = (klip) => { if (klip?.url) URL.revokeObjectURL(klip.url); };

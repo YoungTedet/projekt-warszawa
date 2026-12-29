@@ -15,6 +15,7 @@ export function kadr(kam, o) {
   const a = rzut(kam, [o.x, o.y - 0.05, o.z]), b = rzut(kam, [o.x, o.y + (o.h ?? WZROST), o.z]), m = rzut(kam, [o.x, o.y + (o.h ?? WZROST) * 0.52, o.z]); if (m.z < 0.35) return { w: 0, x: Math.sign(m.x) || 1, y: 0, h: 0, z: m.z };
   const h = abs(b.y - a.y) / 2, gora = min(1, max(a.y, b.y)), dol = max(-1, min(a.y, b.y)), pion = clamp((gora - dol) / max(0.02, 2 * h)), pol = max(0.05, (h * 0.42) / ASPEKT), bok = clamp((1 + pol - abs(m.x)) / (2 * pol)); return { w: clamp(max(pion, min(1, (gora - dol) / 1.7)) * bok), x: m.x, y: m.y, h, z: m.z };
 }
+export const PETARDA = 0.86; // trik złapany prawie idealnie: osobny napis i więcej wyświetleń
 export class Ocena {
   constructor(styl = 'blisko') { this.styl = STYLE[styl]; this.t = 0; this.suma = 0; this.q = 0; this.zywa = 0; this.drzy = 0; this.om = [0, 0]; this.byl = null; this.triki = []; this.trik = null; this.slad = []; this.minus = { daleko: 0, blisko: 0, kadr: 0, trzesie: 0, zaslona: 0 }; this.powod = null; }
   // Klatka nagrania. zaslona: coś stoi między kamerą a skaterem. Zwraca ocenę chwili 0–1.
@@ -29,7 +30,7 @@ export class Ocena {
   }
   zacznijTrik(nazwa) { if (!this.trik) this.trik = { nazwa, od: this.t, t: 0, suma: 0, widac: 0 }; }
   // Kończy trik i mówi, czy jest na filmie: { nazwa, q, ok, od, do }.
-  skonczTrik(ladowanie = true) { const T = this.trik; if (!T) return null; this.trik = null; const q = T.t ? T.suma / T.t : 0, w = { nazwa: T.nazwa, q, ok: q >= TRIK_OK && T.widac / max(0.01, T.t) >= WIDAC_OK, od: T.od, do: this.t, gleba: !ladowanie }; this.triki.push(w); return w; }
+  skonczTrik(ladowanie = true) { const T = this.trik; if (!T) return null; this.trik = null; const q = T.t ? T.suma / T.t : 0, w = { nazwa: T.nazwa, q, ok: q >= TRIK_OK && T.widac / max(0.01, T.t) >= WIDAC_OK, petarda: ladowanie && q >= PETARDA, od: T.od, do: this.t, gleba: !ladowanie }; this.triki.push(w); return w; }
   // Podsumowanie ujęcia: ocena 0–100 (triki ważą tyle co cała reszta), nagrane triki i to, co najbardziej popsuło obraz.
-  wynik() { const srednia = this.t ? this.suma / this.t : 0, l = this.triki, tr = l.length ? l.reduce((n, q) => n + (q.ok ? 0.35 + 0.65 * q.q : q.q * 0.5), 0) / l.length : srednia, [wada, ile] = Object.entries(this.minus).sort((a, b) => b[1] - a[1])[0]; return { ocena: round(100 * clamp((0.5 * srednia + 0.5 * tr) * 1.08)), triki: l, nagrane: l.filter((q) => q.ok).length, czas: this.t, slad: this.slad, wada: ile / max(0.1, this.t) > 0.08 ? wada : null }; }
+  wynik() { const srednia = this.t ? this.suma / this.t : 0, l = this.triki, tr = l.length ? l.reduce((n, q) => n + (q.ok ? 0.35 + 0.65 * q.q : q.q * 0.5), 0) / l.length : srednia, [wada, ile] = Object.entries(this.minus).sort((a, b) => b[1] - a[1])[0]; return { ocena: round(100 * clamp((0.5 * srednia + 0.5 * tr) * 1.08)), triki: l, nagrane: l.filter((q) => q.ok).length, petardy: l.filter((q) => q.petarda).length, czas: this.t, slad: this.slad, wada: ile / max(0.1, this.t) > 0.08 ? wada : null }; }
 }

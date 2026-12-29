@@ -18,6 +18,9 @@ export const UJECIA = [
     luz: { droga: lawy, tempo: 5, triki: [{ s: 15, co: 'kick' }, { s: 50.5, co: 'slizg', na: L(9, 0), zejdz: 4 }, { s: 67.5, co: 'slizg', na: L(26, 0.3), zejdz: 7 }] },
     ostro: { droga: lawy, tempo: 5.6, triki: [{ s: 15, co: 'tre' }, { s: 50.5, co: 'slizg', na: L(9, 0), flip: 'kick', zejdz: 4 }, { s: 67.5, co: 'slizg', na: L(26, 0.3), poprzek: 1, zejdz: 7, flip2: 'kick' }] } },
 ];
+// Kolejne kręcenie ma inne triki: płaskie są losowane bez powtórek w jednym ujęciu, ślizgi i manuale zostają. los: funkcja 0–1.
+export const PLASKIE = { luz: ['ollie', 'kick', 'shove', 'heel'], ostro: ['kick', 'heel', 'hard', 'tre'] };
+export function odmien(T, wersja, los = Math.random) { const l = [...PLASKIE[wersja]]; return { ...T, triki: T.triki.map((q) => (PLASKIE.luz.includes(q.co) || PLASKIE.ostro.includes(q.co) ? { ...q, co: l.splice(Math.floor(los() * l.length), 1)[0] ?? q.co } : q)) }; }
 export const START = { x: murek[0][0], z: murek[0][1] }; // tu czeka skater i tu stoi znak zapytania na mapach
 // Gdzie na starcie ujęcia stoi kamerzysta: `za` metrów za skaterem i `bok` w prawo; kierunek jak w fizyce deski.
 export function zaSkaterem(droga, za = 2.6, bok = 0.9) { const [a, b] = droga, L = Math.hypot(b[0] - a[0], b[1] - a[1]), f = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [a[0] - f[0] * za - f[1] * bok, a[1] - f[1] * za + f[0] * bok, atan2(-f[0], -f[1])]; }

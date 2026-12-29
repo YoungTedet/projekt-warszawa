@@ -13,7 +13,9 @@ import { kameraModel } from './kamera-model.js';
 import { Aktor } from './aktor.js';
 import { Filmowanie } from './filmowanie.js';
 import { zwolnij, zapiszNaDysk } from './nagranie.js';
-import { START, UJECIA, koniecUjecia, startFilmu } from './miejsce.js';
+import { montaz } from './montaz.js';
+import { Muzyka } from './muzyka.js';
+import { START, UJECIA, odmien, koniecUjecia, startFilmu } from './miejsce.js';
 import { wyplata } from './wyplata.js';
 import * as K from './kwestie.js';
 
@@ -21,10 +23,10 @@ const { hypot, atan2, max, min, random } = Math, WCZYTAJ = 95, WIDAC = 120, SLYC
 
 export class Film extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'film', { R: K.IMIE.R }, { stan: 'nowa', rekord: 0, zarobil: 0 }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.ef = new EkranFilmu(g.hud.root); this.wolaT = 3; this.mowiDo = 0; this.nrW = 0; this.trwaPlan = false; this.potem = null; this.zeruj();
+    super(g, 'film', { R: K.IMIE.R }, { stan: 'nowa', rekord: 0, zarobil: 0 }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.ef = new EkranFilmu(g.hud.root); this.muzyka = new Muzyka(g.sound.mixer); this.wolaT = 3; this.mowiDo = 0; this.nrW = 0; this.trwaPlan = false; this.potem = null; this.zeruj();
     const r = 0.27; this.bryla = { id: 'Radek', y0: 0, y1: 1.8, rings: [[[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [START.x + a, START.z + b])], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(START.x, START.z, 0.6); this.znak();
   }
-  zeruj() { this.nr = 0; this.ujecia?.forEach((u) => zwolnij(u.klip)); this.ujecia = []; this.jak = { wersja: 'luz', styl: 'blisko', tytul: 2, wpadka: false, sciema: null, extra: false }; this.pomoc = 1; this.klamal = false; this.glebaByla = false; }
+  zeruj() { this.nr = 0; this.ujecia?.forEach((u) => zwolnij(u.klip)); this.ujecia = []; this.jak = { wersja: 'luz', styl: 'blisko', tytul: 2, wpadka: false, sciema: null, extra: false, muzyka: 'cisza' }; this.trasy = null; this.pomoc = 1; this.klamal = false; this.glebaByla = false; }
   get wToku() { return this.trwaPlan; }
   get zalatwione() { return this.zapis.stan === 'zrobione'; }
   cel() { return null; } // w trakcie ujęcia minimapa jest schowana, a poza nim nic nie czeka w innym miejscu
@@ -56,8 +58,8 @@ export class Film extends Scena {
   scenaZ(gen, x, z, stoi) { const a = atan2(stoi[1] - z, stoi[0] - x); this.stoiR(x, z, a); this.R.robi('listen', 0); this.widokZOczu = null; return this.zacznij(gen, { z: this.R, stoi, deska: { x: stoi[0] - Math.sin(a) * 0.7, z: stoi[1] + Math.cos(a) * 0.7, dir: a } }); }
   ruch(dt) { this.R.krok(dt); this.R.naScene(this.grupa); }
   // Co wynika ze słów Oskara.
-  skutek(s) { const J = this.jak; if (s === 'ostro' || s === 'luz') J.wersja = s; else if (s === 'blisko' || s === 'szeroko') J.styl = s; else if (/^t\d$/.test(s)) J.tytul = Number(s[1]); else if (s === 'wpadka') J.wpadka = true; else if (s === 'kasuje') J.extra = true; else if (s === 'szczery') this.pomoc = 1.5; else if (s === 'sciema') this.klamal = true; else if (s === 'przeprosil' || s === 'styl') J.sciema = s; else if (s === 'sztuka') this.znajomi = true; }
-  poScenie() { const f = this.potem; this.potem = null; if (f) f(); else { this.trwaPlan = false; this.ef.zamknij(); this.widacR(true); } }
+  skutek(s) { const J = this.jak; if (s === 'ostro' || s === 'luz') J.wersja = s; else if (s === 'blisko' || s === 'szeroko') J.styl = s; else if (/^t\d$/.test(s)) J.tytul = Number(s[1]); else if (s === 'punk' || s === 'bity' || s === 'cisza') J.muzyka = s; else if (s === 'wpadka') J.wpadka = true; else if (s === 'kasuje') J.extra = true; else if (s === 'szczery') this.pomoc = 1.5; else if (s === 'sciema') this.klamal = true; else if (s === 'przeprosil' || s === 'styl') J.sciema = s; else if (s === 'sztuka') this.znajomi = true; }
+  poScenie() { this.muzyka.stop(); this.ef.naStol(null); const f = this.potem; this.potem = null; if (f) f(); else { this.trwaPlan = false; this.ef.zamknij(); this.widacR(true); } }
   // Ciemny ekran zostaje między sceną a ujęciem.
   *doUjecia() { yield* this.mrok(1); this.ef.zamknij(true); this.potem = () => this.ujecie(); }
 
@@ -68,7 +70,7 @@ export class Film extends Scena {
     yield* this.rozmowa(K.RYZYKO); yield* this.rozmowa(K.STYL); yield* this.rozmowa(K.START); this.trwaPlan = true; yield* this.doUjecia();
   }
   ujecie() {
-    const U = UJECIA[this.nr], J = this.jak; let T = U[J.wersja]; this.widacR(false);
+    const U = UJECIA[this.nr], J = this.jak; this.trasy ??= UJECIA.map((q) => (this.zalatwione ? odmien(q[J.wersja], J.wersja) : q[J.wersja])); let T = this.trasy[this.nr]; this.widacR(false);
     // Na ostro Radek raz w trakcie filmu może się przewrócić na ostatnim triku; dobrze sfilmowana gleba też jest coś warta.
     if (J.wersja === 'ostro' && !this.glebaByla && this.nr > 0 && random() < (this.nr === 1 ? 0.4 : 0.7)) { this.glebaByla = true; T = { ...T, triki: T.triki.map((q, i) => (i === T.triki.length - 1 && q.co !== 'slizg' ? { ...q, gleba: true } : i === 0 && T.triki.at(-1).co === 'slizg' ? { ...q, gleba: true } : q)) }; }
     this.F.start({ trasa: T, styl: J.styl, bok: U.bok, pomoc: this.pomoc, czeka: this.pomoc > 1 ? 5 : 7, nazwa: `Ujęcie ${this.nr + 1} z ${UJECIA.length}: ${U.nazwa}`, opis: J.styl === 'blisko' ? 'Z bliska: skater ma wypełniać kadr' : 'Szeroko: cała postać i kawałek miasta', naKoniec: (w) => this.poUjeciu(U, w) });
@@ -84,7 +86,7 @@ export class Film extends Scena {
   *wywalil(w) { yield* this.wstep(); const g = w.triki.find((q) => q.gleba); yield* this.rozmowa(g?.ok ? K.WYWALIL : K.POZA_KADREM); yield* this.doUjecia(); }
   // Po ujęciu: karta z oceną, a gracz decyduje, czy zostaje, czy powtórka, i czy mówi prawdę.
   *pokaz(U, w) {
-    yield* this.wstep(); yield* this.rozmowa([K.PO[this.nr]]); this.ef.kino(true); this.ef.wynik(w, U.nazwa); this.ef.planszaTekst(null); for (let t = 0; !w.klip?.url && w.klip !== null && t < 2.6; ) t += yield; const u = { nazwa: U.nazwa, klip: w.klip?.url ? w.klip : null, slad: w.slad, triki: w.triki, czas: w.czas, ocena: w.ocena, wada: w.wada }; this.ef.pusc(u);
+    yield* this.wstep(); yield* this.rozmowa([K.PO[this.nr]]); this.ef.kino(true); this.ef.wynik(w, U.nazwa); this.ef.planszaTekst(null); for (let t = 0; !w.klip?.url && w.klip !== null && t < 2.6; ) t += yield; const u = { nazwa: U.nazwa, klip: w.klip?.url ? w.klip : null, slad: w.slad, triki: w.triki, czas: w.czas, ocena: w.ocena, wada: w.wada, petardy: w.petardy }; this.ef.pusc(u);
     const co = yield* this.rozmowaZFilmem([{ wybor: w.ocena >= DOBRE ? K.DOBRZE : K.SLABO }]); this.ef.kino(false); const stare = this.ujecia[this.nr]; if (!stare || u.ocena >= stare.ocena) { zwolnij(stare?.klip); this.ujecia[this.nr] = u; } else zwolnij(u.klip); // zostaje lepsza wersja
     if (co === 'znowu') { this.klamal = false; return yield* this.doUjecia(); } this.pomoc = 1; this.nr++; if (this.nr < UJECIA.length) return yield* this.doUjecia(); yield* this.premiera();
   }
@@ -92,9 +94,10 @@ export class Film extends Scena {
   *rozmowaZFilmem(l) { const r = this.rozmowa(l); let q = r.next(); while (!q.done) { const dt = yield; if (this.ef.u && this.ef.graj(dt)) this.ef.pusc(this.ef.u); q = r.next(dt); } return q.value; }
 
   *premiera() {
-    const J = this.jak, l = this.ujecia; yield* this.rozmowa(K.MONTAZ); this.ekran.wybor(null); this.ef.kino(true, true); this.ef.znaki.replaceChildren(); this.ef.planszaTekst(K.TYTULY[J.tytul], 'Zdjęcia: Oskar'); yield* this.czekaj(2.2);
-    for (const u of l) { this.ef.pusc(u); yield; for (;;) { const dt = yield; this.ekran.dalej(this.dalejNapis().replace('dalej', 'następne ujęcie')); if (this.ef.graj(dt) || this.we.a || this.mysz.klik) break; } } this.ekran.dalej(null); this.ef.kino(false); yield* this.czekaj(0.3);
-    const srednia = l.reduce((n, u) => n + u.ocena, 0) / l.length; if (this.klamal && srednia < DOBRE) yield* this.rozmowa(K.SCIEMA_WYSZLA); const W = wyplata(l.map((u) => u.ocena), J); yield* this.rozmowa(K.OCENY[W.poziom]);
+    const J = this.jak, l = this.ujecia; yield* this.rozmowa(K.MONTAZ); this.muzyka.graj(J.muzyka); this.ekran.wybor(null); this.ef.kino(true, true); this.ef.znaki.replaceChildren(); this.ef.planszaTekst(K.TYTULY[J.tytul], 'Zdjęcia: Oskar'); yield* this.czekaj(2.2);
+    // Zmontowany film: cięcia na triki, a na końcu najlepszy moment w zwolnionym tempie.
+    this.ef.naStol(l); for (const c of montaz(l)) { this.muzyka.przytlum(!!c.powtorka); this.ef.ciecie(c); yield; for (;;) { const dt = yield; this.muzyka.krok(); this.ekran.dalej(this.dalejNapis().replace('dalej', 'przewiń')); if (this.ef.grajCiecie(dt) || this.we.a || this.mysz.klik) break; } } this.ekran.dalej(null); this.muzyka.stop(); this.ef.naStol(null); this.ef.kino(false); yield* this.czekaj(0.3);
+    const srednia = l.reduce((n, u) => n + u.ocena, 0) / l.length; if (this.klamal && srednia < DOBRE) yield* this.rozmowa(K.SCIEMA_WYSZLA); const W = wyplata(l.map((u) => u.ocena), { ...J, petardy: l.reduce((n, u) => n + (u.petardy ?? 0), 0) }); yield* this.rozmowa(K.OCENY[W.poziom]);
     // Licznik wyświetleń i komentarze.
     const Q = K.KOMENTARZE, wada = l.filter((u) => u.wada).sort((a, b) => a.ocena - b.ocena)[0]?.wada, kom = [...Q[W.poziom], ...(J.wpadka ? [Q.wpadka] : []), ...(W.poziom !== 'swietny' && wada ? [Q[wada]] : W.ocena >= DOBRE ? [Q[J.wersja]] : [])].slice(0, 4); this.ef.kino(true); this.ef.strona(K.TYTULY[J.tytul]); this.ef.pusc(l.reduce((a, b) => (b.ocena > a.ocena ? b : a))); const ile = 5.5; let nk = 0;
     for (let t = 0; t < ile; ) { const dt = yield; t += dt; const k = min(1, t / ile); this.ef.ile(W.wysw * (1 - (1 - k) ** 3)); if (this.ef.graj(dt)) this.ef.pusc(this.ef.u); if (nk < kom.length && t > 0.9 + nk * 1.1) this.ef.komentarz(...kom[nk++]); if (this.we.a || this.mysz.klik) t = max(t, ile - 0.01); } while (nk < kom.length) this.ef.komentarz(...kom[nk++]); this.ef.ile(W.wysw);
