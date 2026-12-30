@@ -9,7 +9,6 @@ import { STALI, OSOBY } from '../src/people/obsada.js';
 import { chwyty, ziarno, wOkno, DROGI } from '../src/misje/mariola/sciana.js';
 import { Wspinaczka, KONCZYNY } from '../src/misje/mariola/wspinaczka.js';
 import { Szafa } from '../src/misje/mariola/winda.js';
-import { Zagadywanie, KRYJOWKI } from '../src/misje/mariola/ochrona.js';
 import { Pietro } from '../src/misje/mariola/pietro.js';
 import { Gonitwa } from '../src/misje/mariola/gonitwa.js';
 import { Wozek, trasa, naTrasie } from '../src/misje/mariola/wozek.js';
@@ -19,11 +18,6 @@ let zle = 0; const ok = (co, w, info = '') => { console.log(w ? 'OK  ' : 'BŁĄD
 
 // ---------- winda ----------
 { const r = []; let b = 0; for (let i = 0; i < 300; i++) { const S = new Szafa(ziarno(i)); let n = 0; while (!S.gotowe && n < 40 && S.pomoz()) n++; if (!S.gotowe || S.alarm) b++; r.push(n); } ok('każda szafa ma rozwiązanie, a alarm milczy', !b, `kostek do obrócenia ${min(...r)}–${max(...r)}`); }
-
-// ---------- Zenon: `um` = jak często gracz trafia w temat, `reak` = refleks w sekundach ----------
-const zenon = (s, um, reak, trudniej = 0) => { const r = ziarno(s), Z = new Zagadywanie({ los: r, trudniej }); let t = 0, o = 6, zar = 0; while (!Z.koniec && t < 400) { t += 0.05; if ((o -= 0.05) < 0) { o = 12.5; Z.odpowiedz(r() < um ? 'trafia' : r() < 0.5 ? 'obok' : 'zle'); } zar = Z.stan === 'slucha' ? 0 : zar + 0.05; const cel = KRYJOWKI[Z.i + 1] ?? 0; Z.krok(0.05, zar < reak ? (Z.stan === 'slucha' && Z.uwaga > 0.2) || Z.biegnie : abs(cel - Z.r) < 1.6 && Z.biegnie); } return [Z.koniec === 'przeszedl', Z.wpadki, t]; };
-{ const g = (um, re, tr) => { const l = []; for (let s = 0; s < 120; s++) l.push(zenon(s, um, re, tr)); return [sr(l.map((q) => +q[0])), sr(l.map((q) => q[2]))]; }, a = g(0.9, 0.35), b = g(0.6, 0.45, 2); ok('Zenon: dobry rozmówca przeprowadza BTN-a w minutę', a[0] === 1 && a[1] < 70, `${a[1].toFixed(0)} s`); ok('Zenon: przeciętny też, nawet gdy Zenon jest już czujny', b[0] > 0.95 && b[1] > a[1], `${b[1].toFixed(0)} s`);
-  let wp = 0; for (let s = 0; s < 60; s++) { const Z = new Zagadywanie({ los: ziarno(s) }); for (let t = 0; t < 200 && !Z.koniec; t += 0.05) Z.krok(0.05, t % 9 > 4); if (Z.koniec !== 'przeszedl' || Z.wpadki) wp++; } ok('Zenon: puszczanie BTN-a na ślepo się mści', wp > 30, `${wp} z 60`); }
 
 // ---------- ściana ----------
 const wspin = (seed, wolno, droga) => {
@@ -60,6 +54,6 @@ const jedz = (s, um) => { const T = trasa(ziarno(s)), w = new Wozek({ T }); whil
 // ---------- miejsce ----------
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), w = CollisionWorld.fromCity(city);
 { const m = { BTN: P.BTN_CZEKA, 'rozmowa z BTN-em': P.ROZMOWA_B, Zenon: P.ZENON, 'rozmowa z Zenonem': P.ROZMOWA_Z, wyjście: P.WYJSCIE, ...Object.fromEntries(P.ZASLONY.map((r, i) => [`wózek ${i}`, [P.F_ZASLONY, r]])), ...Object.fromEntries(Object.entries(P.FINAL).map(([k, v]) => [`finał ${k}`, v])) }, l = [...Object.entries(m).map(([k, v]) => [k, ...P.zWejscia(...v)]), ['drzwi', ...P.DRZWI_G], ['lornetka', ...P.LORNETKA], ['start', ...P.startMariola().slice(0, 2)]], bad = l.filter(([, x, z]) => w.hits(x, z, 0, 0.28, 1.7)); ok('miejsca przed hotelem są wolne', !bad.length, bad.map((q) => q[0]).join(', '));
-  const bieg = []; for (let r = KRYJOWKI.at(-1); r <= KRYJOWKI[0]; r += 0.25) if (w.hits(...P.zWejscia(P.F_BIEG, r), 0, 0.2, 1.7)) bieg.push(r); ok('BTN ma wolną drogę między kryjówkami', !bieg.length, bieg.join(' ')); const F = Object.values(P.FINAL); let d = 9; F.forEach((a, i) => F.forEach((b, j) => { if (i < j) d = min(d, hypot(a[0] - b[0], a[1] - b[1])); })); ok('w finale nikt nie wchodzi na drugiego', d > 0.7, `najbliżej ${d.toFixed(2)} m`);
+  const F = Object.values(P.FINAL); let d = 9; F.forEach((a, i) => F.forEach((b, j) => { if (i < j) d = min(d, hypot(a[0] - b[0], a[1] - b[1])); })); ok('w finale nikt nie wchodzi na drugiego', d > 0.7, `najbliżej ${d.toFixed(2)} m`);
   const dach = Object.entries(P.DACH).filter(([, [x, z]]) => abs(w.floor(x, z, P.DACH_Y + 0.3) - P.DACH_Y) > 0.15); ok('na dachu wszyscy stoją na dachu', !dach.length, dach.map(([k, [x, z]]) => `${k} ${w.floor(x, z, P.DACH_Y + 0.3).toFixed(2)}`).join(', ')); ok('każda osoba misji jest w obsadzie', ['btn', 'zenon', 'bozena', 'janusz', 'wrona', 'dariusz', 'gosc', 'spacerowiczka', 'stefan', 'mirek'].every((k) => OSOBY.some((q) => q.id === STALI[k]))); }
 console.log(zle ? `błędów: ${zle}` : 'wszystko w porządku'); process.exit(zle ? 1 : 0);

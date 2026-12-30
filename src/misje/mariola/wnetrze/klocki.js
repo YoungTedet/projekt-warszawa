@@ -50,7 +50,7 @@ export class Budowa {
       const t = new THREE.CanvasTexture(pl); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = sw ? new THREE.MeshBasicMaterial({ map: t, vertexColors: true }) : wypieczone(new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.6 })); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; const o = new THREE.Mesh(mergeGeometries(l), m); o.name = `${this.nazwa}: wydruki${sw}`; if (!sw) o.userData.wypiek = true; this.G.add(o); }
     return this;
   }
-  dodaj(l, mat, nazwa, G = this.G) { const o = new THREE.Mesh(l.length > 1 ? mergeGeometries(l) : l[0], this.H.mat.get(mat)); o.name = nazwa; if (mat !== 'swieci') o.userData.wypiek = true; if (mat === 'szklo') o.renderOrder = 5; G.add(o); return o; }
+  dodaj(l, mat, nazwa, G = this.G) { const o = new THREE.Mesh(l.length > 1 ? mergeGeometries(l) : l[0], this.H.mat.get(mat)); o.name = nazwa; if (mat !== 'swieci' && mat !== 'awaria') o.userData.wypiek = true; if (mat === 'szklo') o.renderOrder = 5; G.add(o); return o; }
   // Rzecz ruchoma: osobna grupa ze światłem wziętym z pomiaru w miejscu, gdzie stoi.
   ruchome(nazwa, f) { const byla = this.grupa, l = (this.grupa = []); f(); this.grupa = byla; const G = new THREE.Group(), M = new Map(); G.name = nazwa; for (const [m, g] of l) (M.get(m) ?? M.set(m, []).get(m)).push(g); for (const [m, q] of M) { const o = this.dodaj(q, m, `${nazwa}: ${m}`, G); o.userData.wypiek = false; o.userData.zywe = m !== 'swieci'; } G.userData.plan = this.nazwa; this.zywe.push(G); return G; }
 }

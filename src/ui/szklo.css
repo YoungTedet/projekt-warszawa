@@ -3,4 +3,4 @@
 #hud.szklane :is(kbd, .wybor em, .wybor .tu, .mowa i) { text-shadow: none; }
 #hud.szklane .misja .odp button:is(:hover, .tu) { background: #fff; }
 #hud.szklane .misja.kino::before { opacity: .45; }
-#hud.szklane .mariola :is(.zegar:not(.zle), .oko:not(.zle, .uwaga), .zenon:not(.zle, .uwaga), .tu-co) { background: none; text-shadow: 0 0 6px #0006, 0 1px 1px #0005; }
+#hud.szklane .mariola :is(.zegar:not(.zle), .oko:not(.zle, .uwaga), .tu-co) { background: none; text-shadow: 0 0 6px #0006, 0 1px 1px #0005; }

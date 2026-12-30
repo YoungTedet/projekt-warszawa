@@ -2,7 +2,7 @@
 // zapis.policja = ile sekund zostało (null: jeszcze nikt nie zadzwonił). Zegar stoi podczas rozmów, a tyka na ścianie, na piętrze i w radiowęźle.
 const { max, min, floor } = Math;
 export const PODSTAWA = 330;
-export const ILE = (z) => PODSTAWA + (z.alarmy ? -min(3, z.alarmy) * 25 : 60) - min(3, z.zlapani ?? 0) * 15 + min(5, z.lubi ?? 0) * 12 - min(4, z.wpadki ?? 0) * 15 + (z.recepcja === 'serwis' ? 20 : 0) - (z.recepcja === 'kontrola' ? 20 : 0);
+export const ILE = (z) => PODSTAWA + (z.alarmy ? -min(3, z.alarmy) * 25 : 60) - min(3, z.zlapani ?? 0) * 15 + min(5, z.lubi ?? 0) * 12 + (z.recepcja === 'serwis' ? 20 : 0) - (z.recepcja === 'kontrola' ? 20 : 0);
 export class Policja {
   constructor(zapis) { this.t = zapis.policja ?? null; this.jest = this.t !== null && this.t <= 0; }
   dzwonia(zapis) { if (this.t !== null) return false; this.t = max(90, ILE(zapis)); return true; }

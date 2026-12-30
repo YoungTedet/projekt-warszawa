@@ -13,8 +13,8 @@ export const zWejscia = (f, r) => [DRZWI[0] + WEJSCIE_N[0] * f - WEJSCIE_N[1] * 
 export const przodem = (a, b) => atan2(b[1] - a[1], b[0] - a[0]); // kąt postaci z a do b
 export const yaw = (a, b) => ((atan2(b[0] - a[0], a[1] - b[1]) * 180) / PI + 360) % 360; // kompas
 // ---------- ustawienie misji ----------
-// Przed wejściem: [f, r]. Kryjówki BTN-a są w ochrona.js; przy filarach stoi filar, przy pozostałych wózek bagażowy.
-export const BTN_CZEKA = [17, -6.4], ROZMOWA_B = [18.6, -5.2], ZENON = [11, 0], ROZMOWA_Z = [13.2, 0], ZASLONY = [11.4, 3.8, -4], F_ZASLONY = 7.35, F_BIEG = 8.1, F_KRYJE = 6.25, WYJSCIE = [9.6, -2.4];
+// Przed wejściem: [f, r]. ZASLONY: wózki bagażowe pod filarami.
+export const BTN_CZEKA = [17, -6.4], ROZMOWA_B = [18.6, -5.2], ZENON = [11, 0], ROZMOWA_Z = [13.2, 0], ZASLONY = [11.4, 3.8, -4], F_ZASLONY = 7.35, WYJSCIE = [9.6, -2.4];
 export const DRZWI_G = zWejscia(8.6, 2.6); // tu podpowiedź „wejdź”: przed drzwiami, poza podcieniem
 export const LORNETKA = [-113.1, 364.7]; // chodnik po drugiej stronie Alej, stąd widać całą ścianę
 export const DACH_Y = 140; const wgl = (d, bok = 0) => [O[0] - N[0] * d + PRAWO[0] * bok, O[1] - N[1] * d + PRAWO[1] * bok];
