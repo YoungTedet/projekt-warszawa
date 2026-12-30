@@ -8,7 +8,7 @@ import { DRAG } from './opor.js';
 import { Kerbs } from './kerbs.js';
 import { stand } from './stand.js';
 import { mount, canReach } from './parked.js';
-import { przed, daleko, kiedy } from './wskok.js';
+import { przed, daleko } from './wskok.js';
 import { SkateInput } from './input.js';
 import { Plytki } from './plytki.js';
 import { SkateCam, trunks } from './camera.js';
@@ -66,7 +66,7 @@ export class SkateSession {
   // pieszo: { legs, stride, me, run } gracza na nogach; z nich deska wchodzi pod stopy płynnie (wskok.js).
   enter(x, z, yaw, y = 0, flying = false, pieszo = null) {
     if (flying) { const f = this.world.floor(x, z, y); y = y - f < 4 ? f : 0; }
-    const held = this.carry.on, reka = held ? Object.assign(new Carry(), this.carry) : null; this.carry.stop(); const B = this.parked, again = this.again && this.mark, p0 = again ? { x: this.mark[0], z: this.mark[1], dir: this.mark[2], y: this.mark[3], near: false } : B ? mount(this.world, { x, z, y }, B, yaw) : { ...stand(this.world, x, z, y), dir: yaw, near: false }, plynnie = pieszo && !again && !this.hop && Math.hypot(p0.x - x, p0.z - z) < (p0.near ? 4 : 0.6), p = plynnie && !p0.near ? { ...p0, ...przed(this.world, p0, p0.dir, daleko(Math.max(pieszo.run, 0.7 * Math.hypot(pieszo.me.vx, pieszo.me.vz)), kiedy(pieszo.stride, this.set.goofy ? 'R' : 'L', Math.hypot(pieszo.me.vx, pieszo.me.vz), 0, held)), stand) } : p0;
+    const held = this.carry.on, reka = held ? Object.assign(new Carry(), this.carry) : null; this.carry.stop(); const B = this.parked, again = this.again && this.mark, p0 = again ? { x: this.mark[0], z: this.mark[1], dir: this.mark[2], y: this.mark[3], near: false } : B ? mount(this.world, { x, z, y }, B, yaw) : { ...stand(this.world, x, z, y), dir: yaw, near: false }, plynnie = pieszo && !again && !this.hop && Math.hypot(p0.x - x, p0.z - z) < (p0.near ? 4 : 0.6), p = plynnie && !p0.near ? { ...p0, ...przed(this.world, p0, p0.dir, daleko(Math.max(pieszo.run, 0.7 * Math.hypot(pieszo.me.vx, pieszo.me.vz))), stand) } : p0;
     this.far = !!again || !!this.hop; this.again = this.hop = false; this.parked = null; this.ui.foot(null); if (!again && !(B?.fell && this.mark)) this.mark = [p.x, p.z, p.dir, p.y]; // po glebie znacznik zostaje; far: skok na inne miejsce, bez przejazdu kamery
     this.active = true; this.skater.place(p.x, p.z, p.dir, p.y); this.rider.mount(this.skater, p.near ? B : null, plynnie ? { world: this.world, ...pieszo, run: Math.min(5.5, pieszo.run), carry: reka } : null); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.oczy.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
   }

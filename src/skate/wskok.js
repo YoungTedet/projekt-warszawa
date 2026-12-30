@@ -1,4 +1,4 @@
-// Wejście na deskę z marszu, biegu i postoju: gracz rzuca deskę przed siebie i wskakuje na nią, najpierw przednią stopą.
+// Wejście na deskę z marszu, biegu i postoju: gracz bierze zamach ręką za siebie, rzuca deskę od tyłu do przodu, pod nogi, i wskakuje na nią, najpierw przednią stopą.
 // Do chwili wskoku nogi prowadzi zwykły chód (kopia player/legs.js), więc stopa podporowa stoi na ziemi, a potem ciało po kawałku przejmuje jazda z rider.js. Bez three.js, więc sprawdza to tester.
 import { solve, ROW, J, add, sub, mul, dot, cross, norm, app, ry } from '../people/rig.js';
 import { Legs } from '../player/legs.js';
@@ -7,19 +7,26 @@ import { Carry, read, v3, m3, turn } from './carry.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), hyp = Math.hypot;
 export const WSKOK = {
-  first: 0.52, last: 1, // s: najwcześniej i najpóźniej przednia stopa staje na desce; w tym oknie czeka na swój krok
-  land: 0.09, fly: 0.38, // s: o tyle wcześniej deska leży na kółkach; ile trwa rzut razem z zamachem
-  fwd: 0.75, // część rzutu, w której deska obróci się do poziomu
-  let: 0.34, // część rzutu, po której dłoń puszcza deskę
+  first: 0.77, last: 1.1, // s: najwcześniej i najpóźniej przednia stopa staje na desce; w tym oknie czeka na swój krok
+  land: 0.13, fly: 0.64, // s: o tyle wcześniej deska leży na kółkach; ile trwa rzut razem z zamachem
+  zamach: 0.27, let: 0.67, // części rzutu: do kiedy ręka idzie za siebie i kiedy, już z przodu, puszcza deskę
+  luk: 0.05, // m: o tyle ręka schodzi niżej w połowie wymachu
+  tyl: [-0.32, 0, 0.03], przod: [0.22, -0.1, -0.01], // m: dłoń na końcu zamachu i przy puszczeniu, względem niesienia (przód, góra, prawo)
+  kat: [0.8, 1.12, 1.41], // rad: pochylenie deski na końcu zamachu, przy puszczeniu i przy ziemi; 0 = wisi pionowo, π/2 = leży. Wolny koniec wlecze się z tyłu
+  wprzod: 0.7, // cena wysunięcia toru do przodu, bo deska potem się cofa
+  bob: 0.1, // s: po takim czasie dłoń z deską podskakuje w biegu razem z ciałem
+  reka: [0.44, 0.07], // m: od tej odległości dłoni od barku ręka prostuje się coraz wolniej, najwyżej o tyle dalej
+  nad: 0.16, // m: o tyle wyżej przednia stopa przechodzi nad brzegiem deski, która jedzie obok
+  krok: 0.4, // s przed wskokiem: z postoju ciało rusza za deską
+  dogon: 0.2, // s przed wskokiem: do tej chwili deska jedzie równo z graczem, potem on ją dogania
   front: 0.3, back: 0.32, // s: droga przedniej i tylnej stopy na blat
-  ahead: [0.6, 0.75], // m: jak daleko przed gracza leci deska z postoju i z ruchu
-  near: 0.6, gain: 1.15, // m, m/s: odległość w marszu, patrz daleko()
+  ahead: [0.6, 0.32], // m: jak daleko przed graczem ląduje deska z postoju i z ruchu
   siegnij: 0, // s: o tyle dłużej, gdy deska dopiero pojawia się w dłoni
   siega: 0.42, // m: dalej od ciała tylna stopa nie może już stać
   przed: 0.2, // s: o tyle wcześniej może się oderwać tylna stopa, gdy noga już nie sięga
-  ogon: 0.5, // m: tylna stopa nie staje bliżej środka deski
+  ogon: 0.54, // m: tylna stopa nie staje bliżej środka deski
   dojdz: 0.4, // s po wskoku: ciało zrównuje się z deską
-  side: 0.2, // m: deska ląduje o tyle na prawo od gracza, przed prawą nogą, bo rzuca ją prawa ręka
+  side: 0.26, // m: deska ląduje o tyle na prawo od gracza, przed prawą nogą, bo rzuca ją prawa ręka
   go: 0.06, all: 0.34, // s po wskoku: kiedy można się odpychać, a kiedy robić wszystko
   reach: 1.7, // m/s: tak szybko gracz dochodzi do deski leżącej dalej
 };
@@ -46,22 +53,29 @@ export function kiedy(stride, front, v, d = 0, gotowa = true) {
   const W = WSKOK, first = Math.max(W.first + (gotowa ? 0 : W.siegnij), d > 1.3 ? d / W.reach : 0), last = Math.max(W.last, first + 0.3), out = { T: first, n: first }; if (v < 0.5) return out; // z miejsca nie ma na co czekać
   const u = (((stride.s - (front === 'R' ? 0 : 1)) / 2) % 1 + 1) % 1, cycle = (2 * stepLength(v)) / v; let best = Infinity; for (let n = (1 - u) * cycle; n < last * 2; n += cycle) { const T = clamp(n, first, last), c = Math.abs(Math.log(n / T)) + 0.3 * (T - first); if (c < best) { best = c; out.T = T; out.n = n; } } return out;
 }
-// Jak daleko przed gracza ma lecieć deska: w marszu tyle, żeby doszedł do niej równym krokiem, a tylna stopa stanęła za ogonem.
-export const daleko = (v, { n }) => (v < 0.5 ? WSKOK.ahead[0] : Math.max(WSKOK.ahead[1], WSKOK.near + Math.min(v - 0.2, WSKOK.gain) * n));
+// Jak daleko przed gracza ma lecieć deska. W ruchu blisko, bo toczy się potem razem z nim: rzucona daleko cofałaby się pod nogi i rzut wyglądałby na odwrotny.
+export const daleko = (v) => WSKOK.ahead[v < 0.5 ? 0 : 1];
+
+const ZA = 0.07; // s: tak szybko wytraca pęd dłoń, która puściła deskę
+const LOKIEC = norm([-1, 0, 0.45]); // przy rzucie łokieć patrzy do tyłu i lekko na zewnątrz
+// Droga dłoni w rzucie: b zamach za siebie, s wymach do przodu (0–1), p przesunięcie i v prędkość na jednostkę rzutu.
+const zamach = (k) => { const W = WSKOK, d = W.let - W.zamach, b = ease(k / W.zamach), u = clamp((k - W.zamach) / d), s = u * u * (1.5 - 0.5 * u), low = -WSKOK.luk * Math.sin(Math.PI * u) ** 2; return { b, s, p: W.tyl.map((t, i) => lerp(t * b, W.przod[i], s) + (i === 1 ? low : 0)), v: W.tyl.map((t, i) => ((W.przod[i] - t) * 1.5) / d) }; };
+// Lot z a do b: na początku prędkość v, na końcu e razy średnia.
+const lot = (a, b, v, e, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3) + v * (u3 - 2 * u2 + u) + (b - a) * e * (u3 - u2); };
 
 export class Wskok {
   // me: gracz pieszo { x, y, z, vx, vz, yaw }, legs i stride: jego chód, carry: deska w dłoni, s: Skater już ustawiony tam, gdzie wyląduje deska, lezy: deska leży na ziemi (nie ma rzutu).
   constructor({ world, me, legs, stride, carry = null, s, run = 0, lezy = false }) {
     const copy = (o) => ({ ...o, from: o.from && { ...o.from } }); this.legs = Object.assign(new Legs(world), legs, { feet: legs.feet.map(copy) }); for (const k of ['pose', 'update', 'reset', 'sway']) delete this.legs[k]; this.stride = Object.assign(new Stride(), stride, { out: { ...stride.out } });
     this.inHand = !!carry?.on; this.carry = this.inHand ? Object.assign(new Carry(), carry, { buf: new Float32Array(ROW * 4) }) : null; this.lezy = lezy; this.t = 0; this.run = run; this.front = s.switched ? 'R' : 'L'; this.world = world;
-    const vx = me.vx ?? 0, vz = me.vz ?? 0, [fx, fz] = s.fwd(); this.off = [me.x - s.x, me.y - s.y, me.z - s.z]; const far = hyp(this.off[0], this.off[2]), ahead = Math.max(0, -this.off[0] * fx - this.off[2] * fz); this.f = [fx, fz]; this.h = -WSKOK.side; // gracz idzie po lewej stronie deski, dopóki na nią nie wskoczy, bo rzuca ją prawą ręką
+    const vx = me.vx ?? 0, vz = me.vz ?? 0, [fx, fz] = s.fwd(); this.off = [me.x - s.x, me.y - s.y, me.z - s.z]; const far = hyp(this.off[0], this.off[2]); this.f = [fx, fz]; this.h = -WSKOK.side; // gracz idzie po lewej stronie deski, dopóki na nią nie wskoczy, bo rzuca ją prawą ręką
     const v = hyp(vx, vz), plan = kiedy(this.stride, this.front, v, lezy ? far : 0, this.inHand || lezy); this.TF = plan.T; this.stoi = v < 0.5 && far < 1; this.T = this.TF + (this.stoi ? 0.12 : WSKOK.dojdz);
-    const v0 = (this.v0 = lezy ? 0 : Math.max(0, run - (1.3 * ahead) / this.T)); s.v = v0; /* deska toczy się wolniej od gracza, więc on ją dogania równym krokiem; po wskoku ma jego prędkość */ this.vel = [vx - fx * v0, 0, vz - fz * v0];
+    this.obok = !lezy && !this.stoi; /* deska leci i toczy się obok prawej nogi, równo z graczem */ const v0 = (this.v0 = this.obok ? run : 0); s.v = v0; this.vel = [vx - fx * v0, 0, vz - fz * v0];
     this.m = { x: me.x, y: me.y, z: me.z, vx, vz, vy: 0, yaw: me.yaw, ground: true, flying: false, land: 0, step: 0, slipX: 0, slipZ: 0, get speed() { return hyp(this.vx, this.vz); } };
     this.fly = WSKOK.fly; this.tor = { over: 0.3, ox: 0, oz: 0 }; this.TL = lezy ? 0 : this.TF - WSKOK.land; this.szukaj = !lezy; this.end = this.TF + 0.4; this.A = new Float32Array(ROW * 4); this.B = new Float32Array(ROW * 4); this.landed = lezy; this.krotko(); this.on = false; this.up = null; this.was = null;
   }
   // Ostatni krok tylnej nogi kończy się za ogonem: stopa nie staje tam, gdzie leży albo zaraz spadnie deska.
-  krotko() { const legs = this.legs, tyl = this.front === 'L' ? 1 : -1; legs.spot = (f, m, dx, dz, ahead) => { const p = Legs.prototype.spot.call(legs, f, m, dx, dz, ahead); if (f.k === tyl && this.meta) { const [fx, fz] = this.f, over = (p[0] - this.meta[0]) * fx + (p[1] - this.meta[1]) * fz + WSKOK.ogon; if (over > 0 && over < 1) { p[0] -= fx * over; p[1] -= fz * over; } } return p; }; }
+  krotko() { const legs = this.legs, tyl = this.front === 'L' ? 1 : -1; legs.spot = (f, m, dx, dz, ahead) => { const p = Legs.prototype.spot.call(legs, f, m, dx, dz, ahead); if (f.k === tyl && this.meta && !(this.obok && this.run > 0.5)) { const [fx, fz] = this.f, over = (p[0] - this.meta[0]) * fx + (p[1] - this.meta[1]) * fz + WSKOK.ogon; if (over > 0 && over < 1) { p[0] -= fx * over; p[1] -= fz * over; } } return p; }; }
   // Czego gracz może już użyć: 0 nic, 1 odpychanie i skręt, 2 wszystko.
   get wolno() { return this.t < this.TF + WSKOK.go ? 0 : this.t < this.TF + WSKOK.all ? 1 : 2; }
   // Ile z ciała należy do jazdy. Stopy mają własny czas.
@@ -73,7 +87,7 @@ export class Wskok {
   get backK() { return ease(this.backU); }
   get grip() { return this.lezy || this.t > this.TL - this.fly * (1 - WSKOK.let) ? 0 : 1; }
   step(s, dt) {
-    this.dt = dt; this.t += dt; if (this.t < this.TF + 0.24) s.v = Math.max(this.t < this.TF ? 0 : s.v, lerp(this.v0, this.run, ease((this.t - this.TF + 0.04) / 0.26))); const m = this.m, ox = m.x, oz = m.z, o = this.off, v = this.vel; const [fx, fz] = this.f, h = this.h, a = settle(o[0] * fx + o[2] * fz, v[0] * fx + v[2] * fz, this.t, this.T), b = settle(-o[0] * fz + o[2] * fx - h, -v[0] * fz + v[2] * fx, this.t, this.T) + h * (1 - ease((this.t - this.TF + 0.06) / 0.36)); m.x = s.x + fx * a - fz * b; m.z = s.z + fz * a + fx * b; m.y = s.y + settle(o[1], 0, this.t, this.T);
+    this.dt = dt; this.t += dt; if (this.t < this.TF + 0.24) s.v = Math.max(this.t < this.TF ? 0 : s.v, lerp(this.v0, this.run, ease((this.t - this.TF + 0.04) / 0.26))); const m = this.m, ox = m.x, oz = m.z, o = this.off, v = this.vel; const [fx, fz] = this.f, h = this.h, od = this.lezy ? 0 : this.TF - (this.obok ? WSKOK.dogon : WSKOK.krok), a = settle(o[0] * fx + o[2] * fz, 0, Math.max(0, this.t - od), this.T - od) + settle(0, v[0] * fx + v[2] * fz, this.t, this.T), b = settle(-o[0] * fz + o[2] * fx - h, -v[0] * fz + v[2] * fx, this.t, this.T) + h * (1 - ease((this.t - this.TF + 0.06) / 0.36)); m.x = s.x + fx * a - fz * b; m.z = s.z + fz * a + fx * b; m.y = s.y + settle(o[1], 0, this.t, this.T);
     if (dt > 0) { m.vx = (m.x - ox) / dt; m.vz = (m.z - oz) / dt; } m.yaw += wrap(s.dir - m.yaw) * (1 - Math.exp(-dt * 12)); { this.meta = [s.x + fx * this.v0 * Math.max(0, this.TF - this.t), s.z + fz * this.v0 * Math.max(0, this.TF - this.t)]; const S = this.stride, feet = this.stoi && this.legs.feet.map((f) => ({ ...f })); S.update(m, dt); this.legs.update(m, S, dt); if (feet) this.legs.feet = feet; /* z miejsca tylna stopa stoi, aż przednia będzie na desce */ } this.carry?.step(dt, true); this.legs.sway = Math.sin(Math.PI * this.stride.s) * this.legs.go;
     if (this.up === null && this.t > this.TF - 0.34) { const f = this.legs.feet[this.front === 'L' ? 1 : 0]; if (this.t >= this.TF || ((f.short || hyp(f.x - m.x, f.z - m.z) > WSKOK.siega) && this.t > this.TF - WSKOK.przed) || (f.mode !== 'stand' && this.stood)) this.up = this.t; this.stood = f.mode === 'stand'; }
     const out = { land: false, on: false }; if (!this.landed && this.t >= this.TL) this.landed = out.land = true; if (!this.on && this.t >= this.TF) this.on = out.on = true; return out;
@@ -84,10 +98,10 @@ export class Wskok {
   // Deska w układzie jazdy: { mid, fwd, up } w rzucie; po wylądowaniu null, a drobne odbicie daje `hop()`.
   board(s) {
     if (this.lezy || this.t >= this.TL) return null; const yaw = s.dir + Math.PI / 2, F = this.frame(s, yaw), C = this.carry ?? (this.zero ??= new Carry()), q = C.on ? C.board(this.yaw, this.legs.sway ?? 0) : HOLDING(this.legs.sway ?? 0);
-    // Dłoń trzyma jeden koniec, a drugi zatacza łuk w przód, przed nogami; blat obraca się przy tym do góry. Deska jest symetryczna, więc nieważne, który koniec poleci pierwszy.
-    const k = clamp((this.t - this.TL + this.fly) / this.fly), X = F.r(q.fwd), Y = F.r(q.up), e = ease(k / WSKOK.fwd), a = lerp(-0.1, Math.PI / 2 + 0.16, e), f = ease((k - 0.1) / 0.8) * (Math.PI / 2), ca = Math.cos(a), sa = Math.sin(a), R = ry(wrap(this.yaw - yaw) * (1 - e)), X1 = app(R, [-sa, ca, 0]), Y1 = app(R, [ca * Math.sin(f), sa * Math.sin(f), -Math.cos(f)]);
-    const [fwd, up] = axes(slerp(quat([X, Y, cross(X, Y)]), quat([X1, Y1, cross(X1, Y1)]), ease(k / 0.35))), n = F.p(add(q.mid, mul(q.fwd, 0.4))), end = [-0.4 * Math.cos(0.16), REST + 0.033 - 0.4 * Math.sin(0.16), 0], { over, ox, oz } = this.tor, L = WSKOK.let, u = clamp((k - L) / (1 - L)), side = ease((u - over) / (1 - over)), arc = Math.sin(Math.PI * u) ** 2, h = ease(k / L), hand = add(n, F.r([0.13 * h, 0.02 * h, 0])); // do puszczenia koniec deski idzie z dłonią, potem leci sam
-    const nose = [lerp(hand[0], end[0], u ** 1.15) + ox * arc, lerp(hand[1], end[1], u ** 1.7), lerp(hand[2], 0, side) + oz * arc];
+    // Dłoń trzyma przedni koniec, a wolny wlecze się za nią: najpierw zamach za siebie, potem ręka idzie w dół i do przodu, a deska wylatuje spod niej w stronę jazdy. Blat obraca się przy tym do góry.
+    const W = WSKOK, k = clamp((this.t - this.TL + this.fly) / this.fly), L = W.let, X = F.r(q.fwd), Y = F.r(q.up), u = clamp((k - L) / (1 - L)), z = zamach(k), a = k < L ? lerp(lerp(0.1, W.kat[0], z.b), W.kat[1], z.s) : lerp(W.kat[1], W.kat[2], ease(u)), f = ease((k - W.zamach) / (0.96 - W.zamach)) * (Math.PI / 2), ca = Math.cos(a), sa = Math.sin(a), R = ry(wrap(this.yaw - yaw) * (1 - ease(k))), X1 = app(R, [sa, ca, 0]), Y1 = app(R, [-ca * Math.sin(f), sa * Math.sin(f), -Math.cos(f)]);
+    const [fwd, up] = axes(slerp(quat([X, Y, cross(X, Y)]), quat([X1, Y1, cross(X1, Y1)]), ease(k / W.zamach))), n = F.p(add(q.mid, mul(q.fwd, 0.4))), hand = add(n, F.r([z.p[0] - 0.16 * (this.legs.sway ?? 0) * z.b, z.p[1] + (this.bob ?? 0) * ease(this.t / WSKOK.bob), z.p[2]])), { over, ox, oz } = this.tor;
+    const nose = k < L ? hand : (() => { const pi = Math.PI / 2 - W.kat[2], end = [0.4 * Math.cos(pi), REST + 0.033 + 0.4 * Math.sin(pi), 0], v = mul(F.r(z.v), 1 - L), side = ease((u - over) / (1 - over)), arc = Math.sin(Math.PI * u) ** 2; return [lot(hand[0], end[0], v[0], 0.7, u) + ox * arc, lot(hand[1], end[1], v[1], 1.6, u), lerp(hand[2], end[2], side) + oz * arc]; })(); // po puszczeniu koniec deski leci dalej z prędkością dłoni
     return { mid: sub(nose, mul(fwd, 0.4)), fwd, up };
   }
   // Raz, na początku: przewiduje kroki aż do wskoku i z wielu torów deski wybiera ten, który omija nogi, a jest najprostszy i najspokojniejszy dla ręki.
@@ -100,10 +114,10 @@ export class Wskok {
   tory(pose, s, yaw) {
     this.szukaj = false; const dt = 1 / 60, S = { x: s.x, y: s.y, z: s.z, dir: s.dir, v: s.v, switched: s.switched }, [fx, fz] = this.f, rel = s.dir + Math.PI / 2, buf = new Float32Array(ROW * 4), kopia = () => { const w = Object.assign(Object.create(Wskok.prototype), this), feet = this.legs.feet.map((f) => ({ ...f, from: f.from && { ...f.from } })); w.legs = Object.assign(new Legs(this.world), this.legs, { feet }); w.stride = Object.assign(new Stride(), this.stride, { out: { ...this.stride.out } }); w.carry = this.carry && Object.assign(new Carry(), this.carry, { buf: new Float32Array(ROW * 4) }); w.m = Object.create(Object.getPrototypeOf(this.m), Object.getOwnPropertyDescriptors(this.m)); w.A = new Float32Array(ROW * 4); w.B = new Float32Array(ROW * 4); w.krotko(); return w; };
     const w = kopia(), klatki = []; for (let i = 0; w.t < this.TF; i++) { const p = w.pose(pose, S, yaw); solve(p, buf); const q = read(buf), D = ry(yaw - rel), turnIn = (v) => app(D, v); const nogi = ['L', 'R'].map((n) => { const z = n === 'L' ? -J.hipZ : J.hipZ, at = (k, y) => turnIn([0, 4, 8].map((o) => buf[k * 12 + o + 1] * y + buf[k * 12 + o + 2] * z + buf[k * 12 + o + 3])), j = n === 'L' ? 0 : 1; return [at(10 + j, J.hipY), at(12 + j, J.kneeY), turnIn(q[`f${n}`])]; });
-      klatki.push({ t: w.t, nogi, m: { ...w.m, x: w.m.x, y: w.m.y, z: w.m.z }, legs: { yaw: w.legs.yaw, sway: w.legs.sway }, carry: w.carry && { ...w.carry }, S: { ...S } }); S.x += fx * S.v * dt; S.z += fz * S.v * dt; w.step(S, dt); }
-    const w2 = kopia(); let best = Infinity; const wynik = {}; szukaj: for (const land of [0.13, 0.17, 0.09, 0.21]) for (const fly of [0.46, 0.38, 0.3]) { if (this.TF - land - fly < -0.004) continue; for (const over of [0.15, 0, 0.3, 0.45]) for (const ox of [0, 0.12, 0.24]) for (const oz of [0, 0.1, 0.2]) {
-      let cena = 0.25 * ox + 0.15 * oz + 0.12 * (0.46 - fly) + 0.1 * Math.abs(land - 0.13); w2.TL = this.TF - land; w2.fly = fly; w2.tor = { over, ox, oz };
-      for (const K of klatki) { if (cena >= best) break; let q = null; if (K.t < w2.TL) { w2.t = K.t; w2.m = K.m; Object.assign(w2.legs, K.legs); if (w2.carry) Object.assign(w2.carry, K.carry); q = w2.board(K.S, rel); } cena += 6 * wNodze(q ?? { mid: [0, REST, 0], fwd: [1, 0, 0], up: [0, 1, 0] }, K.nogi); }
+      klatki.push({ t: w.t, nogi, m: { ...w.m, x: w.m.x, y: w.m.y, z: w.m.z }, bob: w.bob, legs: { yaw: w.legs.yaw, sway: w.legs.sway }, carry: w.carry && { ...w.carry }, S: { ...S } }); S.x += fx * S.v * dt; S.z += fz * S.v * dt; w.step(S, dt); }
+    const w2 = kopia(); let best = Infinity; const wynik = {}; szukaj: for (const land of [0.13, 0.17, 0.1]) for (const fly of [0.05, 0, -0.05, -0.1].map((d) => WSKOK.fly + d)) { if (this.TF - land - fly < -0.004) continue; for (const over of [0.15, 0, 0.3, 0.45]) for (const ox of [0, 0.06]) for (const oz of [0, 0.1, 0.2, 0.3]) {
+      let cena = WSKOK.wprzod * ox + 0.15 * oz + 0.12 * (WSKOK.fly + 0.05 - fly) + 0.1 * Math.abs(land - 0.13); w2.TL = this.TF - land; w2.fly = fly; w2.tor = { over, ox, oz };
+      for (const K of klatki) { if (cena >= best) break; let q = null; if (K.t < w2.TL) { w2.t = K.t; w2.m = K.m; w2.bob = K.bob; Object.assign(w2.legs, K.legs); if (w2.carry) Object.assign(w2.carry, K.carry); q = w2.board(K.S, rel); } cena += 6 * wNodze(q ?? { mid: [0, REST, 0], fwd: [1, 0, 0], up: [0, 1, 0] }, K.nogi); }
       if (cena < best) { best = cena; { Object.assign(wynik, { land, fly, tor: { ...w2.tor } }); if (cena < 0.035) break szukaj; /* dość dobry */ } } } }
     this.fly = wynik.fly; this.tor = wynik.tor; this.TL = this.TF - wynik.land; this.cena = best;
   }
@@ -113,18 +127,20 @@ export class Wskok {
   pose(pose, s, yaw) {
     if (this.szukaj) this.wybierz(pose, s, yaw);
     const legs = this.legs, walk = legs.pose(this.m, this.stride, 0), P = this.carry ? this.carry.pose(walk, this.yaw, legs.sway) : walk; solve(P, this.A); solve(pose, this.B);
-    const S = read(this.A), W = read(this.B), F = this.frame(s, yaw), all = wrap(this.yaw - yaw), k = this.k, t = this.t - this.TF, M = (m) => m.map(F.r), swing = Math.sin(Math.PI * clamp((this.t - this.TL + this.fly) / this.fly)) * (this.lezy ? 0 : 1);
+    const S = read(this.A), W = read(this.B), F = this.frame(s, yaw), all = wrap(this.yaw - yaw), k = this.k, t = this.t - this.TF, M = (m) => m.map(F.r), kt = this.lezy ? 0 : clamp((this.t - this.TL + this.fly) / this.fly), z = zamach(kt), po = 1 - ease((this.t - this.TL + this.fly * (1 - WSKOK.let)) / 0.36), wstecz = z.b * (1 - z.s), swing = z.s * po; // zamach skręca prawy bark do tyłu, wymach do przodu i w dół
     const out = { hip: v3(F.p(S.hip), W.hip, k) }, look = HEAD * ease(this.t / 0.2) * (1 - ease((t - 0.02) / 0.3)), low = Math.sin(Math.PI * clamp((t + 0.02) / 0.36)); // patrzy na deskę, dopóki na niej nie stanie
-    out.hip[1] -= 0.035 * swing + 0.05 * low; // zamach przy rzucie, potem ugięcie pod ciężarem
-    out.pelvis = turn([S.pelvis[0] + all, S.pelvis[1] + 0.1 * swing, S.pelvis[2]], W.pelvis, k); out.spine = turn([S.spine[0] - 0.08 * swing, S.spine[1] + 0.1 * swing, S.spine[2]], W.spine, k); out.chest = turn([S.chest[0] + 0.12 * swing, S.chest[1] + 0.07 * swing, S.chest[2]], W.chest, k); out.headAbs = turn([S.head[0] + all, S.head[1], S.head[2]], W.head, k); out.headAbs[1] += look;
+    this.hip0 ??= S.hip[1]; if (kt < WSKOK.let) this.bob = S.hip[1] - this.hip0; // w biegu dłoń z deską podskakuje razem z ciałem
+    out.hip[1] -= 0.05 * swing + 0.05 * low; // zamach przy rzucie, potem ugięcie pod ciężarem
+    out.pelvis = turn([S.pelvis[0] + all, S.pelvis[1] + 0.1 * swing, S.pelvis[2]], W.pelvis, k); out.spine = turn([S.spine[0] + 0.08 * swing - 0.1 * wstecz, S.spine[1] + 0.12 * swing, S.spine[2]], W.spine, k); out.chest = turn([S.chest[0] + 0.16 * swing - 0.22 * wstecz, S.chest[1] + 0.1 * swing, S.chest[2]], W.chest, k); out.headAbs = turn([S.head[0] + all, S.head[1], S.head[2]], W.head, k); out.headAbs[1] += look;
     for (const n of ['L', 'R']) { const a = P[`arm${n}`] ?? {}, b = pose[`arm${n}`] ?? {};
-      const first = n === this.front, u = first ? this.frontU : this.backU, e = first ? this.frontK : this.backK, p = v3(first ? F.p(S[`f${n}`]) : this.trail(F, S[`f${n}`]), W[`f${n}`], e); p[1] += (first ? 0.1 : 0.12) * Math.sin(Math.PI * u);
+      const first = n === this.front, u = first ? this.frontU : this.backU, e = first ? this.frontK : this.backK, p = v3(first ? F.p(S[`f${n}`]) : this.trail(F, S[`f${n}`]), W[`f${n}`], e); p[1] += (first ? (this.obok ? WSKOK.nad : 0.1) : 0.12) * Math.sin(Math.PI * u);
       out[`foot${n}`] = { p, R: m3(M(S[`F${n}`]), W[`F${n}`], e), pole: norm(v3(F.r(S[`k${n}`] ?? [1, 0, 0]), W[`k${n}`] ?? [1, 0, 0], e)) };
       out[`arm${n}`] = { fwd: lerp(a.fwd ?? 0, b.fwd ?? 0, k), up: lerp(a.up ?? 0, b.up ?? 0, k), to: v3(F.p(S[`h${n}`]), W[`h${n}`], k), handM: m3(M(S[`H${n}`]), W[`H${n}`], k), pole: norm(v3(F.r(S[`e${n}`] ?? [-1, 0, 0]), W[`e${n}`] ?? [-1, 0, 0], k)) };
     }
     if (!this.lezy) this.throwing(out, s, yaw, F);
     // Noga, która jeszcze stoi na ziemi, nie może być za krótka: brakujące centymetry oddają biodra.
     const Rp = ry(out.pelvis[0]); let lack = 0; const Rw = ry(S.pelvis[0]), over = (H, R, z, f) => { const h = add(H, app(R, [0, 0, z])), d = hyp(f[0] - h[0], f[2] - h[2]); return Math.max(0, h[1] - f[1] - Math.sqrt(Math.max(0.05, 0.822 ** 2 - d * d))); }; for (const [n, z] of [['L', -J.hipZ], ['R', J.hipZ]]) lack = Math.max(lack, (over(out.hip, Rp, z, out[`foot${n}`].p) - over(S.hip, Rw, z, S[`f${n}`])) * (1 - (n === this.front ? this.frontK : this.backK))); const was = this.low ?? 0; this.low = clamp(lack, Math.max(0, was - 0.012), Math.min(0.1, was + 0.014)); out.hip[1] -= this.low; for (const a of [out.armL, out.armR]) a.to[1] -= this.low; // dłonie schodzą razem z ciałem
+    if (!this.lezy && this.last) { solve(out, this.A); const d = this.A, y = J.shoulderY, z = J.shoulderZ, sh = [60, 64, 68].map((o) => d[o + 1] * y + d[o + 2] * z + d[o + 3]), v = sub(out.armR.to, sh), l = hyp(...v), m = WSKOK.reka[0], w = WSKOK.reka[1]; if (l > m) out.armR.to = add(sh, mul(v, lerp(1, (m + w * (1 - Math.exp((m - l) / w))) / l, ease(this.t / 0.2) * (1 - k)))); } // ręka nie prostuje się do końca, więc łokieć nie przeskakuje
     return out;
   }
   // Skąd leci tylna stopa: z miejsca oderwania, z prędkością, którą wtedy miała względem deski i która szybko gaśnie.
@@ -135,8 +151,8 @@ export class Wskok {
   // Prawa dłoń: trzyma nos deski przez zamach, puszcza go i wraca do ręki jeźdźca.
   throwing(out, s, yaw, F) {
     const k = clamp((this.t - this.TL + this.fly) / this.fly), q = this.board(s), D = ry(s.dir + Math.PI / 2 - yaw), arm = out.armR;
-    if (q && k < WSKOK.let) { const nose = app(D, add(q.mid, mul(q.fwd, 0.38))), off = v3([-0.02, 0.085, 0.015], [-0.1, 0.06, 0.03], ease(k / WSKOK.let)), g = this.inHand ? this.carry.grip : ease(this.t / 0.26), to = add(nose, app(D, off)); arm.to = v3(arm.to, to, g); arm.handM = m3(arm.handM, Hg.map((v) => app(D, v)), g); this.rel = null; this.last = { to: F0(F, arm.to), t: this.t }; }
-    else if (this.last) { this.rel ??= sub(this.last.to, F0(F, arm.to)); const u = clamp((this.t - this.last.t) / 0.34), e = 1 - ease(u); arm.to = add(arm.to, mul(add(F.r(this.rel), F.r([0.1 * Math.sin(Math.PI * u), 0, 0.04 * Math.sin(Math.PI * u)])), e)); } // po puszczeniu ręka jeszcze chwilę leci za deską
+    if (q && k < WSKOK.let) { const nose = app(D, add(q.mid, mul(q.fwd, 0.38))), { b, s: w } = zamach(k), off = v3([-0.02, 0.085, 0.015], [-0.06, 0.075, 0.02], w), g0 = lerp(-0.45 * b, 0.35, w), Hk = Hg.map(([x, y, z]) => [x * Math.cos(g0) - y * Math.sin(g0), x * Math.sin(g0) + y * Math.cos(g0), z]), g = this.inHand ? this.carry.grip : ease(this.t / 0.26), to = add(nose, app(D, off)); arm.to = v3(arm.to, to, g); arm.pole = norm(v3(arm.pole, F.r(LOKIEC), ease(k / WSKOK.zamach) * g)); arm.handM = m3(arm.handM, Hk.map((v) => app(D, v)), g); this.rel = null; const to0 = F0(F, arm.to), w0 = this.last; this.last = { to: to0, t: this.t, v: w0 && this.t > w0.t ? sub(to0, w0.to).map((x) => x / (this.t - w0.t)) : [0, 0, 0] }; }
+    else if (this.last) { this.rel ??= sub(this.last.to, F0(F, arm.to)); const u = clamp((this.t - this.last.t) / 0.4), e = 1 - ease(u); arm.pole = norm(v3(arm.pole, F.r(LOKIEC), e)); arm.to = add(arm.to, mul(F.r(add(this.rel, mul(this.last.v, ZA * (1 - Math.exp(-(this.t - this.last.t) / ZA))))), e)); } // po puszczeniu ręka jeszcze chwilę leci za deską
   }
 }
 const F0 = (F, p) => { const o = F.p([0, 0, 0]), d = sub(p, o), X = F.r([1, 0, 0]), Z = F.r([0, 0, 1]); return [dot(d, X), d[1], dot(d, Z)]; };
