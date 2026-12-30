@@ -327,11 +327,14 @@ Zasady: jeden ustawia trik albo linię do trzech trików, drugi musi to powtórz
 | `triki.js` | trik, ślizg, skok przez schody i linia; zapis kluczem (`kick>nosegrind>-1 kick`, `belka:>5050> + schody heel`), nazwa, trudność, opis gestu, rozpoznanie z lądowania (`zLadowania`, `pasuje`) |
 | `skaterzy.js` | spis `SKATERZY`, `Rywal` (co wybiera i czy mu wyjdzie) |
 | `miejsce.js` | `SPOTY`: osie, rozbieg, tor jazdy, kamera, dozwolony układ linii i `katalog` zadań |
+| `ujecia.js` | ujęcia rywala: siedem kadrów, cięcia, zwolnienie |
 | `kwestie.js` | wszystkie teksty |
-| `skejt.js` | rozmowy, przebieg meczu, kamera, zapis |
+| `skejt.js` | rozmowy, przebieg meczu, zapis |
 | `src/gracz/ranking.js` | wspólny ranking całej gry |
 
 **Jak dobrze gra skater.** Szansa zależy od różnicy między `sila` a trudnością zadania. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `popisowe` to zadania, od których zaczyna, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze, `spryt` każe celować w to, co graczowi nie wychodzi, a `skora` to odporność na docinki. Rywala wiezie `Pilot` z misji filmowej na tej samej fizyce co gracza, także gleba jest prawdziwa.
+
+**Ujęcia rywala** (`ujecia.js`). Każdy kawałek przejazdu ma dwa ujęcia: najazd i trik, z cięciem 3,4 m przed wybiciem. Są: `wozek` (bok), `rybie` (tuż za skaterem, rybie oko), `przodem`, `niskie` (z ziemi przy lądowaniu), `tele` (długi obiektyw), `gora` i `start` (przy rozbiegu). Pary są w `MONTAZ` i zmieniają się z każdą próbą. `dobre()` odrzuca ujęcie, w którym coś zasłania skatera, a gdy przed obiektyw wejdzie przechodzień, `pilnuj()` tnie na inne. Główny trik leci w powietrzu dwa razy wolniej (`zwolnienie`), po glebie kamera powoli się zbliża. Kamera zostaje po wolnej stronie spotu (`bok`). Sprawdzona biblioteka: Klipp (pmndrs, MIT), ale jest eksperymentalna i nie zna przeszkód ani osi spotu, więc nie ma jej w projekcie.
 
 **Ranking** (`src/gracz/ranking.js`, zakładka „Ranking” w menu). Oskar zaczyna od 900. Mecz liczy się wzorem Elo, a za misje i wyzwania są stałe punkty, każdy tylko raz (`ZA_MISJE`, `ZA_WYZWANIE`). Tabela skaterów to `TABELA`. Nowa misja daje punkty na dwa sposoby: wpis w `ZA_MISJE` albo `ranking.raz('klucz', ile, 'za co')`, na przykład za sekwencję nagraną na spocie.
 

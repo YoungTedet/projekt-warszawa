@@ -1,5 +1,5 @@
 // Gdzie gra się w S.K.A.T.E.: Bolo z tabelą na Zagrodzie i dwa spoty, każdy ze swoim skaterem i swoją przeszkodą. Bez three.js.
-// Spot: `punkt(u, v)` i `osie(x, z)` to osie wzdłuż jazdy (u rośnie w kierunku jazdy), `trasa` oddaje drogę dla pilota (../film/pilot.js) z całym zadaniem, `katalog` to wszystkie zadania, które rywal tam robi.
+// Spot: `punkt(u, v)` i `osie(x, z)` to osie wzdłuż jazdy (u rośnie w kierunku jazdy), `trasa` oddaje drogę dla pilota (../film/pilot.js) z całym zadaniem, `bok` to wolna strona, z której patrzy kamera (ujecia.js), `katalog` to wszystkie zadania, które rywal tam robi.
 //  Nowy spot = wpis w SPOTY i skater z polem `spot` w skaterzy.js, potem npm run test:skejt.
 import { toWorld } from '../../skate/zagroda.js';
 import { MUREK } from '../../landmarks/palac-plac.js';
@@ -23,7 +23,7 @@ function murek() {
   const P = MUREK.w, katalog = slizgi(['5050', '50', 'nosegrind', 'noseslide', 'tailslide']), latwe = katalog.filter((t) => trudnosc(t) < 5.2);
   return {
     id: 'murek', nazwa: 'Długi murek pod Pałacem', co: 'murek', slowo: 'Bez murka się nie liczy', punkt: P, osie: MUREK.l, start: [-36, 2.2], stop: 27, wzor: ['przed', 'murek', 'po'],
-    stoi: P(-31.5, 4.6), rozmowa: P(-31.1, 3.05), deska: P(-33, 2.6), patrzy: P(20, 4.7), kamera: (u) => [...P(u + 0.9, 5.6), 1.15],
+    stoi: P(-31.5, 4.6), rozmowa: P(-31.1, 3.05), deska: P(-33, 2.6), patrzy: P(20, 4.7), bok: 1,
     na: (x, z) => { const [u, v] = MUREK.l(x, z); return u > -12.9 && u < 7.4 && Math.abs(v) < 1.1 ? null : false; }, przez: () => false, glowny: (t) => !!t.slizg,
     droga: [[-36, 2.2], [-22, 2.2], [-13, 1.25], [8, 1.6], [16, 2.2], [40, 2.4]], tempo: 5.6,
     miejsca: (l) => { const i = l.findIndex((t) => t.slizg); return l.map((t, k) => (k < i ? { u: -25.5, v: 2.2 } : k === i ? { u: -13.6, v: 1.3, na: P(-7, 0.55), zejdz: 5 } : { u: 14, v: 2 })); },
@@ -34,7 +34,7 @@ function schody() {
   const rurka = slizgi(['5050', '50', 'nosegrind', 'boardslide', 'lipslide', 'noseslide', 'tailslide']), latwe = rurka.filter((t) => trudnosc(t) < 4.6), nad = [null, 'kick', 'heel', 'shove', 'fshove', 'varial', 'hard', 'inward', 'tre'].flatMap((f) => [0, 1, -1].map((h) => przez(T(f, h)))).filter((t) => (t.flip || t.half) && trudnosc(t) < 8.2), belka = ['5050', '50', 'nosegrind', 'noseslide', 'tailslide'].map((g) => S(g, { na: 'belka' }));
   return {
     id: 'schody', nazwa: 'Schody z rurką na budowie teatru', co: 'schody albo rurka', slowo: 'Musi być rurka albo skok przez schody', punkt: naBudowe, osie: zBudowy, start: [-124, 42.6], stop: -90.6, wzor: ['przed', 'schody'],
-    stoi: naBudowe(-119, 40.2), rozmowa: naBudowe(-118.4, 41.7), deska: naBudowe(-120.4, 42), patrzy: naBudowe(-97.5, 46.2), kamera: (u, y) => [...naBudowe(u + 1.3, 38.4), 1.25 + y * 0.5],
+    stoi: naBudowe(-119, 40.2), rozmowa: naBudowe(-118.4, 41.7), deska: naBudowe(-120.4, 42), patrzy: naBudowe(-97.5, 46.2), bok: -1,
     na: (x, z) => { const [u, v] = zBudowy(x, z); return u > -98 && u < -92.5 && Math.abs(v - 43.4) < 2 ? null : u > -117.2 && u < -106.8 && Math.abs(v - 43.4) < 0.9 ? 'belka' : false; },
     przez: (a, b) => { const p = zBudowy(a[0], a[2]), q = zBudowy(b[0], b[2]); return a[1] > 0.95 && p[0] < -95.4 && q[0] > -94.4 && b[1] < 0.1 && Math.abs(q[1] - 43.4) < 3.5; }, glowny: (t) => (!!t.slizg && !t.na) || !!t.przez,
     droga: [[-124, 42.6], [-119, 42.75], [-88.8, 42.75]], tempo: 5.4,

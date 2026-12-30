@@ -11,14 +11,16 @@ import { boardModel } from '../../skate/rider.js';
 import { EkranSkejta } from '../../ui/misja-skejt.js';
 import { Aktor } from '../film/aktor.js';
 import { Postac } from '../postac.js';
+import { slupki } from '../wyscig/slupki.js';
 import { Scena, czasKwestii } from '../scena.js';
 import { ANG_H, DESKA, DESKA_BOLA, HOST, ROZMOWA, SPOTY, startSkejt, startSpotu, trasa, uklad } from './miejsce.js';
 import { Mecz, RECE, SLOWO, reka } from './zasady.js';
+import { Kamera, UJECIA, dobre, kawalki, ustalPlan, widac, zwolnienie } from './ujecia.js';
 import { Rywal, SKATERZY, nauka, skater } from './skaterzy.js';
 import { jak, klucz, ksztalt, lista, nazwa, pasuje, popis, samoOllie, zLadowania } from './triki.js';
 import * as K from './kwestie.js';
 
-const { abs, exp, hypot, max, min, round, sin } = Math, WCZYTAJ = 95, WIDAC = 130, SLYCHAC = 26, WOLA_CO = 13, CZAS = 32, POZA = 8, DALEJ = 2.2, los = (t) => t[Math.floor(Math.random() * t.length)];
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches, { abs, exp, hypot, max, min, round, sin } = Math, WCZYTAJ = 95, WIDAC = 130, SLYCHAC = 26, WOLA_CO = 13, CZAS = 32, POZA = 8, DALEJ = 2.2, los = (t) => t[Math.floor(Math.random() * t.length)];
 const NIC = { gest: true, fwd: 0, back: 0, side: 0, crouch: 0 }, ZAPIS = { stan: 'nowa', mecze: 0, wygrane: 0, pokonani: [], pamiec: {}, znane: {}, szukam: null, wersja: 0 }, WERSJA = 2;
 const piesc = (t) => { const P = DEFS.idle.pose((t / 9) % 1), m = abs(sin(t * 5.2)); return { ...P, armR: { to: [0.36, 1.02 + 0.13 * m, 0.1], pole: [-0.4, -0.7, 0.5], handM: palm(1, [1, 0.1, 0], [0, -1, 0]) } }; };
 
@@ -104,18 +106,27 @@ export class Skejt extends Scena {
   dalej() { const M = this.M; if (M.gra.koniec) return this.zakoncz(); M.t = 0; this.tablica(); if (M.gra.teraz === 'on') this.jedzieOn(); else this.jedzieJa(); }
   pauza(s) { this.M.faza = 'pauza'; this.M.t = 0; this.M.za = s; this.tablica(); }
   gra(dt, me, deska) {
-    const M = this.M, S = this.g.skate; if (S.menu.open) return; M.t += dt; if (M.faza === 'pauza') { if (S.film === this.film) this.aktorzy[M.S.id].krok(dt); if (M.t > M.za) this.dalej(); return; }
+    const M = this.M, S = this.g.skate; if (S.menu.open) return; M.t += dt; if (M.faza === 'pauza') { if (S.film === this.film) this.aktorzy[M.S.id].krok(this.czas(dt)); if (M.t > M.za) this.dalej(); return; }
     if (M.faza === 'on') return this.graOn(dt); this.graJa(dt, me, deska);
   }
 
-  // Próba rywala: kamera z boku, można ją pominąć.
+  // Próba rywala: ujęcia z ujecia.js, można ją pominąć.
   jedzieOn() {
     const M = this.M, P = M.P, S = this.g.skate, ust = M.gra.faza === 'ustawia', t = ust ? M.R.wybiera(M.gra.uzyte) : M.gra.trik, A = this.aktorzy[M.S.id]; this.naDeske(...P.patrzy, Math.atan2(-(P.punkt(...P.droga[1])[0] - P.patrzy[0]), -(P.punkt(...P.droga[1])[1] - P.patrzy[1]))); S.spot = null; S.film = this.film; this.g.controls.film = this.film; M.o.jedzie = true; this.widac(M.o, false);
-    M.trik = t; M.wynik = null; M.pomin = false; M.faza = 'on'; M.kam = null; this.es.patrzy(true); A.ustaw(trasa(P, t, { tempo: M.S.tempo })); A.jedz(); this.es.stan(nazwa(t), `${lista(t).length > 1 ? 'Linia. ' : ''}${ust ? `${M.S.imie} ustawia` : M.gra.proba > 1 ? `${M.S.imie} powtarza, ostatnia próba` : `${M.S.imie} powtarza`}`);
+    M.trik = t; M.wynik = null; M.pomin = false; M.faza = 'on'; M.kam = this.ujecia(P, lista(t)); M.zwol = 1; M.lezy = null; this.es.patrzy(true); A.ustaw(trasa(P, t, { tempo: M.S.tempo })); A.jedz(); this.es.stan(nazwa(t), `${lista(t).length > 1 ? 'Linia. ' : ''}${ust ? `${M.S.imie} ustawia` : M.gra.proba > 1 ? `${M.S.imie} powtarza, ostatnia próba` : `${M.S.imie} powtarza`}`);
   }
   rozstrzygnij() { const M = this.M, T = this.aktorzy[M.S.id].pilot.trasa; if (M.wynik !== null) return; M.wynik = M.R.probuje(M.trik, { litery: M.gra.litery.on, powtarza: M.gra.faza === 'powtarza' }); if (!M.wynik) trasa(M.P, M.trik, { ok: false, tempo: M.S.tempo }).triki.forEach((q, i) => Object.assign(T.triki[i], q)); }
+  // Miejsca ujęć: bez ścian, pni i latarni, a na starcie także bez przechodniów, którzy stoją przed obiektywem.
+  ujecia(P, l) {
+    const W = this.g.collision, slup = (this.slupy ??= {})[P.id] ??= slupki(this.g.city, (x, z) => { const [u, v] = P.osie(x, z); return u > P.start[0] - 8 && u < P.stop + 24 && abs(v - P.start[1]) < 14; }), K = kawalki(P, l), nr = (this.nrUjecia = (this.nrUjecia ?? Math.floor(Math.random() * 10)) + 1);
+    const T = { grunt: (x, z) => W.floor(x, z, 1.3), wolne: (x, y, z) => !W.hits(x, z, y - 0.2, 0.2, 0.4, 0, 0), widac: (a, b) => widac(W, slup, a, b) }, ok = (q, n, trik) => ((this.sprawdzone ??= {})[`${P.id} ${q.u0} ${q.u1} ${q.v} ${n} ${trik}`] ??= dobre(P, q, n, trik, T));
+    const zajete = ([ax, az], [bx, bz], y) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz; for (const o of this.g.walkers?.people ?? []) { if (abs(o.x - ax) > 14 || abs(o.z - az) > 14) continue; const k = ((o.x - ax) * dx + (o.z - az) * dz) / L; if (k > 0.85 || y + (1 - y) * max(0, k) > 1.95) continue; const m = max(0, k); if (hypot(ax + dx * m - o.x, az + dz * m - o.z) < (k < 0.15 ? 1.1 : 0.5)) return true; } return false; }; // ktoś stoi przed obiektywem
+    return new Kamera(P, l, ustalPlan(K, nr, ok), { zajete, dobre: ok });
+  }
+  // Czas rywala: główny trik leci wolniej, jak w skate wideo.
+  czas(dt) { const M = this.M, A = this.aktorzy[M.S.id], L = A.pilot; if (A.gleba) M.lezy = (M.lezy ?? 0) + dt; const z = zwolnienie({ lot: A.s.state === 'air', glowny: !!L.trik && M.P.glowny(L.trik.trik), gleba: M.lezy }); M.zwol += (z - M.zwol) * (1 - exp(-dt * 14)); return dt * M.zwol; }
   graOn(dt) {
-    const M = this.M, A = this.aktorzy[M.S.id], L = A.pilot, T = L.trasa.triki; A.krok(dt); if (L.m > T[0].s - 3.2) this.rozstrzygnij(); const po = A.gleba || L.nr >= T.length || (L.nr === T.length - 1 && L.faza === 'dol');
+    const M = this.M, A = this.aktorzy[M.S.id], L = A.pilot, T = L.trasa.triki; A.krok(this.czas(dt)); if (L.m > T[0].s - 3.2) this.rozstrzygnij(); const po = A.gleba || L.nr >= T.length || (L.nr === T.length - 1 && L.faza === 'dol');
     this.es.klawisze([[this.przycisk(B.A, 'Spacja'), 'pomiń'], ...(M.docinek && M.wynik === null ? [[this.przycisk(B.X, 'E'), 'docinek (raz na mecz)']] : [])]);
     if (M.pomin) { this.rozstrzygnij(); return this.poOn(0.9); } if (po && M.wynik !== null) { if (A.gleba && M.wynik) M.wynik = false; return this.poOn(A.gleba ? 2 : 1.7); } if (M.t > 22 || L.koniec) { M.wynik = false; this.poOn(0.6); }
   }
@@ -127,10 +138,9 @@ export class Skejt extends Scena {
   pominAlboNie() { const M = this.M; if (!M) return; if (M.faza === 'on') M.pomin = true; else if (M.faza === 'pauza') M.za = min(M.za, M.t + 0.05); }
   docinek() { const M = this.M; if (!M?.docinek || M.faza !== 'on' || M.wynik !== null) return; M.docinek = false; const ok = M.R.docinek(), A = this.aktorzy[M.S.id].s; this.es.stan(`„${los(K.DOCINKI)}”`, ok ? `${M.S.imie} się rozprasza` : `Na to ${M.S.imie} nie reaguje`, ok ? 'dobrze' : 'zle'); this.dymek({ kto: M.S.litera, tekst: los(K.PO_DOCINKU[ok ? 'tak' : 'nie']) }, () => ({ x: A.x, y: A.y + 1.7, z: A.z, top: A.y + 1.95 })); }
   przycisk(i, k) { return this.g.skate.input.device === 'pad' ? nameOf(this.g.controls.pad.kind, i) : k; }
-  // Wózek kamerowy: jedzie bokiem przy przeszkodzie, nisko, odrobinę przed skaterem.
   kameraRywala(c, dt) {
-    const M = this.M, A = M && this.aktorzy[M.S.id].s; if (!A) return; const [kx, kz] = M.P.kier, p = M.P.kamera(M.P.osie(A.x, A.z)[0], A.y), q = [p[0], p[2], p[1]], cel = [A.x + kx * 0.35, A.y * 0.75 + 0.85, A.z + kz * 0.35], V = (M.kam ??= { p: [...q], c: cel }), k = 1 - exp(-dt * 7); q.forEach((v, i) => { V.p[i] += (v - V.p[i]) * k; V.c[i] += (cel[i] - V.c[i]) * (1 - exp(-dt * 12)); });
-    c.position.set(...V.p); c.up.set(0, 1, 0); c.rotation.order = 'YXZ'; c.lookAt(...V.c); const C = this.g.controls; C.yaw = c.rotation.y; C.pitch = c.rotation.x; if (abs(c.fov - 47) > 0.05) { c.fov = 47; c.updateProjectionMatrix(); }
+    const M = this.M, A = M && this.aktorzy[M.S.id]; if (!A || !M.kam) return; const q = M.kam.klatka(dt, A.s.x, A.s.y, A.s.z, !!A.gleba), [a, b, r] = calmMotion ? [0, 0, 0] : q.trzesie, C = this.g.controls;
+    c.position.set(...q.p); c.up.set(0, 1, 0); c.rotation.order = 'YXZ'; c.lookAt(...q.c); c.rotation.x += a; c.rotation.y += b; c.rotation.z += r; C.yaw = c.rotation.y; C.pitch = c.rotation.x; if (abs(c.fov - q.fov) > 0.02) { c.fov = q.fov; c.updateProjectionMatrix(); }
   }
 
   // Próba gracza: zwykłe sterowanie, start z początku rozbiegu.
