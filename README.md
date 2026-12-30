@@ -61,9 +61,9 @@ Deską steruje się gestami stóp: przysiad w jedną stronę i szybki ruch w dru
 | revert tuż po lądowaniu | lewa gałka w dół i na bok | C albo S z A lub D |
 | chwyt lewą i prawą ręką (na rampie pompowanie) | LT i RT / L2 i R2 | Q i E |
 | przelot z rampy na podest | lewa gałka w górę | W |
-| postaw znacznik, wróć do niego | LB i krzyżak w dół, LB i krzyżak w górę | T, R |
+| postaw znacznik, wróć do niego | krzyżak w dół, krzyżak w górę | T, R |
 | kamera: zza deski albo z oczu skatera | R3 (wciśnięta prawa gałka) | V |
-| rozglądanie się, gdy patrzysz z oczu | krzyżak | mysz; triki myszą robisz wtedy z przytrzymanym lewym przyciskiem |
+| rozglądanie się, gdy patrzysz z oczu | brak | mysz; triki myszą robisz wtedy z przytrzymanym lewym przyciskiem |
 | zejdź z deski lub wejdź | Y / △ | B |
 | menu | Menu / Options | Enter |
 
