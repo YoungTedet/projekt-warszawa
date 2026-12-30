@@ -11,12 +11,13 @@ export class Misje {
   klatka(dt) { this.teraz?.klatka(dt); }
   rysuj(post, sky) { return !!this.teraz?.rysuj?.(post, sky); }
   po(plotno) { for (const m of this.lista) m.po?.(plotno); } // tuż po narysowaniu klatki: nagrywanie obrazu
-  get podpowiedz() { const p = this.scena ? null : this.lista.find((m) => m.podpowiedz)?.podpowiedz; return !p ? null : p.kto ? p : { co: 'zagadaj', kto: p }; }
+  get mecz() { return this.lista.some((m) => m.mecz); } // trwa mecz S.K.A.T.E.: inne misje nie zaczepiają i nie mają podpisów
+  get podpowiedz() { const p = this.scena || this.mecz ? null : this.lista.find((m) => m.podpowiedz)?.podpowiedz; return !p ? null : p.kto ? p : { co: 'zagadaj', kto: p }; }
   // Najbliższa osoba, do której można podejść: { imie, p: Postac, d }. Misja z wieloma osobami podaje w `zaczepni` ({ litera: imię }) tylko te, które da się zagadać; imię musi być takie samo jak w `podpowiedz`.
   postac(me) {
-    if (this.scena) return null; const teraz = performance.now(); let r = null; for (const m of this.lista) for (const k in m.osoby) { const p = m.osoby[k], imie = (m.zaczepni ?? m.imiona)[k]; if (!p?.f || !(teraz - p.kiedy < 400) || !imie) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < 13 && Math.abs(p.y - me.y) < 1.2 && (!r || d < r.d)) r = { imie, p, d }; } return r;
+    if (this.scena || this.mecz) return null; const teraz = performance.now(); let r = null; for (const m of this.lista) for (const k in m.osoby) { const p = m.osoby[k], imie = (m.zaczepni ?? m.imiona)[k]; if (!p?.f || !(teraz - p.kiedy < 400) || !imie) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < 13 && Math.abs(p.y - me.y) < 1.2 && (!r || d < r.d)) r = { imie, p, d }; } return r;
   }
-  zagadaj() { return !this.scena && !!this.lista.find((m) => m.podpowiedz)?.zagadaj(); }
+  zagadaj() { return !this.scena && !this.mecz && !!this.lista.find((m) => m.podpowiedz)?.zagadaj(); }
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie. Na minimapie widać cel misji w toku, a bez niej najbliższej nowej.
   krok(dt, me, deska) {
     let cel = null, d = Infinity; for (const m of this.lista) { m.krok(dt, me, deska); const c = m.cel?.(), q = c ? Math.hypot(c.x - me.x, c.z - me.z) + (m.wToku ? 0 : 1e5) : Infinity; if (q < d) { d = q; cel = c; } }

@@ -35,6 +35,7 @@ export class Skejt extends Scena {
   get dostepna() { return this.odNowa || !!this.misja('wyscig')?.wygrana; } // najpierw trzeba odbić skatepark
   get wygrana() { return SKATERZY.every((S) => this.zapis.pokonani.includes(S.id)); }
   get wToku() { return !!this.M; }
+  get mecz() { return !!this.M; }
   pokonany(id) { return this.zapis.pokonani.includes(id); }
   cel() { const o = this.zapis.szukam && !this.M && this.ludzie.find((q) => q.id === this.zapis.szukam); return o ? { x: o.stoi[0], z: o.stoi[1], trasa: true, nazwa: `S.K.A.T.E.: ${o.imie}` } : null; }
   // Znaki deski: Bolo, dopóki się z nim nie rozmawiało, i niepokonani skaterzy.
