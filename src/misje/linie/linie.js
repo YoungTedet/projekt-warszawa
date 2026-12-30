@@ -73,12 +73,12 @@ export class Linie {
   dzwiek(l) { const S = this.g.sound; if (S.ctx) l.forEach((f, i) => S.hit(f, 0.14, 0.3, f < 400 ? 4 : 9, 'bandpass', { to: S.bus?.deska, delay: i * 0.07 })); }
   jazda(dt, me, deska) {
     const G = this.G, { L } = G, S = this.g.skate; if (S.menu.open) return; if (!deska || !S.active || S.spot?.id !== 'linia' || hypot(me.x - L.start[0], me.z - L.start[1]) > 130) return this.koniec(); if (G.wroc) { G.wroc = false; return this.odNowa(); }
-    if (L.za) this.lider(dt); if (G.faza !== 'jazda') { if ((G.t -= dt) > 0) return; return G.faza === 'brawo' ? this.koniec() : this.odNowa(); } this.wynik(G.P.klatka(S.skater));
+    S.skater.chce = G.P.krokTeraz?.z.slizg ?? null; if (L.za) this.lider(dt); if (G.faza !== 'jazda') { if ((G.t -= dt) > 0) return; return G.faza === 'brawo' ? this.koniec() : this.odNowa(); } this.wynik(G.P.klatka(S.skater));
   }
   // Prowadzący rusza razem z graczem i zwalnia, gdy gracz zostaje z tyłu. Nazwę triku widać od chwili, w której go robi.
   lider(dt) {
     const G = this.G, A = this.aktor, s = this.g.skate.skater; if (!this.gotowy) return; if (!G.ruszyl && G.faza === 'jazda' && s.v > 0.6) { G.ruszyl = true; A.jedz(); } const od = hypot(A.s.x - s.x, A.s.z - s.z); A.pilot.wolniej = max(0, min(ZWOLNIJ, ((od - 9) / 8) * ZWOLNIJ)); A.krok(dt); if (G.faza !== 'jazda' || !G.ruszyl) return;
     const q = A.trwa, i = q && q.co !== 'manual' && ['lot', 'slizg', 'zeskok', 'dol'].includes(A.pilot.faza) ? A.pilot.nr + 1 : 0; if (i > G.znane) { G.znane = i; this.napis(); this.g.skate.card(); } if (A.gleba && !G.P.koniec) { G.faza = 'pudlo'; G.t = 1.2; this.es.stan('Tym razem to skater leży', 'Od nowa.', 'zle'); }
   }
-  koniec() { const S = this.g.skate; S.cam.bok = 0; if (this.kraweznik) { S.skater.kerbs = this.kraweznik; this.kraweznik = null; } if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } this.G = null; this.tylkoMy(false); if (S.spot?.id === 'linia') S.spot = null; this.aktor?.schowaj(); this.es.kroki(null); this.es.pokaz(false); if (S.active) { S.ui.call('', '', 'small'); S.card(); } }
+  koniec() { const S = this.g.skate; S.cam.bok = 0; S.skater.chce = null; if (this.kraweznik) { S.skater.kerbs = this.kraweznik; this.kraweznik = null; } if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } this.G = null; this.tylkoMy(false); if (S.spot?.id === 'linia') S.spot = null; this.aktor?.schowaj(); this.es.kroki(null); this.es.pokaz(false); if (S.active) { S.ui.call('', '', 'small'); S.card(); } }
 }

@@ -36,10 +36,11 @@ export class Ranking {
   raz(klucz, ile, za) { if (this.odebrane.has(klucz)) return null; this.odebrane.add(klucz); return this.zmien(ile, za, 'misja'); }
   eloInnego(id) { return this.inni[id] ?? TABELA.find((s) => s.id === id)?.elo ?? START; }
   // Mecz z kimś z tabeli: punkty zmieniają się obu stronom. waga 0,5 = szybka gra. Tymczasem gdzieś w mieście gra też inna para, więc tabela żyje.
-  mecz(id, wygral, { waga = 1, r = Math.random } = {}) {
-    const b = this.eloInnego(id), d = (poMeczu(this.elo, b, wygral, this.mecze) - this.elo) * waga; this.ustaw(id, b - d * 0.4); this.mecze++;
+  // gosc: { imie, elo } rywala spoza tabeli (goście turniejów), jego punkty się nie zmieniają.
+  mecz(id, wygral, { waga = 1, r = Math.random, gosc = null, za = 'S.K.A.T.E.' } = {}) {
+    const b = gosc?.elo ?? this.eloInnego(id), d = (poMeczu(this.elo, b, wygral, this.mecze) - this.elo) * waga; this.ustaw(id, b - d * 0.4); this.mecze++;
     const l = TABELA.filter((s) => s.id !== id), i = 1 + Math.floor(r() * (l.length - 1)), [a, c] = [l[i - 1], l[i]], x = this.eloInnego(a.id), y = this.eloInnego(c.id), w = r() < spodziewany(x, y) ? 1 : 0, q = 24 * (w - spodziewany(x, y)); this.ustaw(a.id, x + q); this.ustaw(c.id, y - q);
-    return this.zmien(d, `S.K.A.T.E.: ${TABELA.find((s) => s.id === id)?.imie ?? id}`, 'mecz');
+    return this.zmien(d, `${za}: ${gosc?.imie ?? TABELA.find((s) => s.id === id)?.imie ?? id}`, 'mecz');
   }
   ustaw(id, v) { const s = TABELA.find((q) => q.id === id); if (s) this.inni[id] = round(clamp(v, s.elo - 90, s.elo + 90)); }
   // Punkty za misje i wyzwania zaliczone od ostatniego sprawdzenia, także te sprzed rankingu.

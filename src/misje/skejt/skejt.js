@@ -181,7 +181,7 @@ export class Skejt extends Scena {
   ustaw() { const M = this.M, z = M.l.length > 1 ? M.l : M.l[0]; M.czeka = 0; if (M.gra.byl(z)) return this.odNowaProba(`${nazwa(z)}: to już było`, 'Ustaw coś innego.'); M.trik = z; this.poJa(true); }
   odNowaProba(t, pod) { this.es.stan(t, pod, 'zle'); this.M.cofnij = 1.4; }
   graJa(dt, me, deska) {
-    const M = this.M, S = this.g.skate; if (!deska || !S.active) { if (M.cofnij) return this.jedzieJa(); M.poza += dt; this.es.stan('Wróć na deskę', `Walkower za ${Math.ceil(POZA - M.poza)} s`, 'zle'); if (M.poza > POZA) this.walkower(); return; } if (M.poza) return this.jedzieJa();
+    const M = this.M, S = this.g.skate; S.skater.chce = M.trik ? lista(M.trik)[M.l.length]?.slizg ?? null : null; if (!deska || !S.active) { if (M.cofnij) return this.jedzieJa(); M.poza += dt; this.es.stan('Wróć na deskę', `Walkower za ${Math.ceil(POZA - M.poza)} s`, 'zle'); if (M.poza > POZA) this.walkower(); return; } if (M.poza) return this.jedzieJa();
     const s0 = M.P.punkt(...M.P.start); if (S.spot?.id !== 'skejt' || hypot(me.x - s0[0], me.z - s0[1]) > 90) return this.walkower(); // inne wyzwanie z menu albo podróż z Map
     if (M.cofnij) { M.cofnij -= dt; if (M.cofnij <= 0) { this.staw(); this.napisJa(); } return; }
     if (M.czeka > 0) { if (!M.skok && ((M.czeka -= dt) <= 0 || S.skater.v < 1)) this.ustaw(); return; }
@@ -197,7 +197,7 @@ export class Skejt extends Scena {
   dzwiek(co) { const S = this.g.sound, to = { to: S.bus?.deska }; if (!S.ctx) return; if (co === 'traf') [880, 1320].forEach((f, i) => S.hit(f, 0.14, 0.32, 9, 'bandpass', { ...to, delay: i * 0.07 })); else if (co === 'litera') [420, 300].forEach((f, i) => S.hit(f, 0.22, 0.42, 7, 'bandpass', { ...to, delay: i * 0.12 })); else S.hit(260, 0.16, 0.3, 4, 'bandpass', to); }
 
   // ---------- koniec ----------
-  koniecGry() { const S = this.g.skate, o = this.M?.o; this.zaczepni = this.wszyscy ?? this.zaczepni; this.tylkoMy(false); this.luz(null); this.oddajFilm(); if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } if (S.spot?.id === 'skejt') S.spot = null; if (S.active) { S.ui.call('', '', 'small'); S.card(); } for (const k in this.aktorzy) this.aktorzy[k].schowaj(); this.es.klawisze(null); this.es.pokaz(false); if (o) { o.jedzie = false; this.widac(o, true); o.P.nastroj = null; o.P.robi('idle', 0); } }
+  koniecGry() { const S = this.g.skate, o = this.M?.o; S.skater.chce = null; this.zaczepni = this.wszyscy ?? this.zaczepni; this.tylkoMy(false); this.luz(null); this.oddajFilm(); if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } if (S.spot?.id === 'skejt') S.spot = null; if (S.active) { S.ui.call('', '', 'small'); S.card(); } for (const k in this.aktorzy) this.aktorzy[k].schowaj(); this.es.klawisze(null); this.es.pokaz(false); if (o) { o.jedzie = false; this.widac(o, true); o.P.nastroj = null; o.P.robi('idle', 0); } }
   zakoncz() {
     const M = this.M; if (M.po) { this.koniecGry(); this.M = null; this.naDeske(...M.P.punkt(...M.P.start), M.P.kurs); return M.po({ wygral: M.gra.koniec === 'ja', walkower: !!M.walkower, litery: { ...M.gra.litery }, stracone: M.stracone }); }
     const w = M.gra.koniec === 'ja', Z = this.zapis, id = M.S.id, cale = M.ile === 5, nowy = w && cale && !this.pokonany(id), przed = { elo: ranking.elo, miejsce: ranking.miejsce }; // szybka gra waży połowę i nie zalicza rywala

@@ -42,6 +42,7 @@
     "test:rampa": "node scripts/rampa-test.mjs",
     "test:linie": "node scripts/linie-test.mjs",
     "test:skejt": "node scripts/skejt-test.mjs",
+    "test:turniej": "node scripts/turniej-test.mjs",
     "test:protest": "node scripts/misja-protest-test.mjs",
     "test:kubki": "node scripts/kubki-test.mjs",
     "test:karciarze": "node scripts/karciarze-test.mjs",

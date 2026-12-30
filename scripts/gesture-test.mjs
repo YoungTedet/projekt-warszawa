@@ -77,9 +77,9 @@ r = mouse([[0.1, 0.2, 0, 60]]); ok('mysz: lekkie przesunięcie to manual', r.mod
 const DT = 1 / 60;
 function fakePad(id = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)') { const g = { index: 0, id, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0, pressed: false })), shakes: 0 }; g.vibrationActuator = { playEffect: () => { g.shakes++; return Promise.resolve(); } }; return g; }
 // plan(s, t, g) ustawia pad; rs([x, y]) z y w górę
-function ride({ level = 'normalny', goofy = false, v = 5.5, props = [], x = 0, z = 0, dir = 0, time = 3, plan, id, on = false }) {
+function ride({ level = 'normalny', goofy = false, v = 5.5, props = [], x = 0, z = 0, dir = 0, time = 3, plan, id, on = false, chce = null }) {
   const w = new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }), ev = []; props.forEach((p) => w.add(propSolid(p)));
-  const s = new Skater(w, props.flatMap(propEdges), (type, d) => ev.push({ type, ...d })), g = fakePad(id), pad = new Pad(() => [g]), inp = new SkateInput(); s.goofy = goofy; s.place(x, z, dir); s.v = v; s.help = LEVELS[level]; const none = new Set();
+  const s = new Skater(w, props.flatMap(propEdges), (type, d) => ev.push({ type, ...d })), g = fakePad(id), pad = new Pad(() => [g]), inp = new SkateInput(); s.goofy = goofy; s.chce = chce; s.place(x, z, dir); s.v = v; s.help = LEVELS[level]; const none = new Set();
   for (let t = 0; t < time; t += DT) { g.axes.fill(0); g.buttons.forEach((b) => { b.value = 0; }); plan(s, t, { rs: ([a, b]) => { g.axes[2] = a; g.axes[3] = -b; }, ls: (a, b) => { g.axes[0] = a; g.axes[1] = -b; }, down: (...i) => i.forEach((q) => { g.buttons[q].value = 1; }) }); s.update(inp.frame(DT, { keys: none, mouse: [0, 0], pad: pad.poll(), s }), DT); if (!on && ev.some((e) => (e.type === 'land' && e.points) || e.type === 'bail') && s.state !== 'air') break; }
   return { s, ev, land: ev.find((e) => e.type === 'land' && e.points), bail: ev.find((e) => e.type === 'bail') };
 }
@@ -107,14 +107,14 @@ for (const [n, id, o] of [['50-50 na murku', '5050', {}], ['5-0', '50', { soft: 
 
 // ---------- niedokładny człowiek na padzie: opóźnienia, różne wychylenia, obrót 50–90° ----------
 // style: 'nowy' = kciuk wraca na środek i wychyla gałkę od nowa, 'zostaje' = po wybiciu gałka zostaje w górze (tylko nos)
-export function human(type, want, k, { level = 'normalny', turn = true, style = 'nowy', aim = [-0.25, 0.25], way = 0, o1 = {} } = {}) {
+export function human(type, want, k, { level = 'normalny', turn = true, style = 'nowy', aim = [-0.25, 0.25], way = 0, o1 = {}, flip = 'ollie', goofy = false, chce = null, lap = 0 } = {}) { // lap: ręczne łapanie na Hardcore pchnięciem gałki w górę (1) albo w dół (−1), z błędem do 70 ms
   let q = (k + 1) * 7919 + (want === 'nose' ? 31 : want === 'tail' ? 77 : 5); const rnd = (a = 0, b = 1) => { q = (q * 48271) % 2147483647; return a + (b - a) * (q / 2147483647); }; rnd(); rnd();
-  const p0 = { type, x: 0, z: 0, a: Math.PI / 2, len: 12, w: type === PROP.RAIL ? 0.06 : 0.7, h: type === PROP.RAIL ? 0.4 : 0.42 }, skew = rnd(0.12, 0.35), hold = rnd(0.45, 0.7), speed = rnd(12, 26), off = rnd(...aim), v = rnd(4.5, 6.5), f = gesture('ollie', { hold, speed, t0: 0 });
-  const wait = rnd(0.08, 0.25), push = rnd(0.4, 1), slant = rnd(-0.25, 0.25), late = rnd(-0.12, 0.1), side = (rnd() < 0.5 ? -1 : 1) * (way ? 0 : 1) + way, lx = rnd(0.7, 1), goal = (rnd(50, 90) * Math.PI) / 180, react = rnd(0.03, 0.09), keep = rnd(0.25, 0.8), z0 = 11, land = hold + 0.7, x0 = -p0.w / 2 - off - Math.tan(skew) * v * land; let turned = 0, done = 0;
-  return ride({ level, v, props: o1.free ? [] : [p0], x: x0, z: Math.min(z0, 3 + v * land), dir: -skew, time: 6, plan: (s, t, p) => {
+  const p0 = { type, x: 0, z: 0, a: Math.PI / 2, len: 12, w: type === PROP.RAIL ? 0.06 : 0.7, h: type === PROP.RAIL ? 0.4 : 0.42 }, skew = rnd(0.12, 0.35), hold = rnd(0.45, 0.7), speed = rnd(12, 26), off = rnd(...aim), v = rnd(4.5, 6.5), f = gesture(flip, { hold, speed, t0: 0, m: goofy ? -1 : 1 });
+  const wait = rnd(0.08, 0.25), push = rnd(0.4, 1), slant = rnd(-0.25, 0.25), late = rnd(-0.12, 0.1), side = (rnd() < 0.5 ? -1 : 1) * (way ? 0 : 1) + way, lx = rnd(0.7, 1), goal = (rnd(50, 90) * Math.PI) / 180, react = rnd(0.03, 0.09), keep = rnd(0.25, 0.8), z0 = 11, land = hold + 0.7, x0 = -p0.w / 2 - off - Math.tan(skew) * v * land; const spozn = lap ? rnd(-0.07, 0.07) : 0; let turned = 0, done = 0;
+  return ride({ level, v, goofy, chce, props: o1.free ? [] : [p0], x: x0, z: Math.min(z0, 3 + v * land), dir: -skew, time: 6, plan: (s, t, p) => {
     if (s.state === 'grind') { const e = s.bal + s.balV * 0.35; p.ls(e > 0.02 ? -1 : e < -0.02 ? 1 : 0, 0); if (want && s.grind.time < keep) p.rs([slant * push, (want === 'nose' ? 1 : -1) * push]); return; } if (s.exitSlide) return;
     if (o1.free && s.state === 'air' && s.vy < 0 && s.y >= p0.h) o1.land = s.x;
-    const air = s.state === 'air', dir = want === 'nose' ? 1 : -1; p.rs(!air || (!want && style === 'nowy') ? f(t) : style === 'zostaje' ? (s.airT > 0.02 ? [0, 0.95] : f(t)) : s.airT < 0.05 ? f(t) : s.airT < wait + 0.05 ? [0, 0] : [slant * push, dir * push]);
+    const air = s.state === 'air', dir = want === 'nose' ? 1 : -1; p.rs(lap && air && s.airT > 0.05 ? (s.flip && s.flip.ang / FLIPS[s.flip.type].period > 1 + spozn / FLIPS[s.flip.type].time ? [slant * push, lap * 0.95] : [0, 0]) : !air || (!want && style === 'nowy') ? f(t) : style === 'zostaje' ? (s.airT > 0.02 ? [0, 0.95] : f(t)) : s.airT < 0.05 ? f(t) : s.airT < wait + 0.05 ? [0, 0] : [slant * push, dir * push]);
     if (!turn) return; if (air && Math.abs(s.body) > goal && !done) done = t; if (!air ? t > hold + late : !done || t < done + react) p.ls(side * lx, 0);
   } });
 }
@@ -123,6 +123,11 @@ export function human(type, want, k, { level = 'normalny', turn = true, style = 
     for (const [id, want, style] of [['noseslide', 'nose', 'nowy'], ['tailslide', 'tail', 'nowy']]) { const [r, g] = run(type, want, { id, level, style }); ok(`człowiek, ${nm}, ${level}: ${id} (${style})`, r >= 0.7, `${(r * 100).toFixed(0)}% ${g}`); }
     { const [r, g] = run(type, null, { id: '5050', level, turn: false }); ok(`człowiek, ${nm}, ${level}: zwykłe ollie to 50-50`, r >= 0.7 && !/nose|tail|5-0/.test(g), `${(r * 100).toFixed(0)}% ${g}`); }
   } }
+
+// Zadanie „noseslide” albo „tailslide” (Skater.chce): po flipie i po samym ollie wystarcza obrót w dobrą stronę, regular i goofy, z gałką puszczoną albo zostawioną w górze.
+for (const goofy of [false, true]) for (const flip of ['ollie', 'kick']) for (const [id, way] of [['noseslide', 1], ['tailslide', -1]]) for (const [style, o] of [['nowy', {}], ['zostaje', {}], ['Hardcore, łapie w górę', { level: 'hardcore', lap: 1 }], ['Hardcore, łapie w dół', { level: 'hardcore', lap: -1 }]]) {
+  if (o.lap && flip === 'ollie') continue; const N = 60, got = {}; let n = 0; for (let k = 0; k < N; k++) { const r = human(PROP.LEDGE, null, k, { flip, goofy, way, style, chce: id, ...o }), w = r.ev.filter((e) => e.type === 'grind').map((e) => e.name.replace(/^(Front|Back)side /, '')).join('>') || 'bez ślizgu'; got[w] = (got[w] ?? 0) + 1; n += w === id; }
+  const zly = Object.entries(got).filter(([w]) => w !== id && w !== 'bez ślizgu').reduce((q, [, c]) => q + c, 0); ok(`zadanie ${id}, ${flip}, ${goofy ? 'goofy' : 'regular'}, gałka: ${style}`, n / N >= 0.55 && zly / N <= 0.05, JSON.stringify(got)); }
 
 // Bez prawej gałki (co druga próba: zostaje w górze po ollie): rodzaj ślizgu wynika z miejsca, w którym kończy się lot, i ze strony obrotu. Wzorzec to ten sam skok w pustym miejscu, bez krawędzi i bez dociągania.
 { const AX = 0.205, all = {}, kinds = {}; let good = 0, n = 0, other = 0, tries = 0; const wrong = {};
