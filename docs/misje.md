@@ -360,3 +360,24 @@ Zadania na desce: pięć linii na spotach i jedna, w której skater jedzie przod
 - **Przebieg**: `linie.js`. Kreda na ziemi, E albo B, po pudle od razu powrót na start, bez limitu prób. Zejście z deski kończy zadanie. Nagroda i punkty są jednorazowe (`linia-<id>` w portfelu i w rankingu).
 - **Jazda za skaterem**: pole `za`. Prowadzący (`Aktor`) stoi 7 m przed graczem, rusza razem z nim i zwalnia, gdy gracz zostaje (`ZWOLNIJ`). Nazwa triku pojawia się w chwili, gdy skater go robi, i zostaje na kolejne próby. `cam.bok` przesuwa kamerę, żeby gracz go nie zasłaniał.
 - **Gotowe rozwiązania**: linia i ocena korzystają z tego, co już jest w grze (`Pilot`, `Aktor`, zapis trików i ekran z gry w S.K.A.T.E., ranking). Na GitHubie sprawdziliśmy przeglądarkowe gry o deskorolce w three.js: `soma-skate` ma licencję GPL-3.0, `skate-park`, `lunarpup` i `skate-game` nie mają żadnej, a `uw-simulator` (MIT) to cała osobna gra. Ocena linii i tak zależy od zdarzeń naszej fizyki deski, więc nic stamtąd nie wzięliśmy.
+
+## 13. Turnieje S.K.A.T.E. (misja poboczna)
+
+Zapisy prowadzi Bolo na Zagrodzie (odpowiedź „Turnieje”), od razu po odbiciu skateparku albo z `?misja=turniej`. Kod: `src/misje/turniej/`, drabinka na ekranie: `src/ui/turniej.js`, test: `npm run test:turniej`.
+
+W każdym turnieju gra 12 skaterów razem z Oskarem. Pole to skaterzy z rankingu i goście, którzy grają tylko w turniejach (`GOSCIE`). Rozstawienie wynika z elo: pierwsza czwórka ma wolny los, pozostałych ośmiu gra pierwszą rundę, dalej ćwierćfinał, półfinał i finał. Przegrana kończy turniej, a reszta drabinki rozgrywa się sama. Zaczyna niżej rozstawiony. Wczesne rundy są do trzech liter, finał (a od „Betonowej Ligi” także półfinał) do pięciu.
+
+Turniejów jest pięć (`TURNIEJE` w `zawody.js`). Następny otwiera się po wygraniu poprzedniego i wymaga minimalnego elo, równego progom poziomów z rankingu: 980, 1080, 1190, 1310 i 1430. Próg liczy się tylko przy zapisie. Cały turniej gra się na jednym spocie. Można przerwać między meczami: stan jest w zapisie misji (`trwa`), a następny rywal czeka na spocie.
+
+| Plik | Co robi |
+|---|---|
+| `zawody.js` | spis turniejów i gości, progi, drabinka, mecze bez Oskara (`dograj`); bez three.js |
+| `widownia.js` | wolne miejsca przy spocie dla pozostałych zawodników |
+| `kwestie.js` | teksty |
+| `turniej.js` | zapisy, ludzie na spocie, przejście z meczu do meczu, nagrody |
+
+Mecz prowadzi `skejt.js`: `start({ o, R, ile, spot, zaczyna, po })`, a po ostatniej literze oddaje wynik do `po`. Mecze bez Oskara liczą te same klasy `Mecz` i `Rywal`, na ćwiartce katalogu spotu. Gość spoza tabeli wchodzi do rankingu przez `ranking.mecz(id, wygral, { gosc })`: zmieniają się tylko punkty Oskara.
+
+**Nowy turniej** = wpis w `TURNIEJE` (11 osób, spot, próg, nagroda) i zdanie w `MISTRZ`. **Nowy gość** = wpis w `GOSCIE`, osoba w `STALI` i `Z_MISJI` pod `turniej-<id>` i zdanie w `WITA`.
+
+Gotowe rozwiązania: brackets-manager (MIT) wymaga własnej bazy danych i pola o rozmiarze potęgi dwójki, tournament-pairings jest na GPL, a bracketry i brackets-viewer rysują drabinkę po swojemu i nie znają pada. Drabinka 12 osób to kilkanaście linii, więc nic z nich nie wzięto.

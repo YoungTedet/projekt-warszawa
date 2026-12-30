@@ -1,0 +1,14 @@
+/* Drabinka turnieju S.K.A.T.E. (src/ui/turniej.js): sama typografia i cienkie linie na przyciemnionym obrazie. */
+#hud .misja .turniej { position: absolute; inset: 0; box-sizing: border-box; padding: clamp(18px, 4vh, 44px) clamp(20px, 5vw, 90px) 128px; display: flex; flex-direction: column; background: #0c0d10d9; color: #fff; animation: turniej-wchodzi .3s ease-out; } @keyframes turniej-wchodzi { from { opacity: 0; } }
+#hud .misja .turniej header { flex: none; margin-bottom: clamp(8px, 2vh, 22px); } #hud .misja .turniej h3 { margin: 0; font-size: clamp(24px, 4vh, 40px); line-height: 1.1; font-weight: 750; letter-spacing: -.02em; } #hud .misja .turniej header span { font-size: clamp(14px, 1.9vh, 18px); color: #ffffffc4; }
+#hud .misja .turniej .siatka { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 3.2vw, 56px); }
+#hud .misja .turniej section { display: flex; flex-direction: column; min-width: 0; min-height: 0; } #hud .misja .turniej h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #ffffffa8; }
+#hud .misja .turniej .mecze { flex: 1; display: flex; flex-direction: column; justify-content: space-around; min-height: 0; }
+#hud .misja .turniej .mecz { position: relative; border-left: 2px solid #ffffff3d; padding: 1px 0 1px 12px; } #hud .misja .turniej .mecz.moj { border-color: #ffd60a; }
+#hud .misja .turniej section:not(:last-child) .mecz::after { content: ''; position: absolute; left: calc(100% + 4px); top: 50%; width: calc(clamp(18px, 3.2vw, 56px) - 8px); height: 1px; background: #ffffff3d; }
+#hud .misja .turniej p { display: grid; grid-template-columns: 22px 1fr auto; align-items: baseline; gap: 6px; margin: 0; font-size: clamp(14px, 2.2vh, 20px); line-height: 1.4; white-space: nowrap; }
+#hud .misja .turniej p i { font-style: normal; font-size: .72em; color: #ffffff94; font-variant-numeric: tabular-nums; } #hud .misja .turniej p b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; } #hud .misja .turniej p s { text-decoration: none; font-size: .78em; font-weight: 700; letter-spacing: .12em; color: #ffffffa8; }
+#hud .misja .turniej p.wygral b { font-weight: 750; } #hud .misja .turniej p.odpadl b { color: #ffffff85; } #hud .misja .turniej p.ja b { color: #ffd60a; } #hud .misja .turniej p.ja.odpadl b { color: #ffd60a99; }
+#hud .misja .turniej .mecz.nowy { animation: turniej-nowy .5s ease-out backwards; } @keyframes turniej-nowy { from { opacity: 0; transform: translateX(-10px); } }
+@media (max-width: 760px) { #hud .misja .turniej section:first-child { display: none; } #hud .misja .turniej .siatka { grid-template-columns: repeat(3, 1fr); gap: 16px; } #hud .misja .turniej p { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { #hud .misja .turniej, #hud .misja .turniej * { animation: none !important; } }

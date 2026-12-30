@@ -90,7 +90,7 @@ export class Scena {
 
   // ---------- klocki scenariusza ----------
   // Karta „Spot odblokowany” z dźwiękiem i drgnięciem pada. Sama znika, a scenariusz idzie dalej.
-  odblokuj(nazwa, opis = '') { spotOdblokowany(this.g.hud.root, nazwa, opis); const S = this.g.sound; if (S.ctx) [660, 880, 1320].forEach((f, i) => S.hit(f, 0.5, 0.5, 16, 'bandpass', { delay: 0.32 + i * 0.09 })); this.g.controls.pad.rumble?.(0.35, 0.7, 180); }
+  odblokuj(nazwa, opis = '', naglowek = undefined) { spotOdblokowany(this.g.hud.root, nazwa, opis, naglowek); const S = this.g.sound; if (S.ctx) [660, 880, 1320].forEach((f, i) => S.hit(f, 0.5, 0.5, 16, 'bandpass', { delay: 0.32 + i * 0.09 })); this.g.controls.pad.rumble?.(0.35, 0.7, 180); }
   *czekaj(s) { for (let t = 0; t < s; ) t += yield; }
   *mrok(na, czas = 0.32) { const od = Number(this.ekran.mrok.style.opacity) || 0; for (let t = 0; t < 1; ) { t = Math.min(1, t + (yield) / czas); this.ekran.ciemno(od + (na - od) * t); } }
   dalejNapis() { const u = this.urzadzenie; return u === 'pad' ? `${nameOf(this.g.controls.pad.kind, B.A)}: dalej` : u === 'klawisze' ? 'Spacja: dalej' : 'Kliknij: dalej'; }
