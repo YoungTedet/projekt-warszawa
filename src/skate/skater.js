@@ -54,13 +54,13 @@ const SOFT = new Set(['Deska niezłapana', 'Złapana bokiem', 'Utrata balansu', 
 
 const rurkaZ = (g) => ({ zjazd: true, e: g.e, L: g.L, ux: g.ux, uz: g.uz, nx: -g.e.dol[0], nz: -g.e.dol[1] });
 
-const KONIEC = { noseslide: 'nose', tailslide: 'tail' };
+const SRODEK = { boardslide: 1, lipslide: 1 }, KONIEC = { noseslide: 'nose', tailslide: 'tail' };
 export class Skater {
   constructor(world, edges, onEvent = () => {}) {
     this.world = world; this.emit = onEvent;
     this.grid = new Map(); this.ends = new Map(); // krawędzie według końców, do przejścia ślizgu na następną
     for (const e of edges) this.krawedz(e);
-    this.score = 0; this.chce = null; /* 'noseslide' albo 'tailslide', gdy zadanie właśnie tego wymaga (S.K.A.T.E., linie): obrót w dobrą stronę wystarcza, bez ruchu prawą gałką */ this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
+    this.score = 0; this.chce = null; /* rodzaj ślizgu z GRINDS, gdy zadanie właśnie tego wymaga (S.K.A.T.E., linie): obrót w dobrą stronę wystarcza, bez ruchu prawą gałką */ this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
   }
   // Krawędzie dochodzą i znikają także w trakcie gry: przenoszone ławki (src/player/rzeczy.js).
@@ -492,7 +492,7 @@ export class Skater {
     Object.assign(this, { state: 'grind', grind: g, y: best.e.y + g.grade * best.t, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0, lock: null, near: null, turnT: 0, grindKey: 3 });
     // Bez ruchu prawą gałką koniec deski wynika z toru: na krawędź przed środkiem deski trafia ten koniec, który jest zwrócony w jej stronę.
     const [nx, nz] = this.fwd(this.dir + g.bodyTo), nad = kind === 'slide' && !g.slappy ? ((nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * right > 0 ? 'nose' : 'tail') : null, tip = best.tip ? nad : null;
-    this.setGrind(nad && nad === KONIEC[this.chce] ? nad : this.lateF ? 'nose' : this.lateB ? 'tail' : tip, true); g.side = side0; // deska zostaje tam, gdzie wylądowała, i dopiero w ślizgu płynnie dosuwa się do swojego miejsca
+    this.setGrind(kind === 'slide' && SRODEK[this.chce] ? null : nad && nad === KONIEC[this.chce] ? nad : this.lateF ? 'nose' : this.lateB ? 'tail' : tip, true); g.side = side0; // deska zostaje tam, gdzie wylądowała, i dopiero w ślizgu płynnie dosuwa się do swojego miejsca
   }
   // Czy nad przeszkodą, `side` metrów od krawędzi, jest miejsce na jeźdźca do końca ślizgu (najwyżej 12 m).
   beyond(g, side) {

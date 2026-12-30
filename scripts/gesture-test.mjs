@@ -125,7 +125,7 @@ export function human(type, want, k, { level = 'normalny', turn = true, style = 
   } }
 
 // Zadanie „noseslide” albo „tailslide” (Skater.chce): po flipie i po samym ollie wystarcza obrót w dobrą stronę, regular i goofy, z gałką puszczoną albo zostawioną w górze.
-for (const goofy of [false, true]) for (const flip of ['ollie', 'kick']) for (const [id, way] of [['noseslide', 1], ['tailslide', -1]]) for (const [style, o] of [['nowy', {}], ['zostaje', {}], ['Hardcore, łapie w górę', { level: 'hardcore', lap: 1 }], ['Hardcore, łapie w dół', { level: 'hardcore', lap: -1 }]]) {
+for (const goofy of [false, true]) for (const flip of ['ollie', 'kick']) for (const [id, way] of [['noseslide', 1], ['tailslide', -1], ['boardslide', 1], ['lipslide', -1]]) for (const [style, o] of [['nowy', {}], ['zostaje', {}], ['Hardcore, łapie w górę', { level: 'hardcore', lap: 1 }], ['Hardcore, łapie w dół', { level: 'hardcore', lap: -1 }]]) {
   if (o.lap && flip === 'ollie') continue; const N = 60, got = {}; let n = 0; for (let k = 0; k < N; k++) { const r = human(PROP.LEDGE, null, k, { flip, goofy, way, style, chce: id, ...o }), w = r.ev.filter((e) => e.type === 'grind').map((e) => e.name.replace(/^(Front|Back)side /, '')).join('>') || 'bez ślizgu'; got[w] = (got[w] ?? 0) + 1; n += w === id; }
   const zly = Object.entries(got).filter(([w]) => w !== id && w !== 'bez ślizgu').reduce((q, [, c]) => q + c, 0); ok(`zadanie ${id}, ${flip}, ${goofy ? 'goofy' : 'regular'}, gałka: ${style}`, n / N >= 0.55 && zly / N <= 0.05, JSON.stringify(got)); }
 

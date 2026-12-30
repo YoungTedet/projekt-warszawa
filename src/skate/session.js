@@ -14,7 +14,8 @@ import { Plytki } from './plytki.js';
 import { SkateCam, trunks } from './camera.js';
 import { Oczy } from './oczy.js';
 import { labels, TABLE } from './labels.js';
-import { LESSONS, placeSpots } from './spots.js';
+import { LESSONS, TRUD, placeSpots } from './spots.js';
+import { trasyTrudne } from '../misje/linie/trudne.js';
 import { zamek } from '../obszar.js';
 import { SHAPES, shapePoints } from './gestures.js';
 import { hasZagroda, toWorld, FRAME } from './zagroda.js';
@@ -34,6 +35,8 @@ const caly = (c) => Number.isFinite(c.x + c.y + c.z + c.yaw + c.pitch + c.fov); 
 const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 
 // Łączy fizykę deski z wejściem, kamerą, wskaźnikami, menu i dźwiękiem.
+// Lista wyzwań w menu, pogrupowana według trudności.
+const poziomami = (l) => [1, 2, 3].flatMap((t) => l.filter((q) => q.trud === t).map((q, i) => (i ? q : { ...q, head: TRUD[t].dla })));
 export class SkateSession {
   constructor({ scene, city, collision, controls, hudRoot, sound, onToggle, graphics = null }) {
     this.graphics = graphics; this.wide = 0; // wide: stopnie dodane do pola widzenia kamery w ustawieniach grafiki
@@ -42,7 +45,7 @@ export class SkateSession {
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.dokladaj(later[0]); this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.film = null; /* filmowanie (src/misje/film/filmowanie.js): przejmuje sterowanie i kamerę, a fizyka i postać zostają */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
     const miejsca = (this.sound.places ??= new Places(city)); miejsca.plyta = (x, z) => this.plyty?.(x, z); this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[miejsca.at(x, z)] ?? 0); // plyty: drewniane płyty na trawie (rzeczy.js), podstawia main.js
     const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
-    this.spots = zamek ? [] : placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
+    this.spots = zamek ? [] : placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null, trasyTrudne()); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
     this.best = saved.best || 0; this.rec = { line: 0, grind: 0, air: 0, man: 0, ...saved.rec }; this.spotBest = saved.spots ?? {}; this.lesson = saved.lesson ?? 0; this.set = { ...SETTINGS, ...saved.set }; if (!LEVELS[this.set.level]) this.set.level = 'normalny'; if (this.set.scheme !== 'proste') this.set.scheme = 'gesty';
     this.skater.done = new Set(saved.done || []);
@@ -107,7 +110,7 @@ export class SkateSession {
     const S = () => this.set, change = (k, list) => (d) => { const i = list.findIndex((v) => v === S()[k]); S()[k] = list[(i + d + list.length) % list.length]; this.apply(); this.save(); this.card(); }, on = (v) => (v ? 'tak' : 'nie'), key = (c) => () => { this.controls.onAction('key', c); };
     return [
       { name: 'Miasto', items: () => [{ label: this.active ? 'Zejdź z deski' : 'Wejdź na deskę', act: key('KeyB') }, { label: 'Mapa', sub: 'przenieś się w dowolne miejsce', act: () => { this.controls.telefon?.otworzMape(); } }, { label: 'Pora dnia', sub: 'dzień, złota godzina, noc', act: key('KeyN') }, { label: 'Lot', sub: 'włącz lub wyłącz', act: key('KeyF') }, { label: 'Dźwięk', sub: 'włącz lub wycisz', act: key('KeyM') }, { label: 'Portfel', sub: 'pieniądze za triki, wyzwania i misje', value: zl(portfel.stan), act: () => true }] },
-      { name: 'Wyzwania', items: () => this.spots.map((q) => { const b = this.spotBest[q.id]; return { label: q.name, sub: q.text, on: b !== undefined, value: b === undefined ? 'jedź' : num(b, q.val[1] === ' m' ? 1 : 0) + q.val[1], act: () => this.goSpot(q) }; }) },
+      { name: 'Wyzwania', items: () => poziomami([...this.spots.map((q) => { const b = this.spotBest[q.id]; return { trud: q.trud, label: q.name, sub: q.text, on: b !== undefined, value: b === undefined ? 'jedź' : num(b, q.val[1] === ' m' ? 1 : 0) + q.val[1], act: () => this.goSpot(q) }; }), ...(this.linie?.() ?? [])]) }, // linie: src/misje/linie/linie.js
       { name: 'Ranking', html: () => { const p = poziom(ranking.elo), h = ranking.historia.slice(0, 6); return `<h3>Poziom ${p.nr}: ${p.nazwa}</h3><p>Miejsce ${ranking.miejsce}, ranking ${ranking.elo}${p.do ? `, następny poziom od ${p.do}` : ''}. Punkty dostajesz za mecze S.K.A.T.E., misje i wyzwania.</p><table>${ranking.tabela.map((s) => `<tr><td>${s.nr}. ${s.ja ? `<b>${s.imie}</b>` : s.imie}</td><td>${s.elo}</td><td>${s.gdzie}</td></tr>`).join('')}</table>${h.length ? `<h3>Ostatnio</h3><table>${h.map((q) => `<tr><td>${q.za}</td><td>${q.ile < 0 ? '−' : '+'}${Math.abs(q.ile)}</td></tr>`).join('')}</table>` : ''}`; } },
       { name: 'Triki', html: () => { const m = this.feetSide(), names = { ollie: 'Ollie', nollie: 'Nollie', ...Object.fromEntries(Object.entries(FLIPS).map(([k, f]) => [k, f.name])) }, R = this.rec; return `<h3>Gesty stopami (${this.lab().pad ? 'prawa gałka' : 'mysz lub strzałki'})</h3><div class="shapes">${Object.keys(SHAPES).map((k) => `<div>${gestureSvg(shapePoints(k, m), 60)}<br>${cap(names[k])}</div>`).join('')}</div><p>Czerwona kropka to przysiad. Rysunki są dla ustawienia ${m > 0 ? 'z lewą' : 'z prawą'} stopą z przodu; po obrocie na switch strony się odwracają.</p><h3>Rekordy</h3><table><tr><td>Punkty bez resetu</td><td>${this.best.toLocaleString('pl-PL')}</td></tr><tr><td>Najlepsza linia</td><td>${R.line.toLocaleString('pl-PL')} pkt</td></tr><tr><td>Najdłuższy ślizg</td><td>${num(R.grind, 1)} m</td></tr><tr><td>Najdłuższy manual</td><td>${num(R.man, 1)} m</td></tr><tr><td>Najwyższy lot</td><td>${num(R.air, 2)} m</td></tr></table><h3>Do zaliczenia: ${GOALS.filter(([id]) => this.skater.done.has(id)).length} z ${GOALS.length}</h3><table>${GOALS.map(([id, n]) => `<tr><td>${n}${this.skater.done.has(id) ? ' (zaliczony)' : ''}</td><td>${howto(id, this.lab(), m)}</td></tr>`).join('')}</table>`; } },
       { name: 'Sterowanie', html: () => { const k = this.controls.pad.kind, P = labels('pad', S().scheme, k), G = labels('klawiatura', 'gesty'), row = (a, b) => `<tr><td>${cap(a)}</td><td>${b}</td></tr>`, t = (L) => TABLE.gesty.filter(([id]) => L[id]).map(([id, x]) => row(L[id], x)).join(''); return `<h3>Pad na desce</h3><table>${t(P)}</table><h3>Pad pieszo i w locie</h3><table>${TABLE.pieszo.map(([a, x]) => row(typeof a === 'number' ? nameOf(k, a) : a, x)).join('')}</table><h3>Klawiatura i mysz, gesty${S().scheme === 'gesty' ? ' (włączone)' : ''}</h3><table>${t(G)}</table><h3>Klawiatura, sterowanie proste${S().scheme === 'proste' ? ' (włączone)' : ''}</h3><table>${TABLE.proste.map(([a, x]) => row(a, x)).join('')}</table>`; } },
@@ -128,7 +131,7 @@ export class SkateSession {
   card() {
     if (!this.active) return; const L = this.lab(), m = this.feetSide(), draw = (id) => (L.gest ? gestureSvg(shapePoints(id, m)) : ''), l = LESSONS[this.lesson];
     const wlasna = this.spot?.karta?.(); if (wlasna) return this.ui.card(wlasna.tytul, wlasna.tekst, wlasna.ksztalt ? draw(wlasna.ksztalt) : '', wlasna.stopka); // misja z własną podpowiedzią (src/misje/skejt)
-    if (this.spot) { const q = this.spot, b = this.spotBest[q.id]; return this.ui.card(`Wyzwanie: ${q.name}`, q.text + (b !== undefined ? ` Zaliczone, rekord ${num(b, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}.` : ''), '', `Od nowa: ${L.back}`); }
+    if (this.spot) { const q = this.spot, b = this.spotBest[q.id]; return this.ui.card(`${q.name}, ${TRUD[q.trud]?.nazwa ?? 'wyzwanie'}`, q.text + (b !== undefined ? ` Zaliczone, rekord ${num(b, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}.` : ''), '', `Od nowa: ${L.back}`); }
     if (l) return this.ui.card(`Lekcja ${this.lesson + 1} z ${LESSONS.length}: ${l.name}`, l.text ? l.text(L) : howto(l.goal, L, m), l.shape ? draw(l.shape) : '', `Menu i pomijanie lekcji: ${L.menu}`);
     const next = GOALS.find(([id]) => !this.skater.done.has(id)); this.ui.card(next ? `Następny trik: ${next[1]}` : 'Wszystkie triki zaliczone', next ? howto(next[0], L, m) : 'Teraz łącz je w długie linie i popraw rekordy w wyzwaniach.', next ? draw(next[0]) : '', `Wyzwania, triki, sterowanie: ${L.menu}`, true);
   }

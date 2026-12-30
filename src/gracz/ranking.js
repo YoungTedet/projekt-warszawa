@@ -1,6 +1,7 @@
 // Ranking skaterów, jeden dla całej gry: tabela warszawskich skaterów i miejsce Oskara. Bez DOM i three.js, więc działa też w testach (scripts/skejt-test.mjs).
 // Punkty liczą się jak w szachach (Elo). Mecz: ranking.mecz('dany', true). Misja, wyzwanie na spocie albo nagrana sekwencja: ranking.raz('spot-schody', 25, 'Spot: schody na budowie') (płaci tylko raz).
 // Nowa misja dostaje punkty przez wpis w ZA_MISJE: klucz nagrody z portfela (portfel.raz) albo warunek na zapis misji.
+import { SPOTS, TRUD } from '../skate/spots.js';
 const KLUCZ = 'warszawa3d.ranking', { round, max, min } = Math, clamp = (v, a, b) => min(b, max(a, v));
 export const START = 900, HISTORIA = 20;
 // gra: z kim już można zagrać; reszta czeka na swoje spoty. Wszyscy są wymyśleni.
@@ -16,7 +17,7 @@ export const ZA_MISJE = [
   ['misja-szachista', 20, 'Misja: szachista z iglicy', wzial('misja-szachista')], ['misja-protest', 20, 'Misja: Ostatnia małpka', wzial('misja-protest')], ['misja-randka', 20, 'Misja: Randka w ciemno', wzial('misja-randka-baked')], ['misja-mariola', 25, 'Misja: Człowiek-Ściana', wzial('misja-mariola')],
   ['misja-kubki', 15, 'Misja: Trzy kubki', wzial('misja-kubki')], ['misja-kebab', 20, 'Misja: noc w kebabie', wzial('misja-kebab')], ['misja-statysta', 15, 'Misja: Statysta', wzial('misja-statysta')], ['misja-auto', 20, 'Misja: króciec dla Ryśka', wzial('misja-auto')],
 ];
-export const ZA_WYZWANIE = 10; // każde wyzwanie na desce z menu (klucze wyzwanie-… w portfelu)
+export const zaWyzwanie = (klucz) => TRUD[SPOTS.find((q) => `wyzwanie-${q.id}` === klucz)?.trud ?? 1].wyzwanie[1]; // wyzwania na desce z menu (klucze wyzwanie-… w portfelu), według trudności
 
 export const POZIOMY = [[0, 'Świeżak'], [880, 'Z osiedla'], [980, 'Miejscowy'], [1080, 'Stały bywalec'], [1190, 'Lokals'], [1310, 'Techniczny'], [1430, 'Gwiazda betonu'], [1560, 'Postrach miasta'], [1700, 'Profesor'], [1850, 'Legenda Warszawy']];
 export function poziom(elo) { let i = 0; while (i < POZIOMY.length - 1 && elo >= POZIOMY[i + 1][0]) i++; const [od] = POZIOMY[i], dok = POZIOMY[i + 1]?.[0] ?? null; return { nr: i + 1, nazwa: POZIOMY[i][1], do: dok, k: dok ? clamp((elo - od) / (dok - od), 0, 1) : 1 }; }
@@ -46,7 +47,7 @@ export class Ranking {
   // Punkty za misje i wyzwania zaliczone od ostatniego sprawdzenia, także te sprzed rankingu.
   sprawdz(odebrane, zapisy = {}) {
     let n = 0; for (const [k, ile, za, jest] of ZA_MISJE) if (!this.odebrane.has(k) && jest(odebrane, zapisy)) { this.raz(k, ile, za); n++; }
-    for (const k of odebrane) if (/^wyzwanie-/.test(k) && !this.odebrane.has(k)) { this.raz(k, ZA_WYZWANIE, 'Wyzwanie na desce'); n++; } return n;
+    for (const k of odebrane) if (/^wyzwanie-/.test(k) && !this.odebrane.has(k)) { this.raz(k, zaWyzwanie(k), 'Wyzwanie na desce'); n++; } return n;
   }
   get tabela() { return [...TABELA.map((s) => ({ ...s, elo: this.eloInnego(s.id) })), { id: 'oskar', imie: 'Oskar', elo: this.elo, ja: true, gdzie: poziom(this.elo).nazwa }].sort((a, b) => b.elo - a.elo || (a.ja ? -1 : 1)).map((s, i) => ({ ...s, nr: i + 1 })); }
   get miejsce() { return this.tabela.find((s) => s.ja).nr; }

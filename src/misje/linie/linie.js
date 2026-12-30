@@ -6,13 +6,20 @@ import { portfel, zl } from '../../gracz/portfel.js';
 import { poziom, ranking } from '../../gracz/ranking.js';
 import { gracz } from '../../people/miasto.js';
 import { STALI } from '../../people/obsada.js';
+import { TRUD } from '../../skate/spots.js';
+import { Skater, LEVELS, TUNE } from '../../skate/skater.js';
+import { DRAG } from '../../skate/opor.js';
 import { EkranSkejta } from '../../ui/misja-skejt.js';
 import { Aktor } from '../film/aktor.js';
 import { naDeske } from '../na-deske.js';
 import { Postac } from '../postac.js';
-import { Proba, ZWOLNIJ, linie } from './zadania.js';
+import { siatkaToru } from './tor.js';
+import { Proba, ZWOLNIJ, linie, zwolnij } from './zadania.js';
+import { pasy, prosty, zapisz } from './zapis.js';
 
-const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, KTO = { igla: 'Igła' }, SCENA = SPOTY.scena.rozmowa;
+const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, TOR = 60, STARE = 0.35 /* krycie toru już zaliczonego wyzwania */, KTO = { igla: 'Igła', kluska: 'Kluska', fela: 'Fela', gwozdz: 'Gwóźdź', rysa: 'Rysa', mlody: 'Młody', pestka: 'Pestka' }, SCENA = SPOTY.scena.rozmowa;
+// Po ostatnim triku krawężnik ani trawa za spotem nie wywracają. Oddaje funkcję, która to cofa.
+const bezpiecznie = (s) => { const { kerbs, surface } = s; s.kerbs = null; s.surface = (x, z) => min(TUNE.grass - 0.1, surface(x, z)); return () => { s.kerbs = kerbs; s.surface = surface; }; };
 const klucz = (id) => `linia-${id}`;
 // Znak kredą: kreska startu, strzałka i nazwa linii.
 function kreda(L) {
@@ -25,8 +32,9 @@ function kreda(L) {
 
 export class Linie {
   constructor(g) {
-    this.g = g; this.nazwa = 'linie'; this.scena = null; this.podpowiedz = null; this.osoby = {}; this.imiona = { I: KTO.igla }; this.l = linie(); this.es = new EkranSkejta(g.hud.root); this.G = null; this.znakiK = null; this.proby = {};
+    this.g = g; this.nazwa = 'linie'; this.scena = null; this.podpowiedz = null; this.osoby = {}; this.imiona = KTO; this.l = linie(); this.es = new EkranSkejta(g.hud.root); this.G = null; this.znakiK = null; this.proby = {};
     this.root = new THREE.Group(); this.root.name = 'linie'; g.scene.add(this.root); for (const L of this.l) { L.znak = kreda(L); this.root.add(L.znak); g.walkers?.post(...L.start, 0.8); if (L.lider) g.walkers?.post(...L.lider, 0.8); }
+    this.tory = [...this.l.map((L) => ({ L, trud: L.trud, x: L.start[0], z: L.start[1], start: L.start, trasa: L.trasa, id: L.id, zrobione: () => this.zaliczona(L) })), ...g.skate.spots.map((q) => ({ q, trud: q.trud, x: q.start[0], z: q.start[1], start: q.start, trasa: q.trasa ?? null, id: q.id, zrobione: () => g.skate.spotBest[q.id] !== undefined }))]; pasy(this.tory);
   }
   get wToku() { return !!this.G; }
   get mecz() { return !!this.G; } // w trakcie linii inne misje nie zaczepiają
@@ -35,14 +43,26 @@ export class Linie {
   klatka() {}
   znaki() { const m = this.g.minimap(), l = this.G ? [] : this.l.filter((L) => !this.zaliczona(L)), k = l.map((L) => L.id).join(); if (!m || this.znakiK === k) return; this.znakiK = k; m.znaki = m.znaki.filter((q) => q.id !== this.nazwa).concat(l.map((L) => ({ id: this.nazwa, x: L.start[0], z: L.start[1], typ: 'deska', blisko: true }))); }
   // Wpisy do zakładki „Wyzwania”: wybór stawia od razu na starcie.
-  pozycje() { return this.l.map((L) => ({ label: L.nazwa, sub: `${L.za ? `${KTO[L.za]} jedzie przodem, powtarzasz każdy trik.` : `${L.kroki.map((k) => k.nazwa).join(', ')}.`} Miejsce: ${L.gdzie}.`, on: this.zaliczona(L), value: this.zaliczona(L) ? 'zaliczona' : zl(L.zl), act: () => { this.g.skate.menu.close(); this.zacznij(L); } })); }
+  pozycje() { return this.l.map((L) => ({ trud: L.trud, label: L.nazwa, sub: `${L.za ? `${KTO[L.za]} jedzie przodem, powtarzasz każdy trik.` : `${L.kroki.map((k) => k.nazwa).join(', ')}.`} Miejsce: ${L.gdzie}.`, on: this.zaliczona(L), value: this.zaliczona(L) ? 'zaliczona' : zl(L.zl), act: () => { this.g.skate.menu.close(); this.zacznij(L); } })); }
 
   // ---------- w mieście ----------
-  async wczytaj(L) { const f = await gracz(STALI[L.za], this.g.renderer), w = new THREE.Group(); f.mesh.name = `linie ${L.za}`; w.add(f.mesh); this.root.add(w); this.w = w; const P = (this.osoby.I = new Postac(f)); P.staw(L.lider[0] + cos(L.kurs) * 0.7, 0, L.lider[1] - sin(L.kurs) * 0.7, -L.kurs - PI / 2); P.naScene(w); P.robi('idle', 0); this.aktor = new Aktor(this.g, f.blizniak(), '#e2572b'); this.gotowy = true; if (this.G?.L === L) this.odNowa(); }
+  // Prowadzący każdej linii: { P: Postac na starcie, w: jej grupa, aktor: ten sam skater na desce }.
+  async wczytaj(L) { const f = await gracz(STALI[L.za], this.g.renderer), w = new THREE.Group(); f.mesh.name = `linie ${L.za}`; w.add(f.mesh); this.root.add(w); const P = (this.osoby[L.za] = new Postac(f)); P.staw(L.lider[0] + cos(L.kurs) * 0.7, 0, L.lider[1] - sin(L.kurs) * 0.7, -L.kurs - PI / 2); P.naScene(w); P.robi('idle', 0); L.kto = { P, w, aktor: new Aktor(this.g, f.blizniak(), TRUD[L.trud].barwa) }; if (this.G?.L === L) this.odNowa(); }
+  get aktor() { return this.G?.L.kto?.aktor ?? null; }
+  // Tor na ziemi: liczy się po kawałku, dopiero gdy gracz jest blisko, a w trakcie linii widać tylko jej własny.
+  deska() { const g = this.g, m = g.skate.skater; return (emit) => { const s = new Skater(g.collision, [], emit), P = g.sound.places; s.grid = m.grid; s.ends = m.ends; s.kerbs = m.kerbs; s.studs = m.studs; s.help = LEVELS.latwy; s.surface = (x, z) => (s.y > 0.12 || s.y < -0.05 ? 0 : DRAG[P.at(x, z)] ?? 0); return s; }; }
+  ziemia(me) {
+    const zajete = !this.G && (this.g.misje?.()?.scena || this.g.misje?.()?.mecz); let licz = null;
+    for (const T of this.tory) T.d = hypot(me.x - T.x, me.z - T.z);
+    for (const T of this.tory) { const { d } = T, on = this.G ? this.G.L === T.L : !zajete && d < TOR && !T.obok?.some((U) => U.d < d) && Math.abs(me.y) < 3; if (T.siatka) { T.siatka.visible = on; if (on) T.siatka.material.opacity = this.G || !T.zrobione() ? 0.9 : STARE; } else if (on && (!licz || d < licz.d)) licz = { T, d }; }
+    if (!licz) return; const { T } = licz, r = T.trasa ? (T.praca ??= zapisz(this.deska(), T.trasa, T.start)).next() : { done: true, value: prosty(T.start, [...this.g.skate.skater.grid.values()].flat()) }; if (r.done) { T.praca = null; this.root.add((T.siatka = siatkaToru(r.value, T.trud, T.id, TRUD))); }
+  }
+  // Wyzwanie bez kredy: kto wjedzie na początek toru, dostaje jego opis na karcie.
+  opis(me, deska) { const S = this.g.skate; if (!deska || this.G || S.film || (S.spot && !this.tory.some((T) => T.q === S.spot))) return; const T = this.tory.find((T) => T.q && hypot(me.x - T.x, me.z - T.z) < 2.2 && Math.abs(me.y) < 1); if (T && S.spot !== T.q) { S.spot = T.q; S.card(); } }
   krok(dt, me, deska) {
-    this.podpowiedz = null; this.znaki(); let blisko = null, bd = PRZY;
-    for (const L of this.l) { const d = hypot(me.x - L.start[0], me.z - L.start[1]); L.znak.visible = d < WIDAC; if (d < bd && Math.abs(me.y) < 1) { bd = d; blisko = L; } if (L.za) { if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj(L).catch((e) => { console.warn('Linie:', e.message); setTimeout(() => { this.praca = null; }, 8000); }); if (this.gotowy) { const on = this.G?.L !== L && d < WCZYTAJ + 20 && d <= hypot(me.x - SCENA[0], me.z - SCENA[1]); /* Igła gra też w S.K.A.T.E. przy scenie: stoi tam, gdzie graczowi bliżej */ this.w.visible = on; if (on) { const P = this.osoby.I; P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; P.krok(dt); P.naScene(this.w); } } } }
-    if (this.G) return this.jazda(dt, me, deska); if (blisko && !(deska && me.v > 2.5)) { this.przy = blisko; this.podpowiedz = blisko.za ? { co: 'jedź za skaterem', kto: KTO[blisko.za] } : { co: 'zacznij linię', kto: blisko.nazwa }; }
+    this.podpowiedz = null; this.znaki(); this.ziemia(me); this.opis(me, deska); let blisko = null, bd = PRZY;
+    for (const L of this.l) { const d = hypot(me.x - L.start[0], me.z - L.start[1]); L.znak.visible = d < WIDAC; if (d < bd && Math.abs(me.y) < 1) { bd = d; blisko = L; } if (L.za) { if (d < WCZYTAJ && !L.praca) L.praca = this.wczytaj(L).catch((e) => { console.warn('Linie:', e.message); setTimeout(() => { L.praca = null; }, 8000); }); if (L.kto) { const { P, w } = L.kto, on = this.G?.L !== L && d < WCZYTAJ + 20 && (L.za !== 'igla' || d <= hypot(me.x - SCENA[0], me.z - SCENA[1])); /* Igła gra też w S.K.A.T.E. przy scenie: stoi tam, gdzie graczowi bliżej */ w.visible = on; if (on) { P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; P.krok(dt); P.naScene(w); } } } }
+    if (this.G) return this.jazda(dt, me, deska); if (blisko && !(deska && me.v > 2.5)) { this.przy = blisko; this.podpowiedz = blisko.za ? { co: `jedź za skaterem, ${TRUD[blisko.trud].nazwa}`, kto: KTO[blisko.za] } : { co: `zacznij linię, ${TRUD[blisko.trud].nazwa}`, kto: blisko.nazwa }; }
   }
   zagadaj() { if (!this.podpowiedz || this.G || !this.g.body.gotowe) return false; this.podpowiedz = null; return this.zacznij(this.przy); }
 
@@ -53,8 +73,9 @@ export class Linie {
   }
   tylkoMy(on) { const B = this.g.captions?.()?.bubbles; if (B) { B.tylko = on ? 'linie' : null; if (on) B.clear(); } }
   odNowa() {
+    this.G.dojechal?.(); this.G.dojechal = null;
     const G = this.G, { L } = G, S = this.g.skate; this.stawiam = true; if (!naDeske(this.g, ...L.start, L.kurs)) { this.stawiam = false; return this.koniec(); } S.goSpot({ id: 'linia', karta: () => this.karta(), start: [...L.start, L.kurs] }); this.stawiam = false; S.ui.call('', '', 'small');
-    G.P.start(); Object.assign(G, { faza: 'jazda', t: 0, ruszyl: false }); this.proby[L.id] = (this.proby[L.id] ?? 0) + 1; if (L.za && this.gotowy) { this.aktor.ustaw(L.trasa); this.nrLidera = 0; } this.napis(); S.card();
+    G.P.start(); Object.assign(G, { faza: 'jazda', t: 0, ruszyl: false }); this.proby[L.id] = (this.proby[L.id] ?? 0) + 1; if (L.za && L.kto) { this.aktor.ustaw(L.trasa); this.nrLidera = 0; } this.napis(); S.card();
   }
   nazwaKroku(i) { const G = this.G; return i < G.znane ? G.L.kroki[i].nazwa : '?'; }
   napis(pod = null, rodzaj = '') { const { L, P, znane } = this.G, i = P.nr, n = L.kroki.length; this.es.stan(i < znane ? L.kroki[i].nazwa : 'Patrz i powtarzaj', pod ?? (i ? `${i} z ${n}` : `${L.nazwa}, próba ${this.proby[L.id]}`), rodzaj); this.kroki(); }
@@ -67,9 +88,9 @@ export class Linie {
   }
   zaliczone() {
     const G = this.G, { L } = G, S = this.g.skate, przed = poziom(ranking.elo).nr, nowa = !this.zaliczona(L); G.faza = 'brawo'; G.t = 3.4; if (nowa) { portfel.raz(klucz(L.id), L.zl, L.nazwa); ranking.raz(klucz(L.id), L.pkt, L.nazwa); }
-    const p = poziom(ranking.elo), T = this.aktor?.s; this.dzwiek([880, 1320]); this.es.stan('Linia zaliczona', nowa ? `+${zl(L.zl)}, ranking +${L.pkt}${p.nr > przed ? `. Nowy poziom: ${p.nazwa}` : ''}` : `Próba ${this.proby[L.id]}`, 'dobrze'); this.kroki(); this.proby[L.id] = 0; this.kraweznik = S.skater.kerbs; S.skater.kerbs = null; /* po ostatnim triku krawężnik za spotem nie może wywrócić */ if (L.za && T) this.dymek('Dobra, siedzi. Jeździsz ze mną.');
+    const p = poziom(ranking.elo), T = this.aktor?.s; this.dzwiek([880, 1320]); this.es.stan('Linia zaliczona', nowa ? `+${zl(L.zl)}, ranking +${L.pkt}${p.nr > przed ? `. Nowy poziom: ${p.nazwa}` : ''}` : `Próba ${this.proby[L.id]}`, 'dobrze'); this.kroki(); this.proby[L.id] = 0; this.kraweznik = bezpiecznie(S.skater); if (L.za && T) this.dymek('Dobra, siedzi. Jeździsz ze mną.');
   }
-  dymek(tekst) { const s = this.aktor.s; this.g.captions?.()?.bubbles.say({ key: 'linie', group: 'linie', kto: KTO.igla, tekst, mood: 'krzyk', dur: 2.6, src: () => ({ x: s.x, y: s.y + 1.7, z: s.z, top: s.y + 1.95 }) }); }
+  dymek(tekst) { const s = this.aktor.s; this.g.captions?.()?.bubbles.say({ key: 'linie', group: 'linie', kto: KTO[this.G.L.za], tekst, mood: 'krzyk', dur: 2.6, src: () => ({ x: s.x, y: s.y + 1.7, z: s.z, top: s.y + 1.95 }) }); }
   dzwiek(l) { const S = this.g.sound; if (S.ctx) l.forEach((f, i) => S.hit(f, 0.14, 0.3, f < 400 ? 4 : 9, 'bandpass', { to: S.bus?.deska, delay: i * 0.07 })); }
   jazda(dt, me, deska) {
     const G = this.G, { L } = G, S = this.g.skate; if (S.menu.open) return; if (!deska || !S.active || S.spot?.id !== 'linia' || hypot(me.x - L.start[0], me.z - L.start[1]) > 130) return this.koniec(); if (G.wroc) { G.wroc = false; return this.odNowa(); }
@@ -77,8 +98,8 @@ export class Linie {
   }
   // Prowadzący rusza razem z graczem i zwalnia, gdy gracz zostaje z tyłu. Nazwę triku widać od chwili, w której go robi.
   lider(dt) {
-    const G = this.G, A = this.aktor, s = this.g.skate.skater; if (!this.gotowy) return; if (!G.ruszyl && G.faza === 'jazda' && s.v > 0.6) { G.ruszyl = true; A.jedz(); } const od = hypot(A.s.x - s.x, A.s.z - s.z); A.pilot.wolniej = max(0, min(ZWOLNIJ, ((od - 9) / 8) * ZWOLNIJ)); A.krok(dt); if (G.faza !== 'jazda' || !G.ruszyl) return;
-    const q = A.trwa, i = q && q.co !== 'manual' && ['lot', 'slizg', 'zeskok', 'dol'].includes(A.pilot.faza) ? A.pilot.nr + 1 : 0; if (i > G.znane) { G.znane = i; this.napis(); this.g.skate.card(); } if (A.gleba && !G.P.koniec) { G.faza = 'pudlo'; G.t = 1.2; this.es.stan('Tym razem to skater leży', 'Od nowa.', 'zle'); }
+    const G = this.G, { L } = G, A = this.aktor, s = this.g.skate.skater; if (!A) return; if (!G.ruszyl && G.faza === 'jazda' && s.v > 0.6) { G.ruszyl = true; A.jedz(); } const od = hypot(A.s.x - s.x, A.s.z - s.z); A.pilot.wolniej = zwolnij(A.pilot, max(0, min(ZWOLNIJ, ((od - 9) / 8) * ZWOLNIJ))); A.krok(dt); if (!G.dojechal && A.pilot.nr === L.trasa.triki.length - 1 && A.pilot.faza === 'dol') G.dojechal = bezpiecznie(A.s); if (G.faza !== 'jazda' || !G.ruszyl) return;
+    const q = A.trwa, i = q && q.co !== 'manual' && ['lot', 'slizg', 'zeskok', 'dol'].includes(A.pilot.faza) ? A.pilot.nr + 1 : 0; if (i > G.znane) { G.znane = i; this.napis(); this.g.skate.card(); } if (A.gleba && !G.dojechal && !G.P.koniec) { G.faza = 'pudlo'; G.t = 1.2; this.es.stan('Tym razem to skater leży', 'Od nowa.', 'zle'); }
   }
-  koniec() { const S = this.g.skate; S.cam.bok = 0; S.skater.chce = null; if (this.kraweznik) { S.skater.kerbs = this.kraweznik; this.kraweznik = null; } if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } this.G = null; this.tylkoMy(false); if (S.spot?.id === 'linia') S.spot = null; this.aktor?.schowaj(); this.es.kroki(null); this.es.pokaz(false); if (S.active) { S.ui.call('', '', 'small'); S.card(); } }
+  koniec() { const S = this.g.skate, aktor = this.aktor; this.G?.dojechal?.(); S.cam.bok = 0; S.skater.chce = null; if (this.kraweznik) { this.kraweznik(); this.kraweznik = null; } if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } this.G = null; this.tylkoMy(false); if (S.spot?.id === 'linia') S.spot = null; aktor?.schowaj(); this.es.kroki(null); this.es.pokaz(false); if (S.active) { S.ui.call('', '', 'small'); S.card(); } }
 }
