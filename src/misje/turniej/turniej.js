@@ -14,7 +14,7 @@ import { widownia } from './widownia.js';
 import * as K from './kwestie.js';
 
 const { hypot, abs, round } = Math, WCZYTAJ = 95, WIDAC = 110, WIDZOW = 7, los = (l) => l[Math.floor(Math.random() * l.length)], STOI = ['idle', 'crossed', 'idle', 'listen'];
-const mocne = (id) => { const { mocne: m, slabe: s } = cechy(zawodnik(id), 2); return `${imie(id)}: mocne ${m.join(', ')}; słabe ${s.join(', ')}`; }; // co umie następny rywal, żeby gracz wiedział, czym go zaskoczyć
+const mocne = (id) => { const { mocne: m, slabe: s } = cechy(zawodnik(id), 2); return `${imie(id)}, mocne: ${m.join(', ')}; słabe: ${s.join(', ')}`; }; // co umie następny rywal, żeby gracz wiedział, czym go zaskoczyć
 const imie = (id) => (id === JA ? 'Oskar' : zawodnik(id).imie);
 
 export class Turniej extends Scena {

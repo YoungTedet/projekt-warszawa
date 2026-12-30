@@ -381,7 +381,7 @@ Zapisy prowadzi Bolo na Zagrodzie (odpowiedź „Turnieje”), od razu po odbici
 
 W każdym turnieju gra 12 skaterów razem z Oskarem. Pole to skaterzy z rankingu i goście, którzy grają tylko w turniejach (`GOSCIE`). Rozstawienie wynika z elo: pierwsza czwórka ma wolny los, pozostałych ośmiu gra pierwszą rundę, dalej ćwierćfinał, półfinał i finał. Przegrana kończy turniej, a reszta drabinki rozgrywa się sama. Zaczyna niżej rozstawiony. Wczesne rundy są do trzech liter, finał (a od „Betonowej Ligi” także półfinał) do pięciu.
 
-Turniejów jest pięć (`TURNIEJE` w `zawody.js`). Następny otwiera się po wygraniu poprzedniego i wymaga minimalnego elo, równego progom poziomów z rankingu: 980, 1080, 1190, 1310 i 1430. Próg liczy się tylko przy zapisie. Cały turniej gra się na jednym spocie. Można przerwać między meczami: stan jest w zapisie misji (`trwa`), a następny rywal czeka na spocie.
+Turniejów jest pięć (`TURNIEJE` w `zawody.js`). Następny otwiera się po wygraniu poprzedniego i wymaga minimalnego elo, równego progom poziomów z rankingu: 980, 1080, 1190, 1310 i 1430. Próg liczy się tylko przy zapisie. Cały turniej gra się na jednym spocie, za każdym razem innym i coraz trudniejszym: długi murek, murek na placu Grzybowskim, schody na budowie teatru, scena, poręcz przy Złotych Tarasach. Ekran drabinki podaje mocne i słabe triki następnego rywala (`cechy()`). Można przerwać między meczami: stan jest w zapisie misji (`trwa`), a następny rywal czeka na spocie.
 
 | Plik | Co robi |
 |---|---|
