@@ -25,10 +25,10 @@ export const GOSCIE = [
 const KROTKO = [3, 3, 3, 5], DLUGO = [3, 3, 5, 5];
 export const TURNIEJE = [
   { id: 'trzepak', nazwa: 'Trzepak Open', poziom: 'łatwy', spot: 'murek', od: 980, litery: KROTKO, nagroda: 150, punkty: 20, sklad: ['zosia', 'radek', 'kulka', 'dany', 'domino', 'kuba', 'inga', 'eryk', 'leon', 'eliza', 'szymek'] },
-  { id: 'srodmiescie', nazwa: 'Puchar Śródmieścia', poziom: 'średni', spot: 'schody', od: 1080, litery: KROTKO, nagroda: 250, punkty: 25, sklad: ['radek', 'kulka', 'dany', 'domino', 'gustaw', 'majka', 'leon', 'eliza', 'szymek', 'toska', 'kapi'] },
+  { id: 'srodmiescie', nazwa: 'Puchar Śródmieścia', poziom: 'średni', spot: 'granit', od: 1080, litery: KROTKO, nagroda: 250, punkty: 25, sklad: ['radek', 'kulka', 'dany', 'domino', 'gustaw', 'majka', 'leon', 'eliza', 'szymek', 'toska', 'kapi'] },
   { id: 'beton', nazwa: 'Betonowa Liga', poziom: 'trudny', spot: 'schody', od: 1190, litery: DLUGO, nagroda: 400, punkty: 30, sklad: ['kulka', 'dany', 'domino', 'gustaw', 'majka', 'igla', 'toska', 'kapi', 'zyga', 'smok', 'szymek'] },
-  { id: 'syrenka', nazwa: 'Złota Syrenka', poziom: 'bardzo trudny', spot: 'murek', od: 1310, litery: DLUGO, nagroda: 650, punkty: 35, sklad: ['domino', 'gustaw', 'majka', 'igla', 'bolo', 'pola', 'toska', 'kapi', 'zyga', 'smok', 'nela'] },
-  { id: 'mistrz', nazwa: 'Mistrzostwa Warszawy', poziom: 'mistrzowski', spot: 'schody', od: 1430, litery: DLUGO, nagroda: 1000, punkty: 50, sklad: ['gustaw', 'majka', 'igla', 'bolo', 'pola', 'andrzej', 'domino', 'kapi', 'zyga', 'smok', 'nela'] },
+  { id: 'syrenka', nazwa: 'Złota Syrenka', poziom: 'bardzo trudny', spot: 'scena', od: 1310, litery: DLUGO, nagroda: 650, punkty: 35, sklad: ['domino', 'gustaw', 'majka', 'igla', 'bolo', 'pola', 'toska', 'kapi', 'zyga', 'smok', 'nela'] },
+  { id: 'mistrz', nazwa: 'Mistrzostwa Warszawy', poziom: 'mistrzowski', spot: 'porecz', od: 1430, litery: DLUGO, nagroda: 1000, punkty: 50, sklad: ['gustaw', 'majka', 'igla', 'bolo', 'pola', 'andrzej', 'domino', 'kapi', 'zyga', 'smok', 'nela'] },
 ];
 export const turniej = (id) => TURNIEJE.find((t) => t.id === id);
 export const zawodnik = (id) => skater(id) ?? GOSCIE.find((g) => g.id === id);

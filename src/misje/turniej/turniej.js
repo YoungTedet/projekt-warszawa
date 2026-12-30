@@ -8,12 +8,13 @@ import { EkranTurnieju } from '../../ui/turniej.js';
 import { Postac } from '../postac.js';
 import { Scena } from '../scena.js';
 import { SPOTY, startSkejt, startSpotu } from '../skejt/miejsce.js';
-import { Rywal, WSZYSCY } from '../skejt/skaterzy.js';
+import { Rywal, WSZYSCY, cechy } from '../skejt/skaterzy.js';
 import { GOSCIE, JA, RUNDY, TURNIEJE, dograj, drabinka, mistrz, mojMecz, nowe, numer, rywalOskara, turniej, zamkniety, zapiszWynik, zawodnik } from './zawody.js';
 import { widownia } from './widownia.js';
 import * as K from './kwestie.js';
 
 const { hypot, abs, round } = Math, WCZYTAJ = 95, WIDAC = 110, WIDZOW = 7, los = (l) => l[Math.floor(Math.random() * l.length)], STOI = ['idle', 'crossed', 'idle', 'listen'];
+const mocne = (id) => { const { mocne: m, slabe: s } = cechy(zawodnik(id), 2); return `${imie(id)}: mocne ${m.join(', ')}; słabe ${s.join(', ')}`; }; // co umie następny rywal, żeby gracz wiedział, czym go zaskoczyć
 const imie = (id) => (id === JA ? 'Oskar' : zawodnik(id).imie);
 
 export class Turniej extends Scena {
@@ -92,7 +93,7 @@ export class Turniej extends Scena {
     this.laduje = false; if (!o || this.g.misje().scena || !this.wejdz(o, this.naSpocie(o, true))) { E.ciemno(0); E.el.hidden = true; } else E.ciemno(1);
   }
   pokazDrabinke(Z, swieze = [], opis = null) {
-    const T = turniej(Z.id), m = mojMecz(Z), wol = m && !drabinka(Z)[0].some((q) => q.kto.includes(JA)) && m.r === 1; this.et.pokaz({ tytul: T.nazwa, opis: opis ?? (m ? `${RUNDY[m.r]}: grasz z ${numer(Z, rywalOskara(m))}. w rozstawieniu, do ${T.litery[m.r]} liter${wol ? '. Pierwszą rundę masz wolną' : ''}` : ''), rundy: RUNDY,
+    const T = turniej(Z.id), m = mojMecz(Z), wol = m && !drabinka(Z)[0].some((q) => q.kto.includes(JA)) && m.r === 1; this.et.pokaz({ tytul: T.nazwa, opis: opis ?? (m ? `${RUNDY[m.r]}: grasz z ${numer(Z, rywalOskara(m))}. w rozstawieniu, do ${T.litery[m.r]} liter${wol ? '. Pierwszą rundę masz wolną' : ''}. ${mocne(rywalOskara(m))}` : ''), rundy: RUNDY,
       mecze: drabinka(Z).map((R) => R.map((q) => ({ kto: q.kto.map((id) => id && { nr: numer(Z, id), imie: imie(id), ja: id === JA }), w: q.wynik ? q.kto.indexOf(q.wynik.w) : null, l: q.wynik?.l, teraz: q === m || (m && q.r === m.r && q.i === m.i), nowy: swieze.includes(`${q.r}-${q.i}`) }))) });
   }
   *naSpocie(o, wjazd = false, swieze = []) {

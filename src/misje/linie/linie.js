@@ -1,5 +1,6 @@
 // Zadania na desce: linie na spotach i jazda za skaterem. Podchodzisz albo podjeżdżasz do kredy na ziemi, E lub B na padzie zaczyna, a po glebie albo pudle od razu stoisz znowu na starcie.
 // Co trzeba zrobić i czy się udało, mówi zadania.js; ekran jest wspólny z grą w S.K.A.T.E. (src/ui/misja-skejt.js). Prowadzący skater jeździ na prawdziwej fizyce (film/aktor.js). Opis: docs/misje.md.
+import { SPOTY } from '../skejt/miejsce.js';
 import * as THREE from 'three';
 import { portfel, zl } from '../../gracz/portfel.js';
 import { poziom, ranking } from '../../gracz/ranking.js';
@@ -11,7 +12,7 @@ import { naDeske } from '../na-deske.js';
 import { Postac } from '../postac.js';
 import { Proba, ZWOLNIJ, linie } from './zadania.js';
 
-const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, KTO = { igla: 'Igła' };
+const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, KTO = { igla: 'Igła' }, SCENA = SPOTY.scena.rozmowa;
 const klucz = (id) => `linia-${id}`;
 // Znak kredą: kreska startu, strzałka i nazwa linii.
 function kreda(L) {
@@ -40,7 +41,7 @@ export class Linie {
   async wczytaj(L) { const f = await gracz(STALI[L.za], this.g.renderer), w = new THREE.Group(); f.mesh.name = `linie ${L.za}`; w.add(f.mesh); this.root.add(w); this.w = w; const P = (this.osoby.I = new Postac(f)); P.staw(L.lider[0] + cos(L.kurs) * 0.7, 0, L.lider[1] - sin(L.kurs) * 0.7, -L.kurs - PI / 2); P.naScene(w); P.robi('idle', 0); this.aktor = new Aktor(this.g, f.blizniak(), '#e2572b'); this.gotowy = true; if (this.G?.L === L) this.odNowa(); }
   krok(dt, me, deska) {
     this.podpowiedz = null; this.znaki(); let blisko = null, bd = PRZY;
-    for (const L of this.l) { const d = hypot(me.x - L.start[0], me.z - L.start[1]); L.znak.visible = d < WIDAC; if (d < bd && Math.abs(me.y) < 1) { bd = d; blisko = L; } if (L.za) { if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj(L).catch((e) => { console.warn('Linie:', e.message); setTimeout(() => { this.praca = null; }, 8000); }); if (this.gotowy) { const on = this.G?.L !== L && d < WCZYTAJ + 20; this.w.visible = on; if (on) { const P = this.osoby.I; P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; P.krok(dt); P.naScene(this.w); } } } }
+    for (const L of this.l) { const d = hypot(me.x - L.start[0], me.z - L.start[1]); L.znak.visible = d < WIDAC; if (d < bd && Math.abs(me.y) < 1) { bd = d; blisko = L; } if (L.za) { if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj(L).catch((e) => { console.warn('Linie:', e.message); setTimeout(() => { this.praca = null; }, 8000); }); if (this.gotowy) { const on = this.G?.L !== L && d < WCZYTAJ + 20 && d <= hypot(me.x - SCENA[0], me.z - SCENA[1]); /* Igła gra też w S.K.A.T.E. przy scenie: stoi tam, gdzie graczowi bliżej */ this.w.visible = on; if (on) { const P = this.osoby.I; P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; P.krok(dt); P.naScene(this.w); } } } }
     if (this.G) return this.jazda(dt, me, deska); if (blisko && !(deska && me.v > 2.5)) { this.przy = blisko; this.podpowiedz = blisko.za ? { co: 'jedź za skaterem', kto: KTO[blisko.za] } : { co: 'zacznij linię', kto: blisko.nazwa }; }
   }
   zagadaj() { if (!this.podpowiedz || this.G || !this.g.body.gotowe) return false; this.podpowiedz = null; return this.zacznij(this.przy); }

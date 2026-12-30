@@ -21,7 +21,7 @@ export class Kolega {
   krok(dt) { const mowil = this.mowiDo > 0; this.mowiDo -= dt; if (mowil && this.mowiDo <= 0) { this.misja.g.captions()?.show(null, 'jonasz'); if (this.kto.nagranie) { this.kto.nagranie = null; this.misja.nagr.cicho(); } } if (this.mowiDo > 0) this.kto.mowi = 1; this.kto.krok(dt); this.kto.naScene(this.grupa); }
   // Poza sceną; zwraca odległość gracza.
   zyj(dt, me) {
-    const A = this.kto, M = this.misja, d = Math.hypot(me.x - this.x, me.z - this.z); if (d > 45) return d; const wola = M.wola && d < SLYCHAC, chce = d < (wola ? SLYCHAC : 12) ? Math.atan2(me.z - this.z, me.x - this.x) : KAT_W + Math.PI / 2 - 0.9, r = wrap(chce - this.kat); // odwraca się tylko wtedy, gdy ma po co
+    const A = this.kto, M = this.misja, d = Math.hypot(me.x - this.x, me.z - this.z); if (d > 45) { if (this.mowiDo > 0) this.krok(dt); return d; } /* gracz mógł odlecieć w pół słowa */ const wola = M.wola && d < SLYCHAC, chce = d < (wola ? SLYCHAC : 12) ? Math.atan2(me.z - this.z, me.x - this.x) : KAT_W + Math.PI / 2 - 0.9, r = wrap(chce - this.kat); // odwraca się tylko wtedy, gdy ma po co
     if (Math.abs(r) > 0.5) this.obraca = true; if (this.obraca) { this.kat += Math.sign(r) * Math.min(Math.abs(r), dt * 2.6); if (Math.abs(r) < 0.03) this.obraca = false; } A.ang = this.kat; A.wzrok = d < 22 || wola ? [me.x, me.y + 1.6, me.z] : M.on?.oczy() ?? null;
     this.wolaT -= dt; if (wola && d > 3.2 && this.wolaT < 0) { this.wolaT = WOLA_CO; this.mow(M.pomysl ? K.POMYSL : K.WOLA[this.nr++ % K.WOLA.length]); } A.robi(this.mowiDo > 0 && wola ? 'wola' : 'idle'); A.mowi = 0; this.krok(dt); return d;
   }

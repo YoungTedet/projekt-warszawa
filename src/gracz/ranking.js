@@ -5,9 +5,9 @@ const KLUCZ = 'warszawa3d.ranking', { round, max, min } = Math, clamp = (v, a, b
 export const START = 900, HISTORIA = 20;
 // gra: z kim już można zagrać; reszta czeka na swoje spoty. Wszyscy są wymyśleni.
 export const TABELA = [
-  { id: 'andrzej', imie: 'Pan Andrzej', elo: 1850, gdzie: 'Patelnia, od 1989 roku' }, { id: 'pola', imie: 'Pola', elo: 1720, gdzie: 'Dworzec Centralny' }, { id: 'bolo', imie: 'Bolo', elo: 1640, gdzie: 'Zagroda' },
-  { id: 'igla', imie: 'Igła', elo: 1510, gdzie: 'granit przy Pałacu' }, { id: 'majka', imie: 'Majka', elo: 1400, gdzie: 'schody z rurką na budowie teatru', gra: true }, { id: 'gustaw', imie: 'Gustaw', elo: 1290, gdzie: 'pod wiaduktem' },
-  { id: 'domino', imie: 'Domino', elo: 1180, gdzie: 'Zagroda' }, { id: 'dany', imie: 'Dany', elo: 1080, gdzie: 'długi murek pod Pałacem', gra: true }, { id: 'kulka', imie: 'Kulka', elo: 960, gdzie: 'Pasaż Wiecha' }, { id: 'radek', imie: 'Radek od wiaduktu', elo: 840, gdzie: 'gdzie nie ma ochrony' }, { id: 'zosia', imie: 'Zośka', elo: 760, gdzie: 'pierwszy sezon' },
+  { id: 'andrzej', imie: 'Pan Andrzej', elo: 1850, gdzie: 'Patelnia, od 1989 roku' }, { id: 'pola', imie: 'Pola', elo: 1720, gdzie: 'poręcz przy Złotych Tarasach', gra: true }, { id: 'bolo', imie: 'Bolo', elo: 1640, gdzie: 'Zagroda' },
+  { id: 'igla', imie: 'Igła', elo: 1510, gdzie: 'scena na placu Defilad', gra: true }, { id: 'majka', imie: 'Majka', elo: 1400, gdzie: 'schody z rurką na budowie teatru', gra: true }, { id: 'gustaw', imie: 'Gustaw', elo: 1290, gdzie: 'murek na placu Grzybowskim', gra: true },
+  { id: 'domino', imie: 'Domino', elo: 1180, gdzie: 'długa ława na Zagrodzie', gra: true }, { id: 'dany', imie: 'Dany', elo: 1080, gdzie: 'długi murek pod Pałacem', gra: true }, { id: 'kulka', imie: 'Kulka', elo: 960, gdzie: 'rurka na placu Centralnym', gra: true }, { id: 'radek', imie: 'Radek od wiaduktu', elo: 840, gdzie: 'gdzie nie ma ochrony' }, { id: 'zosia', imie: 'Zośka', elo: 760, gdzie: 'pierwszy sezon' },
 ];
 // [klucz, punkty, za co, czy zaliczone(portfel.odebrane, zapisy misji)]
 const wzial = (k) => (o) => o.has(k), stan = (m, s) => (o, z) => z[m]?.stan === s;
