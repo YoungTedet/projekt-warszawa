@@ -30,7 +30,7 @@ export class Dymki {
   make() { const el = document.createElement('div'), p = document.createElement('p'), b = document.createElement('b'), s = document.createElement('span'), pl = document.createElement('small'), i = document.createElement('i'); el.className = 'dymek'; p.append(b, s, pl); el.append(p, i); el.style.opacity = '0'; this.el.append(el); p.style.transformOrigin = '50% 100%'; return { el, p, b, s, pl, i }; }
   // q = { key, kto, tekst, pl, mood, dur, src, all }; pl = tłumaczenie, all() = cała grupa; src() = głowa mówiącego albo null, gdy go już nie ma.
   say(q) {
-    if (!this.on) return; const at = q.src(); if (!at) return; for (const e of this.list) if (e.kto === q.kto && e.group === q.group) this.drop(e); while (this.list.length > 1) this.drop(this.list[0]);
+    if (!this.on || (this.tylko && q.group !== this.tylko)) return; /* tylko: grupa, która ma teraz głos, np. mecz S.K.A.T.E. */ const at = q.src(); if (!at) return; for (const e of this.list) if (e.kto === q.kto && e.group === q.group) this.drop(e); while (this.list.length > 1) this.drop(this.list[0]);
     const n = this.free.pop() ?? this.make(); n.b.textContent = `${q.kto}: `; n.s.textContent = q.tekst; n.pl.textContent = q.pl ?? ''; const len = Math.max(q.tekst.length, (q.pl?.length ?? 0) * 0.85), loud = q.mood === 'krzyk'; n.el.className = `dymek${loud ? ' krzyk' : ''}`; n.el.style.maxWidth = `${clamp(146 + len * 1.8, 170, 310)}px`;
     this.list.push({ ...q, n, at, top: at.top, until: this.t + q.dur + linger(q.pl?.length ?? q.tekst.length, q.dur), a: 0, seen: false, look: 0, w: 0, h: 0 });
   }

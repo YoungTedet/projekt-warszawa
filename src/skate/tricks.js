@@ -61,6 +61,7 @@ export const howto = (id, L, m = 1) => (L.gest ? GESTURE[id]?.(L, m > 0 ? ['lewo
 // Skręt w lewo (dodatni) to frontside dla regular, a po obrocie o 180° (switch) odwrotnie.
 export const sideOf = (sign, sw) => ((sign > 0) !== sw ? 'Frontside' : 'Backside');
 
+const mala = (t) => (/^[A-Z]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1)); // „FS pop shove-it” zostaje wielkimi
 export function describeAir({ half, sw, flips, height, popped, ramped, nollie = false, other = false, grab = 0, grabName = 'Indy' }) {
   const ids = [], names = [];
   let points = 0;
@@ -75,9 +76,9 @@ export function describeAir({ half, sw, flips, height, popped, ramped, nollie = 
   else if (ramped) { if (height > 0.15) { names.push('Wyskok z rampy'); points += 90 + Math.round(height * 160); } }
   else if (popped && height > 0.22) { names.push('Ollie'); ids.push('ollie'); points += 60 + Math.round(height * 80); }
   if (grab > 0.16) { if (names[0] === 'Ollie' || names[0] === 'Wyskok z rampy') names.shift(); names.push(`${grabName} grab`); ids.push('grab'); points += 120 + Math.round(grab * 420); }
-  if (nollie && names.length && !ramped) { names[0] = names[0] === 'Ollie' ? 'Nollie' : `Nollie ${names[0][0].toLowerCase()}${names[0].slice(1)}`; ids.push('nollie'); points = Math.round(points * 1.2); }
+  if (nollie && names.length && !ramped) { names[0] = names[0] === 'Ollie' ? 'Nollie' : `Nollie ${mala(names[0])}`; ids.push('nollie'); points = Math.round(points * 1.2); }
   if (ramped && height > 0.15) { ids.push('air'); if (names[0] !== 'Wyskok z rampy') points += 120; }
-  if (other && names.length && !ramped) { names[0] = `Switch ${names[0][0].toLowerCase()}${names[0].slice(1)}`; points = Math.round(points * 1.15); }
+  if (other && names.length && !ramped) { names[0] = `Switch ${mala(names[0])}`; points = Math.round(points * 1.15); }
   return { ids, names, points };
 }
 

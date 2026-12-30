@@ -125,6 +125,7 @@ export class SkateSession {
   feetSide() { return this.skater.switched ? -1 : 1; }
   card() {
     if (!this.active) return; const L = this.lab(), m = this.feetSide(), draw = (id) => (L.gest ? gestureSvg(shapePoints(id, m)) : ''), l = LESSONS[this.lesson];
+    const wlasna = this.spot?.karta?.(); if (wlasna) return this.ui.card(wlasna.tytul, wlasna.tekst, wlasna.ksztalt ? draw(wlasna.ksztalt) : '', wlasna.stopka); // misja z własną podpowiedzią (src/misje/skejt)
     if (this.spot) { const q = this.spot, b = this.spotBest[q.id]; return this.ui.card(`Wyzwanie: ${q.name}`, q.text + (b !== undefined ? ` Zaliczone, rekord ${num(b, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}.` : ''), '', `Od nowa: ${L.back}`); }
     if (l) return this.ui.card(`Lekcja ${this.lesson + 1} z ${LESSONS.length}: ${l.name}`, l.text ? l.text(L) : howto(l.goal, L, m), l.shape ? draw(l.shape) : '', `Menu i pomijanie lekcji: ${L.menu}`);
     const next = GOALS.find(([id]) => !this.skater.done.has(id)); this.ui.card(next ? `Następny trik: ${next[1]}` : 'Wszystkie triki zaliczone', next ? howto(next[0], L, m) : 'Teraz łącz je w długie linie i popraw rekordy w wyzwaniach.', next ? draw(next[0]) : '', `Wyzwania, triki, sterowanie: ${L.menu}`, true);

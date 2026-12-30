@@ -314,3 +314,26 @@ Pliki w `src/misje/mariola/`: zasady bez three.js to `skradanie.js`, `winda.js`,
 Skradanie: zasady wzięte z opisów projektantów (Randy Smith o Thiefie, GDC 2006; Mark of the Ninja; Splinter Cell: Blacklist; The Last of Us). Gotowego kodu skradanki z jasną licencją nie było, a Yuka (MIT) dałaby tylko szukanie drogi, które na siatce kratek zajmuje kilkanaście linii.
 
 Gotowe rozwiązania: na GitHubie nie ma otwartej gry ani biblioteki do wspinania kończyna po kończynie, którą dałoby się wziąć (szukane: climbing game, limbs, holds, three.js). Ręce i nogi układa kinematyka odwrotna z `src/people/rig.js`, która już była w grze.
+
+## 11. Gra w S.K.A.T.E. (misja poboczna)
+
+Start: `?misja=skejt` albo po wygranym wyścigu z brokułami (sekcja 9) podejdź do Bola pod wiatą na Zagrodzie i wciśnij E / B. Kod: `src/misje/skejt/`, tablica: `src/ui/misja-skejt.js`, test: `npm run test:skejt` (części `zasady`, `mecze`, `fizyka`).
+
+Zasady: jeden ustawia trik, drugi musi go powtórzyć. Kto nie powtórzy, dostaje literę, a ustawiający ustawia dalej. Nieudane ustawienie oddaje kolejkę. Ten sam trik można ustawić raz na mecz. Przy ostatniej literze są dwie próby. O początku decyduje kamień, papier, nożyce. Krótka wersja S.K.A. ma trzy litery, liczy się w rankingu za połowę i nie odblokowuje następnego rywala. Zejście z deski na 8 s to walkower.
+
+| Plik | Co robi |
+|---|---|
+| `zasady.js` | `Mecz`: litery, kolejki, powtórki; `reka()` |
+| `triki.js` | 212 trików (flip × obrót × nollie × switch), nazwa, trudność, opis gestu |
+| `skaterzy.js` | spis `SKATERZY`, `Rywal` (co wybiera i czy mu wyjdzie), ranking i `POZIOMY` |
+| `miejsce.js` | gdzie stoją i którędy jedzie rywal |
+| `kwestie.js` | wszystkie teksty |
+| `skejt.js` | rozmowy, przebieg meczu, kamera, zapis |
+
+**Jak dobrze gra skater.** Szansa na trik zależy od różnicy między `sila` skatera a trudnością trika. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze triki, `spryt` każe celować w to, co graczowi nie wychodzi (gra to pamięta między meczami), a `skora` to odporność na docinki. Trik rywala jedzie `Pilot` z misji filmowej na tej samej fizyce co gracz, także gleba jest prawdziwa.
+
+Rywale odblokowują się po kolei: Dany (800), Domino (1080), Majka (1380), Bolo (1560), Pan Andrzej (1850). Ranking gracza zaczyna od 900 i liczy się wzorem Elo, z niego wynika jeden z 10 poziomów. Ton pierwszej odpowiedzi zmienia grę rywala: drażniony ryzykuje, szanowany gra ostrożniej.
+
+**Nowy skater** = wpis w `SKATERZY` (ranking i `sila` rosną razem), osoba w `STALI` i `Z_MISJI` (`obsada.js`) oraz teksty w `kwestie.js`. Potem `npm run test:skejt mecze`: każdy powinien wygrywać z poprzednim w 62–97% meczów.
+
+Gotowe rozwiązania: na GitHubie są tylko losowarki trików (tricktionary, game-of-skate) bez rywala i bez licencji, więc nic z nich nie wzięto. Biblioteki rankingowe (glicko2, openskill, elo-rating) są zbędne, bo Elo to jeden wzór. Reszta stoi na tym, co już było w grze: fizyka deski, `Pilot`, postacie, rozmowy, portfel.

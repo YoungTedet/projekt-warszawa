@@ -41,7 +41,8 @@ export class Wyscig extends Scena {
   cel() { return this.wToku ? { x: BETON.V[0], z: BETON.V[1], nazwa: 'Brokuły na Zagrodzie', trasa: true } : null; }
   znak() { const m = this.g.minimap(), on = !this.wygrana; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'wyscig'); if (on) m.znaki.push({ id: 'wyscig', x: START[0], z: START[1] - 13, typ: '?' }); }
   // Dopóki brokuły siedzą na Zagrodzie, nie ma tam zwykłych skejtów.
-  zajmij() { const S = this.g.idlers?.()?.skaterzy; if (S) S.bez = this.wygrana ? null : 'zagroda'; }
+  zajmij() { const S = this.g.idlers?.()?.skaterzy; if (S) S.bez = this.wygrana && !this.skejt?.wToku ? null : 'zagroda'; } // w czasie meczu S.K.A.T.E. (src/misje/skejt) beton też jest wolny
+  get skejt() { return this.g.misje?.()?.lista.find((m) => m.nazwa === 'skejt'); }
   menu() { const Z = this.zapis, r = Z.rekord ? ` Rekord: ${this.czas(Z.rekord)}.` : ''; return { label: 'Misja: brokuły na Zagrodzie', sub: this.wygrana ? `Skatepark odbity.${r} Oliwier czeka na rewanż.` : 'Brokuły na Kukirinach zajęły skatepark. Skejci proszą o pomoc.', value: this.wygrana ? 'zaliczona' : this.wToku ? 'trwa' : 'nowa', act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; if (g.skate.active) g.toggleBoard(); g.goTo(...startWyscigu()); } }; }
   czas(s) { return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; }
 
@@ -108,7 +109,7 @@ export class Wyscig extends Scena {
   oddaje() { const ile = min(STAWKA, portfel.stan); if (ile > 0) portfel.wydaj(ile, 'Przegrany wyścig z Oliwierem'); this.g.skate.ui.toast(ile > 0 ? `Oliwier zabiera ${zl(ile)}` : 'Nie masz już nic, więc Oliwier bierze tylko satysfakcję'); }
   *czekaNa(p) { let w; p.then((v) => { w = !!v; }); while (w === undefined) yield; return w; }
   // Trasa jest wyreżyserowana, więc na czas wyścigu znikają z niej zwykli przechodnie, siedzący i rowery, a auta przepuszczają hulajnogi.
-  wolneMiasto(on) {
+  wolneMiasto(on) { this.skejt?.schowaj?.(on);
     const g = this.g, W = g.walkers, S = g.ruch()?.sim, blisko = przyTrasie(8); if (W) { W.bez = on ? blisko : null; W.bezT = 0; } g.idlers?.()?.zwolnij(on ? (s) => przyTrasie(4)(s.x, s.z) : null); if (S) { S.bez = on ? blisko : null; S.scigajacy = on ? [] : null; if (on) for (const b of S.bikes) if (b.edge && !b.upadek && blisko(b.x, b.z)) for (let i = 0; i < 8 && !S.putBike(b); i++); }
   }
   golebie() { const G = this.g.idlers?.()?.birds, q = punkt(121); if (!G) return; const l = [...G.flocks].sort((a, b) => hypot(a.x - q.x, a.z - q.z) - hypot(b.x - q.x, b.z - q.z)).slice(0, 3); l.forEach((f, i) => this.stado(f, 118 + i * 3.5, [-0.8, 0.9, -0.2][i])); }
