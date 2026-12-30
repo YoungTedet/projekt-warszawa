@@ -11,13 +11,12 @@ import { OTWARCIA } from './otwarcia.js';
 
 const cjs = (m) => m.default ?? m, { Search } = cjs(szukanie), { Evaluator, SCORE_MAX } = cjs(ocena), { parseFEN } = cjs(zapisFen), { generateLegalMoves, applyMoveComplete } = cjs(ruchy), { copyBoard } = cjs(deska), { indexToSquare } = cjs(pola);
 export const WARTOSC = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, NAZWA = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
-export const ELO = 300, ELO_PO_PIWIE = 150, ELO_MIN = 100, LATWIEJ = 75, COFNIEC = 3, PODDANIE = { przewaga: 7, ruch: 14, ile: 2 }; // siła przeciwnika, najniższa możliwa i o ile spada po każdej przegranej Oskara (najwyżej trzy razy); ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
+export const ELO = 500, ELO_PO_PIWIE = 300, COFNIEC = 3, PODDANIE = { przewaga: 7, ruch: 14, ile: 2 }; // siła przeciwnika, stała: przegrane jej nie zmieniają, tylko piwo i nastrój; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
 const MAT = 3000, druga = (k) => (k === 'w' ? 'b' : 'w'), utnij = (v) => Math.max(-MAT, Math.min(MAT, v));
 // [elo chess.com, jaką część zagrożeń zauważa, niepewność oceny w setnych piona]; zmierzone w meczach z modelem ludzkiego gracza, między punktami prosta. Najniższy punkt jest dobrany, a nie zmierzony (docs/misje.md).
 const SILA = [[100, 0.5, 110], [325, 0.75, 50], [670, 0.88, 37.5], [1340, 1, 12]];
 export function sila(elo) { const e = Math.max(SILA[0][0], Math.min(SILA.at(-1)[0], elo)), i = Math.max(1, SILA.findIndex((q) => q[0] >= e)), [a, b] = [SILA[i - 1], SILA[i]], k = (e - a[0]) / (b[0] - a[0]); return { uwaga: a[1] + (b[1] - a[1]) * k, szum: a[2] + (b[2] - a[2]) * k }; }
 const gauss = (los) => Math.sqrt(-2 * Math.log(1 - los())) * Math.cos(2 * Math.PI * los());
-export const silaPo = (elo, przegrane) => Math.max(ELO_MIN, elo - LATWIEJ * Math.min(3, przegrane)); // z każdą porażką Oskara gra trochę słabiej
 export const klucz = (fen) => { let h = 2166136261; for (const z of fen.split(' ').slice(0, 2).join(' ')) h = Math.imul(h ^ z.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
 
 // Każdy możliwy ruch: `plytko` to ocena na pierwszy rzut oka, `strata` to ile zabierze najlepsza odpowiedź wraz z wymianami, `obrona`: pole, którego przeciwnik pilnuje.

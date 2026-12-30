@@ -19,7 +19,7 @@ import { NAJWIECEJ, NAMYSL, SPOSOBY, Wymowka } from './oszustwo.js';
 import * as SZ from './oszustwo.js';
 import { Czat } from './czat.js';
 import { Stream } from './stream.js';
-import { Partia, COFNIEC, ELO, ELO_PO_PIWIE, NAZWA, mysli, silaPo } from './szachy.js';
+import { Partia, COFNIEC, ELO, ELO_PO_PIWIE, NAZWA, mysli } from './szachy.js';
 import { Plansza, wczytajSzachy } from './plansza.js';
 import { PLANSZA, ON, MY, STOI, KOLEGA, START, LAWKA, BRYLA, TELEFON, WYS, KAT_W, punkt, zajety } from './miejsce.js';
 import * as K from './kwestie.js';
@@ -109,7 +109,7 @@ export class Szachista extends Scena {
     const S = (this.swiat ??= { sila: 0, obrot: 1, pil: 0 }), stale = this.zapis.piwo === 'wypite' && !this.wolna ? 0.22 : 0, pije = this.ja.pije ? 1 : 0; if (pije && !S.pil) { S.obrot = 0; S.sila = 1; } S.pil = pije; S.obrot = Math.min(1, S.obrot + dt / 3.6); if (S.obrot >= 1) S.sila += (stale - S.sila) * (1 - Math.exp(-dt / 5)); q.przechyl = 0; if (S.sila < 0.004 || SPOKOJNIEJ) return q;
     const t = this.ja.t, s = S.sila, k = S.obrot; q.przechyl = k * k * (3 - 2 * k) * Math.PI * 2 + s * (0.17 * Math.sin(t * 0.8) + 0.06 * Math.sin(t * 1.9)); return { ...q, p: [q.p[0] + s * 0.035 * Math.sin(t * 0.9), q.p[1] + s * 0.02 * Math.sin(t * 1.3), q.p[2] + s * 0.035 * Math.cos(t * 0.7)], c: [q.c[0] + s * 0.07 * Math.sin(t * 1.1), q.c[1] + s * 0.05 * Math.cos(t * 0.8), q.c[2] + s * 0.07 * Math.cos(t * 1.1)], fov: q.fov + s * 5 * Math.sin(t * 1.5) };
   }
-  get elo() { return silaPo(this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO, this.zapis.przegrane ?? 0) + (this.gada?.elo ?? 0); }
+  get elo() { return (this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO) + (this.gada?.elo ?? 0); }
   // To, co Oskar mówi przed partią, też działa: jedno podpuszczenie albo jedna zaczepka już się liczy.
   skutek(s) { this.skala = s === 'podpusc' ? 1 : s === 'wkurz' ? -1 : 0; }
   swiatlo() { return this.scenaGry && this.kadr === 'gra' ? NAD_PLANSZA[this.g.sky.current.id] ?? 1 : super.swiatlo(); } // jak oko, które przyzwyczaja się do cienia: czarne figury mają być czytelne
