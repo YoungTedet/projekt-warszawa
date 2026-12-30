@@ -157,11 +157,21 @@ Na placu przed Pałacem (x 64, z -42) Radek szuka operatora. Ikona kamery na min
 
 1. **Rozmowa.** Od wyborów zależy film: na ostro (trudniejsze triki, szybciej, Radek może się przewrócić) albo spokojnie, z bliska albo szeroko (inna idealna wielkość w kadrze).
 2. **Ujęcia** (`miejsce.js`): murek, linia przez plac, dwie ławy. Po każdym karta z oceną i decyzja: dalej, powtórka albo ściema, że wyszło super. Przyznanie się do słabego ujęcia daje przy powtórce łatwiejsze celowanie i Radka, który wcześniej czeka. Ściema wychodzi na premierze. Zostaje lepsza wersja ujęcia.
-3. **Premiera.** Tytuł wybiera gracz (pasuje albo nie do rodzaju jazdy), leci film, rosną wyświetlenia, pojawiają się komentarze zależne od wad nagrania. Zapłata 20–300 zł (`wyplata.js`). Misję można powtarzać, wtedy dopłata jest tylko za lepszy film. Nagranie można zapisać na dysk.
+3. **Premiera.** Tytuł wybiera gracz (pasuje albo nie do rodzaju jazdy), leci film, rosną wyświetlenia, pojawiają się komentarze zależne od wad nagrania. Zapłata 5–80 zł, zwykle ok. 40 (`wyplata.js`; 30.12 Tadeusz: wcześniej było za dużo kasy i wyświetleń). Misję można powtarzać, wtedy dopłata jest tylko za lepszy film. Nagranie można zapisać na dysk.
    - **Montaż** (`montaz.js`): z nagrań zostają same triki, a na końcu najlepszy moment leci jeszcze raz w tempie 0,4. Gleba Radka wygrywa z każdym trikiem. Cięcia puszcza `naStol()`, `ciecie()` i `grajCiecie()` w `src/ui/film.js`.
    - **Muzyka** (`muzyka.js`): punk, spokojny bit albo sama deska, do wyboru po tytule. Pasująca do stylu jazdy daje więcej wyświetleń, niepasująca mniej (`MUZYKA` w `wyplata.js`).
    - **Petarda**: trik sfilmowany na co najmniej 0,86 (`PETARDA` w `ocena.js`) daje 5% wyświetleń, najwyżej za osiem trików.
    - **Powtarzanie**: po zaliczeniu misji proste triki na płaskim losują się na nowo (`odmien()` w `miejsce.js`), triki na przeszkodach zostają.
+
+### Seria kolejnych nagrań
+
+Po filmie Radka otwiera się dziesięć zleceń, jedno po drugim: Hania, Korba, Tobiasz, Lena, pan Henryk, Nela, Nikodem, Iza, Tymon i Drut. Skrót `?misja=nagranie&nr=1…10`. O następnej osobie pisze Radek w Wiadomościach, a na mapach widać zawsze tylko jedną. Każde zlecenie ma inny warunek (`warunek` i pola obok w `seria/zlecenia.js`): same nogi, ślizg od początku do końca, dwie próby o złotej godzinie, noc, zbliżenie z daleka, szybka linia z glebą, a w finale trzy próby.
+
+- `seria/miejsca.js` – `LINIE`: miejsce, droga i triki w wersji spokojnej i ostrej oraz `bok`, po którym jedzie kamera. `seria/zlecenia.js` – kto, gdzie, warunki i teksty. `seria/seria.js` – dziedziczy po `Film` i zmienia tylko kolejność, zapis (`nagrania`) i warunki.
+- Nowe style kadru w `STYLE` (`ocena.js`): `nogi` i `zdaleka`.
+- Zapłata (`honorarium()` w `wyplata.js`): 5–60 zł, zwykle 16–35, i zwykle kilkaset wyświetleń. Poprawiony film płaci tylko różnicę. Do rankingu dochodzi 8–17 punktów za zlecenie, raz.
+- Nowe zlecenie = wpis w `LINIE` i `ZLECENIA`, osoba w `STALI` i `Z_MISJI`, potem `npm run test:film`: sprawdza każdą linię przy 60 i 37 klatkach, przejazd operatora, wolne miejsca, kolejność i teksty.
+- Gotowego systemu zleceń z filmowaniem na desce nie ma na otwartej licencji, więc seria korzysta z naszej mechaniki opisanej niżej.
 
 ### Filmowanie: jak zrobić kolejne zadanie
 
@@ -317,7 +327,19 @@ Gotowe rozwiązania: na GitHubie nie ma otwartej gry ani biblioteki do wspinania
 
 ## 11. Gra w S.K.A.T.E. (misja poboczna)
 
-Start: po wygranym wyścigu z brokułami (sekcja 9) albo `?misja=skejt`. Bolo pod wiatą na Zagrodzie prowadzi ranking i mówi, gdzie kto jeździ, a mecze gra się u skaterów, każdy na swoim spocie. Są dwa: **Dany** przy długim murku pod Pałacem i **Majka** przy schodach z rurką na budowie teatru (gra od rankingu 970). Kod: `src/misje/skejt/`, tablica: `src/ui/misja-skejt.js`, test: `npm run test:skejt` (części `zasady`, `mecze`, `fizyka`; `fizyka --wszystko` przejeżdża cały repertuar).
+Start: po wygranym wyścigu z brokułami (sekcja 9) albo `?misja=skejt`. Bolo pod wiatą na Zagrodzie prowadzi ranking i mówi, gdzie kto jeździ, a mecze gra się u skaterów, każdy na swoim spocie. Jest ich siedem, od najłatwiejszego:
+
+| Skater | Spot (`SPOTY`) | Gra od rankingu |
+|---|---|---|
+| Kulka | `rurka`: niska rurka na placu Centralnym | od razu |
+| Dany | `murek`: długi murek pod Pałacem | od razu |
+| Domino | `belka`: długa ława na Zagrodzie | 940 |
+| Gustaw | `granit`: murek na placu Grzybowskim | 970 |
+| Majka | `schody`: schody z rurką na budowie teatru | 970 |
+| Igła | `scena`: scena na placu Defilad | 1080 |
+| Pola | `porecz`: poręcz na schodach przy Złotych Tarasach | 1190 |
+
+ Kod: `src/misje/skejt/`, tablica: `src/ui/misja-skejt.js`, test: `npm run test:skejt` (części `zasady`, `mecze`, `fizyka`; `fizyka --wszystko` przejeżdża cały repertuar).
 
 Zasady: jeden ustawia trik albo linię do trzech trików, drugi musi to powtórzyć. Kto nie powtórzy, dostaje literę, a ustawiający ustawia dalej. Nieudane ustawienie oddaje kolejkę. Zadanie musi użyć przeszkody ze spotu (ślizg po murku, ślizg po rurce albo trik przez całe schody); sam trik na płaskim się nie liczy, ale można go dorzucić do linii. Każde zadanie można ustawić raz na mecz. Przy ostatniej literze są dwie próby. S.K.A. ma trzy litery i waży w rankingu połowę. Zejście z deski na 8 s to walkower.
 
@@ -325,19 +347,40 @@ Zasady: jeden ustawia trik albo linię do trzech trików, drugi musi to powtórz
 |---|---|
 | `zasady.js` | `Mecz`: litery, kolejki, powtórki; `reka()` |
 | `triki.js` | trik, ślizg, skok przez schody i linia; zapis kluczem (`kick>nosegrind>-1 kick`, `belka:>5050> + schody heel`), nazwa, trudność, opis gestu, rozpoznanie z lądowania (`zLadowania`, `pasuje`) |
-| `skaterzy.js` | spis `SKATERZY`, `Rywal` (co wybiera i czy mu wyjdzie) |
-| `miejsce.js` | `SPOTY`: osie, rozbieg, tor jazdy, kamera, dozwolony układ linii i `katalog` zadań |
+| `skaterzy.js` | `WSZYSCY` (11 skaterów z rankingu), `SKATERZY` (ci ze spotem), `cechy()` (mocne i słabe triki), `Rywal` (co wybiera i czy mu wyjdzie) |
+| `miejsce.js` | `SPOTY` (murki, rurki i poręcze składa `krawedz()` z dwóch końców krawędzi): osie, rozbieg, tor jazdy, kamera, dozwolony układ linii i `katalog` zadań |
 | `ujecia.js` | ujęcia rywala: siedem kadrów, cięcia, zwolnienie |
 | `kwestie.js` | wszystkie teksty |
 | `skejt.js` | rozmowy, przebieg meczu, zapis |
 | `src/gracz/ranking.js` | wspólny ranking całej gry |
 
-**Jak dobrze gra skater.** Szansa zależy od różnicy między `sila` a trudnością zadania. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `popisowe` to zadania, od których zaczyna, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze, `spryt` każe celować w to, co graczowi nie wychodzi, a `skora` to odporność na docinki. Rywala wiezie `Pilot` z misji filmowej na tej samej fizyce co gracza, także gleba jest prawdziwa.
+**Jak dobrze gra skater.** Szansa zależy od różnicy między `sila` a trudnością zadania. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `popisowe` to zadania, od których zaczyna, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze, `spryt` każe celować w to, co graczowi nie wychodzi, a `skora` to odporność na docinki. Mocne i słabe strony wynikają z `lubi`: `cechy(K)` zwraca je słowami, można o nie zapytać skatera przed meczem, a słabego triku nawet najlepszy czasem nie ląduje. Rywala wiezie `Pilot` z misji filmowej na tej samej fizyce co gracza, także gleba jest prawdziwa.
 
 **Ujęcia rywala** (`ujecia.js`). Każdy kawałek przejazdu ma dwa ujęcia: najazd i trik, z cięciem 3,4 m przed wybiciem. Są: `wozek` (bok), `rybie` (tuż za skaterem, rybie oko), `przodem`, `niskie` (z ziemi przy lądowaniu), `tele` (długi obiektyw), `gora` i `start` (przy rozbiegu). Pary są w `MONTAZ` i zmieniają się z każdą próbą. `dobre()` odrzuca ujęcie, w którym coś zasłania skatera, a gdy przed obiektyw wejdzie przechodzień, `pilnuj()` tnie na inne. Główny trik leci w powietrzu dwa razy wolniej (`zwolnienie`), po glebie kamera powoli się zbliża. Kamera zostaje po wolnej stronie spotu (`bok`). Sprawdzona biblioteka: Klipp (pmndrs, MIT), ale jest eksperymentalna i nie zna przeszkód ani osi spotu, więc nie ma jej w projekcie.
 
 **Ranking** (`src/gracz/ranking.js`, zakładka „Ranking” w menu). Oskar zaczyna od 900. Mecz liczy się wzorem Elo, a za misje i wyzwania są stałe punkty, każdy tylko raz (`ZA_MISJE`, `ZA_WYZWANIE`). Tabela skaterów to `TABELA`. Nowa misja daje punkty na dwa sposoby: wpis w `ZA_MISJE` albo `ranking.raz('klucz', ile, 'za co')`, na przykład za sekwencję nagraną na spocie.
 
-**Nowy rywal** = spot w `SPOTY` (tor, na czym się gra, katalog), wpis w `SKATERZY`, `gra: true` w `TABELA`, wpis na mapie w `src/main.js`, osoba w `STALI` i teksty. Potem `npm run test:skejt`: sprawdza siłę, wolne miejsca, kamerę i to, czy rywal naprawdę ląduje to, co ustawia.
+**Turnieje.** `start({ o, R, ile, stawka, zaczyna, spot, po })` uruchamia mecz na dowolnym spocie. Z `po` mecz nie rusza rankingu, zapisu ani pieniędzy, tylko oddaje `{ wygral, walkower, litery, stracone }`. `skejt.turniej` = id spotu chowa jego stałego skatera i ucisza pozostałych. W czasie meczu `luz()` usuwa ludzi z toru jazdy.
+
+**Nowy rywal** = spot w `SPOTY` (tor, na czym się gra, katalog; schodzący w dół ma `grunt(u)`), wpis w `WSZYSCY` z polem `spot` (te same osoby co w `TABELA`), `gra: true` w `TABELA`, wpis na mapie w `src/main.js`, osoba w `STALI` i teksty. Potem `npm run test:skejt`: sprawdza siłę, wolne miejsca, kamerę i to, czy rywal naprawdę ląduje to, co ustawia.
 
 Gotowe rozwiązania: na GitHubie są tylko losowarki trików (tricktionary, game-of-skate) bez rywala i bez licencji, więc nic z nich nie wzięto. Biblioteki rankingowe (glicko2, openskill, elo-rating) są zbędne, bo Elo to jeden wzór.
+
+## 12. Linie na spotach (`src/misje/linie/`)
+
+Zadania na desce: pięć linii na spotach i jedna, w której skater jedzie przodem, a gracz powtarza po nim triki (pomysł Tadeusza, wzór: Skate 3). Start bez podróży: `?misja=linia-palac`, także `rurka`, `maluch`, `fortepian`, `budowa`, `igla`.
+
+| Linia | Triki | Nagroda |
+|---|---|---|
+| Linia pod Pałacem | kickflip, heelflip nosegrind i kickflip out, 360 flip, heelflip | 80 zł, ranking 25 |
+| Dwa razy ta sama rurka | kickflip, tailslide i shove-it out, nosegrind i kickflip out, 360 flip | 90 zł, 25 |
+| Nad maluchem | shove-it, heelflip, kickflip nad autem, 360 flip | 70 zł, 25 |
+| Koncert na dwie krawędzie | kickflip, heelflip, nosegrind po klawiszach prosto w 50-50 na podeście, shove-it out | 100 zł, 30 |
+| Przejazd przez budowę | kickflip, 50-50 i heelflip out, boardslide na rurce przy schodach, shove-it out | 120 zł, 35 |
+| Jedź za Igłą | kickflip, varial, heelflip 50-50, 360 flip, shove-it, heelflip | 150 zł, 40 |
+
+- **Jeden opis**: `zadania.js`. Z tych samych liczb jeździ pilot i z nich `Proba` sprawdza gracza. Nowa linia to wpis w `OPISY` i `npm run test:linie`: pilot musi ją przejechać na prawdziwej fizyce.
+- **Gęstość**: między lądowaniem a następnym wybiciem mijają najwyżej 2 s (pilnuje test). Gracz, który przejedzie 5 m za miejsce triku albo 9 m od ostatniego lądowania, zaczyna od nowa. Samo ollie i manual nic nie kosztują.
+- **Przebieg**: `linie.js`. Kreda na ziemi, E albo B, po pudle od razu powrót na start, bez limitu prób. Zejście z deski kończy zadanie. Nagroda i punkty są jednorazowe (`linia-<id>` w portfelu i w rankingu).
+- **Jazda za skaterem**: pole `za`. Prowadzący (`Aktor`) stoi 7 m przed graczem, rusza razem z nim i zwalnia, gdy gracz zostaje (`ZWOLNIJ`). Nazwa triku pojawia się w chwili, gdy skater go robi, i zostaje na kolejne próby. `cam.bok` przesuwa kamerę, żeby gracz go nie zasłaniał.
+- **Gotowe rozwiązania**: linia i ocena korzystają z tego, co już jest w grze (`Pilot`, `Aktor`, zapis trików i ekran z gry w S.K.A.T.E., ranking). Na GitHubie sprawdziliśmy przeglądarkowe gry o deskorolce w three.js: `soma-skate` ma licencję GPL-3.0, `skate-park`, `lunarpup` i `skate-game` nie mają żadnej, a `uw-simulator` (MIT) to cała osobna gra. Ocena linii i tak zależy od zdarzeń naszej fizyki deski, więc nic stamtąd nie wzięliśmy.
