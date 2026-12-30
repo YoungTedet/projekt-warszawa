@@ -1,6 +1,7 @@
 // Pilot: prowadzi drugiego skatera po trasie i robi z nim triki w wyznaczonych miejscach. Steruje tą samą fizyką, którą jeździ gracz (src/skate/skater.js), więc triki są prawdziwe. Bez three.js, sprawdza go scripts/misja-film-test.mjs.
 // Trasa: { droga: [[x, z], …], tempo (m/s), triki: [{ s, co, … }] }, gdzie `s` to metry od początku drogi do miejsca wybicia.
 //  co: nazwa flipa z tricks.js albo 'ollie' | 'slizg' (z polem `na`: punkt na krawędzi, w który celuje; `flip`: flip przed wejściem; `poprzek`: 1 albo −1 obraca deskę w poprzek; `zejdz`: po tylu metrach ślizgu zeskakuje, `flip2`: flip przy zeskoku) | 'manual' (z polem `do`: metr końca).
+//  Rodzaj ślizgu: `koniec` 'nose' | 'tail' (gałka stóp w locie), `skos` ±1 obraca deskę w poprzek jeszcze przed krawędzią; `obrot2`: połówki obrotu przy zeskoku ze ślizgu wzdłuż krawędzi.
 //  obrot: połówki obrotu ciała przy flipie albo ollie (dodatnie frontside dla regular), nollie: wybicie z nosa; trasa z `sw: true` startuje w ustawieniu switch.
 //  gleba: true → na tym triku skater się przewraca.
 const { hypot, atan2, min, max, sign, abs } = Math, clamp = (v, a = -1, b = 1) => min(b, max(a, v)), wrap = (a) => atan2(Math.sin(a), Math.cos(a));
@@ -35,10 +36,10 @@ export class Pilot {
     }
     const cel = q.na ? this.ku(q.na, 3) : side;
     if (!this.faza) { const od = q.s - s.v * PRZYSIAD; if (this.m < od - (q.na ? 2.5 : 0)) return jazda(); if (this.m < od) return { ...jazda(), side: cel, fwd: 0 }; this.faza = 'przysiad'; }
-    if (this.faza === 'przysiad') { if (this.m < q.s) return { ...NIC, crouch: 1, side: q.obrot && this.m > q.s - s.v * 0.3 ? -sign(q.obrot) : cel * 0.6 }; this.faza = 'lot'; this.po = 0; return { ...NIC, side: q.obrot ? -sign(q.obrot) : 0, flick: { k: q.moc ?? 0.95, nollie: !!q.nollie }, trick: q.flip || q.co !== 'slizg' && q.co !== 'ollie' ? { id: q.flip ?? q.co, q: 1 } : null }; }
-    if (this.faza === 'lot') { this.po += dt; if (q.gleba && s.state !== 'air' && this.po > 0.1 || q.gleba && this.po > 0.42) { s.bail(q.powod ?? 'Obrót niedokręcony'); return NIC; } if (s.state === 'grind') this.faza = 'slizg'; else if (naZiemi && this.po > 0.1) { this.faza = 'dol'; this.po = 0; } return { ...NIC, side: q.obrot ? this.obrot(q) : 0 }; }
+    if (this.faza === 'przysiad') { if (this.m < q.s) return { ...NIC, crouch: 1, side: (q.obrot || q.skos) && this.m > q.s - s.v * (q.obrot ? 0.3 : 0.12) ? -sign(q.obrot || q.skos) : cel * 0.6 }; this.faza = 'lot'; this.po = 0; return { ...NIC, side: q.obrot ? -sign(q.obrot) : 0, flick: { k: q.moc ?? 0.95, nollie: !!q.nollie }, trick: q.flip || q.co !== 'slizg' && q.co !== 'ollie' ? { id: q.flip ?? q.co, q: 1 } : null }; }
+    if (this.faza === 'lot') { this.po += dt; if (q.gleba && s.state !== 'air' && this.po > 0.1 || q.gleba && this.po > 0.42) { s.bail(q.powod ?? 'Obrót niedokręcony'); return NIC; } if (s.state === 'grind') this.faza = 'slizg'; else if (naZiemi && this.po > 0.1) { this.faza = 'dol'; this.po = 0; } return { ...NIC, side: q.obrot ? this.obrot(q) : q.skos ? this.obrot({ obrot: q.skos / 2 }) : 0, ...(q.koniec && this.po > 0.12 ? { soft: q.koniec, fresh: true } : null) }; }
     if (this.faza === 'slizg') { if (s.state !== 'grind') { this.faza = naZiemi ? 'dol' : 'zeskok'; this.po = 0; return NIC; } const b = s.bal + s.balV * 0.35; return { ...NIC, side: b > 0.02 ? -1 : b < -0.02 ? 1 : 0, turn: q.poprzek && s.grind.kind === '5050' && s.grind.time > 0.4 ? q.poprzek : 0, ...this.zejscie(q, dt) }; }
-    if (this.faza === 'zeskok') { if (naZiemi) { this.faza = 'dol'; this.po = 0; } return NIC; }
+    if (this.faza === 'zeskok') { if (naZiemi) { this.faza = 'dol'; this.po = 0; } if (q.gleba) { s.bail(q.powod ?? 'Obrót niedokręcony'); return NIC; } return { ...NIC, side: q.obrot2 ? this.obrot({ obrot: q.obrot2 }) : 0 }; }
     if ((this.po += dt) > 0.3) this.nast(); return { ...NIC, side: side * 0.4 };
   }
   // Wybicie z krawędzi po `zejdz` metrach ślizgu, zanim deska wytraci rozpęd; `flip2`: flip przy zeskoku.

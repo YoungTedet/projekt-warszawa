@@ -11,8 +11,12 @@
 #hud .skejt .ruch.dobrze b { color: #8dffa9; } #hud .skejt .ruch.zle b { color: #ffb3a6; } #hud .skejt .ruch.nowy b { animation: skejt-wchodzi .3s ease-out; } @keyframes skejt-wchodzi { from { transform: translateY(7px); opacity: 0; } }
 #hud .skejt .dol { position: absolute; bottom: 34px; left: 0; right: 0; text-align: center; font-size: 14px; } #hud .skejt .dol span { margin: 0 11px; } #hud .skejt .dol b { font-weight: 700; color: #ffd60a; margin-right: 5px; }
 #hud .skejt .poziom { position: absolute; top: 24px; left: 50%; width: 380px; margin-left: -190px; text-align: center; } #hud .skejt .poziom b { display: block; font-size: 23px; line-height: 29px; } #hud .skejt .poziom small { font-size: 14px; } #hud .skejt .poziom u { display: block; height: 4px; margin: 9px 0 6px; border-radius: 4px; background: #ffffff40; overflow: hidden; } #hud .skejt .poziom u i { display: block; height: 100%; background: #ffd60a; transform-origin: left; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+#hud .skejt .lista { position: absolute; top: 112px; left: 40px; width: 400px; margin: 0; padding: 0; list-style: none; } #hud .skejt .lista[hidden] { display: none; }
+#hud .skejt .lista li { display: grid; grid-template-columns: 26px auto 1fr auto; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 16px; } #hud .skejt .lista i, #hud .skejt .lista u { font-style: normal; text-decoration: none; font-variant-numeric: tabular-nums; } #hud .skejt .lista small { font-size: 13px; opacity: .85; } #hud .skejt .lista li.ja :is(i, b, u) { color: #ffd60a; }
 #hud.gra-skejt .skate .call { top: 27%; } /* nazwa gleby pod tablicą */
 #hud.gra-skejt .skate :is(.wyspa, .kropla) { display: none; } #hud.gra-skejt.patrzy .skate { visibility: hidden; } #hud.gra-skejt.patrzy .skate .card { visibility: hidden; opacity: 0; }
 #hud.gra-skejt .skate .call.show:not(.bail) { opacity: 0; }
 @media (max-width: 900px) { #hud .skejt .tablica { gap: 22px; } #hud .skejt .gracz i { font-size: 20px; width: 14px; } }
 @media (prefers-reduced-motion: reduce) { #hud .skejt * { animation: none !important; transition: none !important; } }
+
+.sms-baner { transition: opacity .2s; } body:has(#hud.gra-skejt) .sms-baner { opacity: 0; pointer-events: none; } /* w trakcie meczu SMS czeka w telefonie, bo zasłaniałby nazwę triku */

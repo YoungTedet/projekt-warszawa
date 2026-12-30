@@ -47,7 +47,7 @@ export const P = { // wymiary wspólne z rysunkiem
   szalunek: { p: [[-4.3, 0], [-1.5, 0.8], [1.5, 0.8], [4.3, 0]], z: 1.8 }, prety: { L: 4, w: 0.35, h: 0.3 },
   kladka: { p: [[-KL - 4.9, 0], [-KL - 0.4, 0.9], [KL + 0.5, 0.9], [KL + 5, 0]] }, zero: { h: 0.5, h2: 0.32 }, rusztowanie: { p: [[-5.6, 0], [-2.6, 0.85], [2.6, 0.85], [5.6, 0]], z: 1.15, r: 1.35 },
   palety: { L: 1.8, W: 0.8, h: 0.45, najazd: 1.8 }, przyczepka: { L: 1.7, W: 0.9, h: 0.55, tyl: 2.2 }, mulda: { L: 1.7, W: 0.95, h: 0.7, najazd: 2.6 }, nasyp: { p: [[-4.8, 0], [-1.4, 0.95], [1.4, 0.95], [4.8, 0]], z: 3.5, bok: 0.75, s: 1.25 },
-  kregi: { L: 2.7, h: 0.62, r: 0.5 }, dzwigar: { L: 4.5, w: 0.16, h: 0.42 }, ruraStal: { L: 4, r: 0.17 }, bank: { p: [[0, 0], [2.6, 1.1]], z: 1.2 }, schody: { L: 3.2, W: 1.3, h: 0.72, najazd: 3.2, n: 4, s: 0.3 },
+  kregi: { L: 2.7, h: 0.62, r: 0.5 }, dzwigar: { L: 4.5, w: 0.16, h: 0.42 }, ruraStal: { L: 4, r: 0.17 }, bank: { p: [[0, 0], [2.6, 1.1]], z: 1.2 }, schody: { L: 3.6, W: 1.3, h: 1.08, najazd: 4.2, n: 6, s: 0.34, por: [[-0.9, 1.53], [-0.1, 1.53], [2.5, 0.5]] }, // por: poręcz [x, wysokość]: płaski początek i skos; tu gra się w S.K.A.T.E. (src/misje/skejt)
   wjazd: { p: [[-3.9, 0], [-3, 0.15], [3, 0.15], [3.9, 0]], z: 1.6 }, rampa: { p: [[-5, 0], [-1.6, 0.7], [1.2, 0.7], [4.6, 0]], z: 1.6 },
 };
 const stos = (co, u, v, rot, q, konce = [-1, 1]) => { const h = q.g * q.n, b = q.L + q.najazd, z = q.W - 0.3; return wlasny(co, u, v, rot, { q, konce, bryly: [[-q.L, q.L, -q.W, q.W, h]], pola: konce.map((k) => tor(k < 0 ? [[-b, 0], [-q.L, h]] : [[q.L, h], [b, 0]], z)) }); };
@@ -66,8 +66,8 @@ export const PRZESZKODY = [
   wlasny('dzwigar', -112, 43.4, 0, { bryly: [[-P.dzwigar.L, P.dzwigar.L, -P.dzwigar.w, P.dzwigar.w, P.dzwigar.h]] }), prefabrykat(-57.6, 29, 90), wlasny('paczka', -80.4, 34.4, 0, { bryly: [[-1.25, 1.25, -0.62, 0.62, 0.4]] }),
   prety(-61.4, 23.4, 90),
   // Od bramy z powrotem do placu: prefabrykowane schody i palety przed szalunkiem.
-  wlasny('schodyPrefab', -97, 43.4, 0, { bryly: [[-P.schody.L, 0, -P.schody.W, P.schody.W, P.schody.h], ...rzad(P.schody.n - 1, (i) => [[i * P.schody.s, (i + 1) * P.schody.s, -P.schody.W, P.schody.W, P.schody.h * (1 - (i + 1) / P.schody.n), 0, true]])], pola: [tor([[-P.schody.L - P.schody.najazd, 0], [-P.schody.L, P.schody.h]], 1.2)], linie: [-1, 1].map((s) => [[-0.2, s * 1.2, 1.2], [1.6, s * 1.2, 0.45]]) }),
-  palety(-87, 43.4, 0, -1),
+  wlasny('schodyPrefab', -96, 43.4, 0, { bryly: [[-P.schody.L, 0, -P.schody.W, P.schody.W, P.schody.h], ...rzad(P.schody.n - 1, (i) => [[i * P.schody.s, (i + 1) * P.schody.s, -P.schody.W, P.schody.W, P.schody.h * (1 - (i + 1) / P.schody.n), 0, true]])], pola: [tor([[-P.schody.L - P.schody.najazd, 0], [-P.schody.L, P.schody.h]], 1.2)], linie: [-1, 1].flatMap((s) => [0, 1].map((i) => [P.schody.por[i], P.schody.por[i + 1]].map(([x, y]) => [x, s * 1.2, y]))) }),
+  palety(-85.2, 43.4, 0, -1),
   // Od Muzeum wzdłuż parkanu na północ: ścianka stanu zero, rusztowanie, palety, przyczepka, nasyp, kręgi z belką, drugie palety.
   wlasny('sciankaZero', -99, -36.5, 0, { bryly: [[-6, 6, -0.15, 0.15, P.zero.h], [6, 10.5, -0.15, 0.15, P.zero.h2], [-6.3, -6, -0.15, 2.6, 1.3]] }),
   wlasny('rusztowanie', -103, -29, 0, { bryly: [[-2.6, 2.6, -1.13, -1.05, P.rusztowanie.r, 0.85]], pola: [tor(P.rusztowanie.p, P.rusztowanie.z)], linie: [[[2.6, -1.09, P.rusztowanie.r], [5.3, -1.09, 0.5]], [[-2.6, 1.13, 0.85], [2.6, 1.13, 0.85]]] }),
@@ -96,7 +96,7 @@ export const PRZESZKODY = [
 // Do testu (scripts/budowa-test.mjs), w osiach budowy. Przejazd: skąd, dokąd, prędkość, wysokość co najmniej i mniej niż. Wskok: początek, koniec, wysokość, strona najazdu (1 = na prawo), wysokość, z której się skacze.
 export const PRZEJAZDY = [
   ['stos płyt od placu', [-54.1, 15.5], [-54.1, 32], 4.5, 0.3, 0.9], ['szalunek w stronę bramy', [-68.5, 44], [-82.5, 44], 5, 0.8, 1.5], ['szalunek w stronę placu', [-82.5, 44], [-68, 44], 5, 0.8, 1.5],
-  ['trzy warstwy płyt', [-103, 34.5], [-118, 34.5], 5, 0.45, 1.1], ['prefabrykowane schody i palety', [-107, 43.4], [-83, 43.4], 5, 0.7, 1.4], ['rusztowanie w stronę parkanu', [-93, -29], [-112.5, -29], 5, 0.85, 1.5], ['rusztowanie z powrotem', [-113, -29], [-92, -29], 5, 0.85, 1.5],
+  ['trzy warstwy płyt', [-103, 34.5], [-118, 34.5], 5, 0.45, 1.1], ['prefabrykowane schody i palety', [-106.5, 43.4], [-80.5, 43.4], 5, 1.05, 1.8], ['rusztowanie w stronę parkanu', [-93, -29], [-112.5, -29], 5, 0.85, 1.5], ['rusztowanie z powrotem', [-113, -29], [-92, -29], 5, 0.85, 1.5],
   ['przyczepka', [-112.5, -29.5], [-127.8, -29.5], 5, 0.55, 1.2], ['nasyp ziemi', [-135, -11.6], [-135, -25.6], 4.5, 0.95, 1.6], ['mulda w stronę Muzeum', [-60.8, 6.5], [-60.8, -9.4], 5, 0.7, 1.3], ['palety przy placu', [-55, -5.5], [-55, -18.6], 5, 0.45, 1],
   ['kładka do placu', [-85, 41], [-85, -23.5], 5.5, 0.9, 1.2], ['kładka z powrotem', [-85, -23.5], [-85, 41], 5.5, 0.9, 1.2], ['strop przy placu', [-60, -20], [-80, -20], 5, 0, 0.1], ['strop przy bramie', [-131, 20], [-121.8, 20], 5, 0, 0.1], ['droga wzdłuż wykopu', [-62, 38.8], [-128, 38.8], 5, 0, 0.1], ['z drogi w bramę', [-131.75, 38], [-131.75, 58], 5, 0.15, 0.5],
 ];

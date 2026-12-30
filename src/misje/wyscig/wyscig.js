@@ -41,7 +41,7 @@ export class Wyscig extends Scena {
   cel() { return this.wToku ? { x: BETON.V[0], z: BETON.V[1], nazwa: 'Brokuły na Zagrodzie', trasa: true } : null; }
   znak() { const m = this.g.minimap(), on = !this.wygrana; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'wyscig'); if (on) m.znaki.push({ id: 'wyscig', x: START[0], z: START[1] - 13, typ: '?' }); }
   // Dopóki brokuły siedzą na Zagrodzie, nie ma tam zwykłych skejtów.
-  zajmij() { const S = this.g.idlers?.()?.skaterzy; if (S) S.bez = this.wygrana && !this.skejt?.wToku ? null : 'zagroda'; } // w czasie meczu S.K.A.T.E. (src/misje/skejt) beton też jest wolny
+  zajmij() { const S = this.g.idlers?.()?.skaterzy; if (S) S.bez = this.wygrana ? null : 'zagroda'; }
   get skejt() { return this.g.misje?.()?.lista.find((m) => m.nazwa === 'skejt'); }
   menu() { const Z = this.zapis, r = Z.rekord ? ` Rekord: ${this.czas(Z.rekord)}.` : ''; return { label: 'Misja: brokuły na Zagrodzie', sub: this.wygrana ? `Skatepark odbity.${r} Oliwier czeka na rewanż.` : 'Brokuły na Kukirinach zajęły skatepark. Skejci proszą o pomoc.', value: this.wygrana ? 'zaliczona' : this.wToku ? 'trwa' : 'nowa', act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; if (g.skate.active) g.toggleBoard(); g.goTo(...startWyscigu()); } }; }
   czas(s) { return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; }
@@ -85,7 +85,7 @@ export class Wyscig extends Scena {
   *rozmowa(l) { return yield* super.rozmowa(this.lagodnie ? l.map((q) => (q.wybor ? { ...q, wybor: q.wybor.map((o) => K.lagodna(o, true)) } : q)) : l); }
   skutek(s) { if (s === 'ostro' || s === 'spokojnie') this.ton = s; }
   zagadaj() {
-    if (this.scena || !this.gotowy || !this.podpowiedz) return false; const s = this.podpowiedz === K.IMIE.D; this.podpowiedz = null; for (const q of this.bryly) q.b.off = true; const ok = this.zacznij(s ? this.uSkejtow() : this.uBrokulow(), { z: this.osoby[s ? 'D' : 'V'], stoi: s ? ROZMOWA_S : ROZMOWA_B, deska: s ? { x: DESKA_S[0], z: DESKA_S[1], dir: 0.6 } : { x: DESKA_B[0], z: DESKA_B[1], dir: 0.6 } }); if (ok && !s) this.E.stan = 'podjezdza'; return ok;
+    if (this.scena || !this.gotowy || !this.podpowiedz) return false; const s = this.podpowiedz === K.IMIE.D; this.skejt?.obok(true); this.podpowiedz = null; for (const q of this.bryly) q.b.off = true; const ok = this.zacznij(s ? this.uSkejtow() : this.uBrokulow(), { z: this.osoby[s ? 'D' : 'V'], stoi: s ? ROZMOWA_S : ROZMOWA_B, deska: s ? { x: DESKA_S[0], z: DESKA_S[1], dir: 0.6 } : { x: DESKA_B[0], z: DESKA_B[1], dir: 0.6 } }); if (ok && !s) this.E.stan = 'podjezdza'; return ok;
   }
   poScenie() { this.trwa = this.stop = false; this.chodzi = false; this.ew.pokaz(false); this.ekran.el.classList.remove('sciga'); this.faza.zamknij(); if (this.g.post) this.g.post.ped = 0; this.ew.lekcja(null); this.dz.stop(); this.mapa(false); this.muzyka?.zamknij(); this.W?.pokaz(false); this.wolneMiasto(false); if (this.H) this.H.widac(false); this.g.body.root.rotation.set(0, 0, 0); this.duchy(0); for (const k in this.osoby) { this.osoby[k].mowi = 0; this.osoby[k].nastroj = null; } if (this.l) this.naMiejsca(); this.g.skate.ui.foot?.(null); this.znak(); this.zajmij(); }
   *uSkejtow() {

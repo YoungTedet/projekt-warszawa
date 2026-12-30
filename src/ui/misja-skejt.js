@@ -5,8 +5,8 @@ const SLOWO = ['S', 'K', 'A', 'T', 'E'];
 export class EkranSkejta {
   constructor(root) {
     this.root = root; const el = (this.el = document.createElement('div')); el.className = 'misja skejt'; el.hidden = true;
-    el.innerHTML = '<div class="tablica"><div class="gracz"><b></b><span></span></div><div class="gracz"><b></b><span></span></div></div><div class="ruch" role="status"><b></b><small></small></div><div class="dol"></div><div class="poziom" hidden><b></b><u><i></i></u><small></small></div>';
-    root.append(el); const $ = (s) => el.querySelector(s); this.gr = [...el.querySelectorAll('.gracz')]; Object.assign(this, { tab: $('.tablica'), st: $('.ruch'), dol: $('.dol'), poz: $('.poziom') }); this.klucz = '';
+    el.innerHTML = '<div class="tablica"><div class="gracz"><b></b><span></span></div><div class="gracz"><b></b><span></span></div></div><div class="ruch" role="status"><b></b><small></small></div><div class="dol"></div><div class="poziom" hidden><b></b><u><i></i></u><small></small></div><ol class="lista" hidden></ol>';
+    root.append(el); const $ = (s) => el.querySelector(s); this.gr = [...el.querySelectorAll('.gracz')]; Object.assign(this, { tab: $('.tablica'), st: $('.ruch'), dol: $('.dol'), poz: $('.poziom'), lista: $('.lista') }); this.klucz = '';
   }
   pokaz(on) { this.el.hidden = !on; this.root.classList.toggle('gra-skejt', on); if (!on) { this.patrzy(false); this.klawisze(null); this.klucz = ''; } }
   patrzy(on) { this.root.classList.toggle('patrzy', on); } // jedzie rywal: wskaźniki gracza znikają
@@ -16,4 +16,9 @@ export class EkranSkejta {
   klawisze(l) { const k = JSON.stringify(l); if (k === this.kl) return; this.kl = k; this.dol.replaceChildren(...(l ?? []).map(([a, b]) => { const s = document.createElement('span'), c = document.createElement('b'); c.textContent = a; s.append(c, b); return s; })); }
   // Poziom po meczu: pasek jedzie od starego do nowego miejsca.
   poziom(p) { this.poz.hidden = !p; if (!p) return; this.el.hidden = false; this.tab.hidden = true; this.stan(null); const [b, u, s] = this.poz.children, i = u.firstChild; b.textContent = p.tytul; s.textContent = p.opis; i.style.transition = 'none'; i.style.transform = `scaleX(${p.od})`; void i.offsetWidth; i.style.transition = ''; i.style.transform = `scaleX(${p.k})`; }
+  // Tabela skaterów: pięć miejsc wokół Oskara i zawsze pierwsze. byl: miejsce sprzed meczu, żeby pokazać awans.
+  ranking(t, byl = null) {
+    this.lista.hidden = !t; if (!t) return; this.el.hidden = false; this.tab.hidden = true; this.stan(null); const ja = t.findIndex((s) => s.ja), od = Math.max(0, Math.min(t.length - 5, ja - 2)), l = t.slice(od, od + 5); if (od) l.unshift(t[0]);
+    this.lista.replaceChildren(...l.map((s) => { const e = document.createElement('li'); e.classList.toggle('ja', !!s.ja); for (const [k, v] of [['i', s.nr], ['b', s.imie], ['small', s.ja && byl && byl !== s.nr ? (s.nr < byl ? `awans z miejsca ${byl}` : `spadek z miejsca ${byl}`) : s.gdzie], ['u', s.elo]]) { const x = document.createElement(k); x.textContent = v; e.append(x); } return e; }));
+  }
 }
