@@ -17,6 +17,7 @@ export class Sprzet {
 }
 // Czapka z daszkiem i plakietka: ochroniarz (granat, napis OCHRONA) i policja (granat, biały pas). Bez nich Zenon wygląda jak gość hotelu.
 const napis = (t, tlo, kolor) => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = tlo; g.fillRect(0, 0, 256, 96); g.fillStyle = kolor; g.font = '800 46px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 50, 236); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; return x; };
+const OBR = new THREE.Matrix4().makeRotationX(Math.PI); // krótkofalówka w dłoni stoi anteną do góry, gdy palce patrzą w górę
 export class Mundur extends Sprzet {
   constructor(postac, grupa, { kolor = '#1b2433', pas = '#c9a33a', tekst = 'OCHRONA' } = {}) {
     super(postac, null); const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), dodaj = (g, m) => { const q = new THREE.Mesh(g, m); q.matrixAutoUpdate = false; q.castShadow = true; q.frustumCulled = false; grupa.add(q); return q; };
@@ -24,7 +25,7 @@ export class Mundur extends Sprzet {
     this.radio = dodaj(bez([barwa(new THREE.BoxGeometry(0.034, 0.1, 0.05).translate(0, 0, 0), '#15171a'), barwa(new THREE.CylinderGeometry(0.005, 0.005, 0.1, 6).translate(0, 0.1, 0.014), '#15171a')]), mat); this.plakietka = dodaj(new THREE.PlaneGeometry(0.1, 0.0375).rotateY(Math.PI / 2), new THREE.MeshLambertMaterial({ map: napis(tekst, kolor, '#fff') }));
   }
   widac(v) { for (const m of [this.czapka, this.radio, this.plakietka]) m.visible = v; }
-  krok() { this.czapka.matrix.copy(this.kosc(3, 0.022, J.neckY + 0.012, 0)); this.radio.matrix.copy(this.kosc(0, 0.06, J.hipY + 0.03, 0.2)); this.plakietka.matrix.copy(this.kosc(2, 0.2, J.neckY - 0.17, 0.085)); }
+  krok() { this.czapka.matrix.copy(this.kosc(3, 0.022, J.neckY + 0.012, 0)); this.radio.matrix.copy((this.p.R?.fala ?? 0) > 0.35 ? this.kosc(8, 0.03, J.wristY - 0.09, -J.shoulderZ + 0.035).multiply(OBR) : this.kosc(0, 0.06, J.hipY + 0.03, 0.2)); this.p.chwytL = (this.p.R?.fala ?? 0) > 0.35 ? 0.7 : undefined; this.plakietka.matrix.copy(this.kosc(2, 0.2, J.neckY - 0.17, 0.085)); }
 }
 
 // Sprzęt dziennikarzy: co drugi ma kamerę na ramieniu, reszta mikrofon z kostką w dłoni; na szyi plakietka.

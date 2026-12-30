@@ -1,4 +1,4 @@
-// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> [plan | scenografia | baked | hotel] → public/modele/warsztat.glb, plan.glb, scenografia.glb (sprzęt i scenografia filmu, src/misje/statysta) albo baked.glb (śniadaniownia, src/landmarks/baked.js)
+// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> [plan | scenografia | baked | hotel | zaplecze] → public/modele/warsztat.glb, plan.glb, scenografia.glb (sprzęt i scenografia filmu, src/misje/statysta) albo baked.glb (śniadaniownia, src/landmarks/baked.js)
 // Wyposażenie sklepu z częściami (src/misje/auto/sklep.js) i narzędzia, wszystko CC0 z polyhaven.com; autorzy: docs/modele.md. Jeden plik, każdy model to osobna siatka z własnym materiałem.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
@@ -103,6 +103,30 @@ const LISTY = { warsztat: {
   wozek_kawa: { bok: 512, z: 'CoffeeCart_01', m: 1, cel: 5200 },
   marble_bust_01: { bok: 256, cel: 2200 },
   roslina2_donica: { bok: 256, z: 'potted_plant_02', cel: 1800 },
+}, zaplecze: {
+  latarka: { bok: 256, z: 'small_plastic_torch', m: 0, cel: 1500 },
+  metal_tool_chest: { bok: 512, cel: 3200 },
+  old_military_compressor: { bok: 512, cel: 5200 },
+  drill_press_01: { bok: 512, cel: 4600 },
+  ladder_sectioned_01: { bok: 256, cel: 2600 },
+  pipe_wrench: { bok: 256, cel: 1100 },
+  caged_hanging_light: { bok: 256, cel: 3200 },
+  security_camera_02: { bok: 256, cel: 1800 },
+  utility_box_02: { bok: 512, cel: 1800 },
+  Barrel_01: { bok: 512, cel: 1400 },
+  Barrel_02: { bok: 512, cel: 1800 },
+  barrel_03: { bok: 512, cel: 1400 },
+  cement_bag: { bok: 512, cel: 1200 },
+  metal_jerrycan: { bok: 512, cel: 1800 },
+  trashbag: { bok: 512, cel: 2200 },
+  tool_cart: { bok: 512, cel: 3200 },
+  worn_metal_rack: { bok: 512, cel: 2200 },
+  bench_vice_01: { bok: 512, cel: 2000 },
+  drawer_cabinet: { bok: 512, cel: 1900 },
+  rubber_boots: { bok: 256, cel: 1500 },
+  hand_truck: { bok: 512, cel: 2400 },
+  vintage_electric_kettle: { bok: 256, cel: 2200 },
+  metal_office_desk: { bok: 512, cel: 3200 },
 } }, LISTA = LISTY[PLIK];
 const ROZMIAR = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, TAB = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
 function wczytaj(nazwa, wez, mat = 0) {

@@ -12,6 +12,7 @@ import { Postac } from '../postac.js';
 import { Scena, clamp, ease, czasKwestii } from '../scena.js';
 import { chwyty } from './sciana.js';
 import { zbudujScianke } from './scianka.js';
+import { wczytajRuch } from './straznik-ruch.js';
 import { PRASA, Prasowy, Sprzet, Mundur } from './sprzet.js';
 import { wejscieHotelu, wozekBagazowy } from './oslony.js';
 import { Hotel } from './hotel.js';
@@ -64,7 +65,7 @@ export class Mariola extends Scena {
   async wczytaj() {
     await this.osoba('B'); await this.osoba('Z'); this.chwyty = chwyty(); const w = (this.scianka = zbudujScianke(this.chwyty)); w.position.set(...P.naScianie(0, 0, 0)); w.rotation.y = atan2(-P.PRAWO[1], P.PRAWO[0]); this.root.add(w); this.zaslony = P.ZASLONY.map((r, i) => { const m = wozekBagazowy(i), [x, z] = P.zWejscia(P.F_ZASLONY, r); m.position.set(x, 0, z); m.rotation.y = w.rotation.y; this.root.add(m); return m; }); { const m = (this.front = wejscieHotelu()), [x, z] = P.zWejscia(0, 0); m.position.set(x, 0, z); m.rotation.y = w.rotation.y; this.root.add(m); } this.wMiescie(); this.zyje(0.05); await this.gotuj([this.root], this.g.scene); this.gotowy = true;
   }
-  wczytajHotel() { return (this.pracaH ??= (async () => { const h = await new Hotel(this.g.renderer).wczytaj(); for (const k of 'RJWDGHNML') await this.osoba(k); h.ustawTrase(trasa()); for (const k in h.plany) h.plany[k].visible = true; await this.gotuj([h.scene, ...Object.values(this.osoby).map((o) => o.grupa)], h.scene); for (const k in h.plany) h.plany[k].visible = false; this.hotel = h; return h; })().catch((e) => { console.warn('Hotel Mariola:', e.message); this.pracaH = null; })); }
+  wczytajHotel() { return (this.pracaH ??= (async () => { const h = await new Hotel(this.g.renderer).wczytaj(); for (const k of 'RJWDGHNML') await this.osoba(k); await wczytajRuch(); h.ustawTrase(trasa()); for (const k in h.plany) h.plany[k].visible = true; await this.gotuj([h.scene, ...Object.values(this.osoby).map((o) => o.grupa)], h.scene); for (const k in h.plany) h.plany[k].visible = false; this.hotel = h; return h; })().catch((e) => { console.warn('Hotel Mariola:', e.message); this.pracaH = null; })); }
   // Ustawia osobę: w mieście albo na planie hotelu (wtedy x, z w osiach planu).
   daj(k, gdzie, x, y, z, ang, co = 'idle', czas = 0) { const o = this.osoby[k]; if (!o) return null; if (gdzie === null) { o.grupa.visible = false; this.tu.delete(k); return o; } const m = gdzie === 'miasto', p = m ? [x, y, z] : this.hotel.swiat(gdzie, x, y, z), g = m ? this.root : this.hotel.scene; if (o.grupa.parent !== g) g.add(o.grupa); o.grupa.visible = true; o.staw(...p, ang); o.robi(co, czas); o.mowi = 0; o.nastroj = null; o.wzrok = null; this.tu.set(k, o); return o; }
   chowaj(...l) { for (const k of l.length ? l : Object.keys(this.osoby)) this.daj(k, null); }
@@ -80,7 +81,7 @@ export class Mariola extends Scena {
   ileLudzi() { const Z = this.zapis; return min(26, Z.etap < 3 ? 0 : Z.etap === 3 ? 9 + Math.round((this.W?.S.hip[1] ?? Z.polka * 5) * 1.3) : 26); }
   och() { this.stuk(520, 0.7, 0.16, 0.5); this.stuk(360, 0.8, 0.14, 0.5, 0.05); }
   brawa() { for (let i = 0; i < 46; i++) this.stuk(1100 + Math.random() * 1500, 0.035, 0.05 + 0.07 * sin((i / 46) * PI), 1.5, i * 0.055 + Math.random() * 0.05); }
-  zyje(dt) { this.scianka?.userData.krok(dt); for (const [k, o] of this.tu) { o.krok(dt); o.naScene(o.grupa); if (k === 'B') this.sprzet.krok(); o.mundur?.krok(); } }
+  zyje(dt) { this.scianka?.userData.krok(dt); for (const [k, o] of this.tu) { o.krok(dt); o.naScene(o.grupa); if (k === 'B') this.sprzet.krok(); o.mundur?.krok(); o.wReku?.krok(dt); } }
   krok(dt, me, deska) {
     this.znak(); this.podpowiedz = null; const [bx, bz] = P.zWejscia(...P.BTN_CZEKA), d = hypot(me.x - bx, me.z - bz), e = this.zapis.etap; this.root.visible = !!this.gotowy && d < WIDAC && !(this.wygrana && d > 60 && false); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((q) => { console.warn('Człowiek-Ściana:', q.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); });
     this.bryly.forEach((b, i) => { b.off = !this.gotowy || this.wygrana || (i === 0 && e > 2); }); if (this.zaslony) for (const m of this.zaslony) m.visible = !this.wygrana; if (!this.gotowy || !this.root.visible) return; if (e && d < 110 && !this.wygrana) this.wczytajHotel(); if (d < 90 || e === 3) this.zyje(dt); if (this.wygrana) return;
@@ -115,14 +116,14 @@ export class Mariola extends Scena {
   doHotelu(plan, x, z, yaw = 0) { const h = this.hotel; if (this.gdzie !== 'hotel') { this.gdzie = 'hotel'; h.scene.add(this.g.body.root); this.root.visible = false; } this.plan = plan; h.wzrost = 1.64; h.pokaz(plan); Object.assign(h, { x, z, yaw, pitch: -0.05, vx: 0, vz: 0 }); this.widokZOczu = null; this.od = null; this.wlasny = null; this.staje(); }
   staje() { const h = this.hotel, p = h.swiat(this.plan, h.x, 0, h.z); this.ja.staw(...p, -h.yaw - PI / 2); this.ja.robi('listen', 0); this.widokZOczu = null; }
   doMiasta(x, y, z, na) { const g = this.g; if (this.gdzie === 'hotel') { this.gdzie = 'miasto'; this.plan = null; g.scene.add(g.body.root); } this.root.visible = true; this.poziom = y; Object.assign(this.punkt, { x: na[0], z: na[1], y: y + 1.6 }); this.z = this.punkt; Object.assign(g.mover, { x, y, z, vx: 0, vz: 0, vy: 0 }); this.ja.staw(x, y, z, P.przodem([x, z], na)); this.ja.robi('listen', 0); this.widokZOczu = null; this.od = null; this.wlasny = null; }
-  zOczuOskara(dt) { if (this.wlasny) { this.g.body.root.visible = false; return this.wlasny(dt); } this.g.body.root.visible = true; return super.zOczuOskara(dt); }
+  zOczuOskara(dt) { if (this.wlasny) { const q = this.wlasny(dt); this.g.body.root.visible = !!this.cialo; this.cialo?.(q); return q; } this.g.body.root.visible = true; return super.zOczuOskara(dt); }
   swiatlo() { return this.gdzie === 'hotel' ? 1 : this.kadr === 'lornetka' ? 1.12 : super.swiatlo() * (this.poziom > 100 ? 1.9 : 1); }
   kamera(dt) { super.kamera(dt); this.poKamerze?.(dt); }
   ruch(dt) { if (this.wtracil && (this.wtracil.t -= dt) < 0) this.cicho(); this.wKlatce?.(dt); this.zyje(dt); }
   rysuj(post, sky) { if (this.gdzie !== 'hotel') return false; this.hotel.kino = this.ekran.el.classList.contains('kino'); this.hotel.rysuj(post, sky.current.id); return true; }
   stoje(x, z) { super.stoje(x, z); }
   poRozmowie() { return this.dokad ?? null; }
-  sprzataj() { this.W = null; if (this.scianka) this.scianka.userData.btn = null; if (this.osoby.B) this.osoby.B.chwyt = this.osoby.B.chwytL = undefined; this.em.zegar(null); this.czekaKw = null; if (this.liny) this.liny.visible = false; if (this.scianka?.userData.skrzydlo) this.scianka.userData.skrzydlo.visible = false; this.gapie?.ustaw(null, 0); this.cicho(); this.wlasny = this.poKamerze = this.wKlatce = null; this.kadr = null; this.chodzi = this.przySzafie = false; this.em.pokaz(false); this.klasa(); this.ekran.klawisze(null); this.ekran.odpowiedzi(null); this.ekran.stan(null); this.g.body.root.visible = true; }
+  sprzataj() { this.W = null; this.cialo = null; if (this.scianka) this.scianka.userData.btn = null; if (this.osoby.B) this.osoby.B.chwyt = this.osoby.B.chwytL = undefined; this.em.zegar(null); this.czekaKw = null; if (this.liny) this.liny.visible = false; if (this.scianka?.userData.skrzydlo) this.scianka.userData.skrzydlo.visible = false; this.gapie?.ustaw(null, 0); this.cicho(); this.wlasny = this.poKamerze = this.wKlatce = null; this.kadr = null; this.chodzi = this.przySzafie = false; this.em.pokaz(false); this.klasa(); this.ekran.klawisze(null); this.ekran.odpowiedzi(null); this.ekran.stan(null); this.g.body.root.visible = true; }
   // Pauza: Start na padzie, P albo Esc. Zatrzymuje całą scenę, a wyjście zostawia zapisany etap.
   klatka(dt) {
     if (this.pauza) { this.dt = dt; this.we = this.wejscie(dt); const r = this.pauza.next(dt), e = this.ekran.el.classList; this.mysz.klik = this.mysz.puszczone = false; if (r.done) { this.pauza = null; e.remove('pauza'); this.trzymane.clear(); if (r.value === 1) { this.koniec(); this.g.skate.ui.toast('Postęp jest zapisany. Wróć przed hotel, kiedy zechcesz.'); } } return; }
