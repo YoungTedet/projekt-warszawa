@@ -25,6 +25,7 @@ export const START = { x: murek[0][0], z: murek[0][1] }; // tu czeka skater i tu
 // Gdzie na starcie ujęcia stoi kamerzysta: `za` metrów za skaterem i `bok` w prawo; kierunek jak w fizyce deski.
 export function zaSkaterem(droga, za = 2.6, bok = 0.9) { const [a, b] = droga, L = Math.hypot(b[0] - a[0], b[1] - a[1]), f = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [a[0] - f[0] * za - f[1] * bok, a[1] - f[1] * za + f[0] * bok, atan2(-f[0], -f[1])]; }
 // Początek dla ?misja=film, menu i Map: kilka metrów przed skaterem, przodem do niego [x, z, kierunek w stopniach, pochylenie].
-export const startFilmu = () => { const [a, b] = murek, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] - ((b[0] - a[0]) / L) * 6, z = a[1] - ((b[1] - a[1]) / L) * 6; return [x, z, (atan2(a[0] - x, z - a[1]) * 180) / PI, 0]; };
+export const startLinii = (droga, przed = -6) => { const [a, b] = droga, L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + ((b[0] - a[0]) / L) * przed, z = a[1] + ((b[1] - a[1]) / L) * przed; /* przed: ile metrów w kierunku jazdy od osoby, ujemne: za nią */ return [x, z, (atan2(a[0] - x, z - a[1]) * 180) / PI, 0]; };
+export const startFilmu = () => startLinii(murek);
 // Koniec ujęcia: gdzie stoi skater i gdzie obok niego kamerzysta, gdy oglądają nagranie.
 export function koniecUjecia(droga) { const [a, b] = droga.slice(-2), L = Math.hypot(b[0] - a[0], b[1] - a[1]), f = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { skater: [b[0] - f[0], b[1] - f[1]], stoi: [b[0] - f[0] * 2.4, b[1] - f[1] * 2.4] }; }

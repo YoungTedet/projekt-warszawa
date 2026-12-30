@@ -3,7 +3,8 @@
 const { sin, cos, max, min, abs, hypot, round, exp } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), wrap = (a) => Math.atan2(sin(a), cos(a));
 export const ASPEKT = 4 / 3, TAN = 0.466, OKO = 0.6, WZROST = 1.78; // proporcje filmu; tangens połowy kąta w pionie, liczony ze środka obrazu przy zbliżeniu 1×; siła rybiego oka; m: skater na desce
 // Styl: jaką część wysokości kadru ma zajmować postać i jak daleko trzyma się kamerzysta (m).
-export const STYLE = { blisko: { nazwa: 'z bliska', od: 0.5, do: 0.86, dystans: 2.7 }, szeroko: { nazwa: 'szeroko', od: 0.3, do: 0.52, dystans: 4.2 } };
+export const STYLE = { blisko: { nazwa: 'z bliska', od: 0.5, do: 0.86, dystans: 2.7 }, szeroko: { nazwa: 'szeroko', od: 0.3, do: 0.52, dystans: 4.2 },
+  nogi: { nazwa: 'same nogi', od: 0.3, do: 0.95, dystans: 2.7, h: 1, srodek: 0.45, zoom: 1.4 }, zdaleka: { nazwa: 'z daleka', od: 0.36, do: 0.7, dystans: 7.5 } }; // h: jak wysoki kawałek postaci ma być w kadrze (bez tego cała), srodek: na jaką wysokość celuje kamera (m), zoom: zbliżenie na początku; z daleka trzeba użyć zbliżenia
 export const TRIK_OK = 0.45, WIDAC_OK = 0.75; // od tej średniej oceny i tej części czasu w kadrze trik jest nagrany
 
 // Rybie oko: gdzie na filmie jest punkt z płaskiego obrazu (odwrotność wzoru z tasma.js).
@@ -20,7 +21,7 @@ export class Ocena {
   constructor(styl = 'blisko') { this.styl = STYLE[styl]; this.t = 0; this.suma = 0; this.q = 0; this.zywa = 0; this.drzy = 0; this.om = [0, 0]; this.byl = null; this.triki = []; this.trik = null; this.slad = []; this.minus = { daleko: 0, blisko: 0, kadr: 0, trzesie: 0, zaslona: 0 }; this.powod = null; }
   // Klatka nagrania. zaslona: coś stoi między kamerą a skaterem. Zwraca ocenę chwili 0–1.
   klatka(dt, kam, obiekt, zaslona = false) {
-    const S = this.styl, k = (this.k = kadr(kam, obiekt)), M = this.minus;
+    const S = this.styl, k = (this.k = kadr(kam, S.h ? { x: obiekt.x, y: obiekt.y, z: obiekt.z, h: S.h } : obiekt)), M = this.minus;
     // Drżenie: ile prędkość kątowa obrazu odbiega od swojej średniej. Zbliżenie je powiększa, tak jak w prawdziwej kamerze.
     if (this.byl && dt > 0) { const w = [wrap(kam.yaw - this.byl[0]) / dt, (kam.pitch - this.byl[1]) / dt], e = 1 - exp(-dt * 4), b = hypot(w[0] - this.om[0], w[1] - this.om[1]) * ((TAN * (1 + (kam.K ?? 0))) / kam.tan); for (const n of [0, 1]) this.om[n] += (w[n] - this.om[n]) * e; this.drzy += (min(4, b) - this.drzy) * (1 - exp(-dt * 6)); } this.byl = [kam.yaw, kam.pitch];
     const r = max(abs(k.x), abs(k.y) * 0.85), srodek = 1 - clamp((r - 0.2) / 0.7), wielkosc = k.h < S.od ? clamp((k.h - S.od * 0.4) / (S.od * 0.6)) : 1 - clamp((k.h - S.do) / (S.do * 0.9)), spokoj = 1 - clamp((this.drzy - 0.35) / 1.5);

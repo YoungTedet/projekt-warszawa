@@ -8,10 +8,10 @@ const krzywa = (v) => v * (0.35 + 0.65 * abs(v));
 
 export class Operator {
   // droga: linia filmowanego (Droga albo lista punktów), bok: po której stronie jedzie kamerzysta, pomoc: mnożnik podpowiadania ręce i kierownicy.
-  constructor(droga, { styl = 'blisko', bok = 1.6, pomoc = 1 } = {}) { this.droga = droga instanceof Droga ? droga : new Droga(droga); this.styl = STYLE[styl]; this.bok = bok; this.pomoc = pomoc; this.zoom = 1; this.t = 0; this.yaw = this.pitch = 0; this.y = null; this.wstrzas = 0; this.szum = [0, 0]; this.m = 0; this.dal = 0; }
+  constructor(droga, { styl = 'blisko', bok = 1.6, pomoc = 1 } = {}) { this.droga = droga instanceof Droga ? droga : new Droga(droga); this.styl = STYLE[styl]; this.bok = bok; this.pomoc = pomoc; this.zoom = this.styl.zoom ?? 1; this.t = 0; this.yaw = this.pitch = 0; this.y = null; this.wstrzas = 0; this.szum = [0, 0]; this.m = 0; this.dal = 0; }
   // Kamera od razu na filmowanym.
   wyceluj(s, cel) { for (let n = 0; n < 3; n++) this.naCel(s, cel); }
-  naCel(s, cel) { const k = this.kam(s), dx = cel.x - k.p[0], dz = cel.z - k.p[2]; this.yaw = atan2(-dx, -dz); this.pitch = atan2(cel.y + 0.95 - k.p[1], hypot(dx, dz)); this.byl = null; }
+  naCel(s, cel) { const k = this.kam(s), dx = cel.x - k.p[0], dz = cel.z - k.p[2]; this.yaw = atan2(-dx, -dz); this.pitch = atan2(cel.y + (this.styl.srodek ?? 0.95) - k.p[1], hypot(dx, dz)); this.byl = null; }
   // Wejście deski w tej klatce. cel: { x, y, z, v }, metr: gdzie na swojej drodze jest filmowany.
   jazda(dt, we, s, cel, metr, stoi = false) {
     const D = this.droga; this.m = D.metr(s.x, s.z, this.m); this.dal = metr - this.m; const NIC = { gest: true, fwd: 0, back: 0, side: 0, crouch: 0 }; if (stoi) return { ...NIC, back: s.v > 0.1 ? 1 : 0 };
@@ -22,7 +22,7 @@ export class Operator {
   }
   // Celowanie: gałka, mysz i lekka pomoc, która ciągnie do skatera, gdy jest blisko kadru. Ręka trochę pływa, mocniej na nierównym i po lądowaniu.
   celuj(dt, we, s, cel, stoi = false) {
-    this.t += dt; this.zoom = clamp(this.zoom * exp((we.zoom ?? 0) * dt * 1.1), ...ZOOM); const k = this.kam(s, dt), dx = cel.x - k.p[0], dz = cel.z - k.p[2], chce = [atan2(-dx, -dz), atan2(cel.y + 0.95 - k.p[1], hypot(dx, dz))], cx = we.cx ?? 0, cy = we.cy ?? 0, reka = min(1, hypot(cx, cy)) > 0.1 || !!(we.mx || we.my), tan = 1 / this.zoom;
+    this.t += dt; this.zoom = clamp(this.zoom * exp((we.zoom ?? 0) * dt * 1.1), ...ZOOM); const k = this.kam(s, dt), dx = cel.x - k.p[0], dz = cel.z - k.p[2], chce = [atan2(-dx, -dz), atan2(cel.y + (this.styl.srodek ?? 0.95) - k.p[1], hypot(dx, dz))], cx = we.cx ?? 0, cy = we.cy ?? 0, reka = min(1, hypot(cx, cy)) > 0.1 || !!(we.mx || we.my), tan = 1 / this.zoom;
     const e = [wrap(chce[0] - this.yaw), chce[1] - this.pitch], blisko = clamp(1.7 - hypot(...e) / (0.4 * tan)); if (we.srodek) this.szukaj = 0.35; this.szukaj = max(0, (this.szukaj ?? 0) - dt);
     const w = this.byl && dt > 0 ? [clamp(wrap(chce[0] - this.byl[0]) / dt, -3, 3), clamp((chce[1] - this.byl[1]) / dt, -2, 2)] : [0, 0]; this.byl = chce; const idzie = 0.3 * blisko * min(1.6, this.pomoc), ciagnie = this.szukaj ? 9 : stoi ? 4 : (reka ? 0.95 : 0.1) * blisko * this.pomoc;
     const T0 = this.t, plywa = [0.16 * sin(T0 * 0.63 + 0.6) + 0.1 * sin(T0 * 1.37), 0.07 * sin(T0 * 0.71 + 1.9) + 0.06 * sin(T0 * 1.13)]; // rad/s: ramię powoli ucieka na boki, więc trzeba je poprawiać
