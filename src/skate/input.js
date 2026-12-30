@@ -23,7 +23,7 @@ export class SkateInput {
       const w = k('KeyW', 'ArrowUp'); if (w && !this.wasW) press.skip = true; this.wasW = w; this.x = this.y = 0;
       return { fwd: w && (s.v < CRUISE || k('ShiftLeft', 'ShiftRight')) ? 1 : 0, goal: k('ShiftLeft', 'ShiftRight') ? 0 : GOAL, back: k('KeyS', 'ArrowDown'), side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), crouch: k('Space'), grab: k('KeyG'), grindHold: k('KeyE', 'KeyI'), ...press };
     }
-    const air = s.state === 'air', m = s.switched ? -1 : 1, i = { gest: true, fwd: 0, back: 0, side: 0, over: 0, pump: 0, rock: 0 }; let x, y, gl, gr;
+    const air = s.state === 'air', /* nad quarterem kamera i stopy zostają tak jak przy najeździe, choć tor już wraca */ m = (air && s.quar ? s.quarSw : s.switched) ? -1 : 1, i = { gest: true, fwd: 0, back: 0, side: 0, over: 0, pump: 0, rock: 0 }; let x, y, gl, gr;
     if (this.device === 'pad') {
       x = pad.rx; y = pad.ry; gl = pad.on(B.LT); gr = pad.on(B.RT); i.side = pad.lx; const low = pad.ly < -0.45 && Math.abs(pad.lx) > 0.35;
       i.fwd = pad.on(B.A) || pad.on(B.X) ? 1 : 0; i.mongo = pad.on(B.X) && !pad.on(B.A); i.back = pad.on(B.B) || low ? 1 : 0; i.over = pad.ly > 0.5 ? 1 : 0; if (pad.hit(B.A)) press.skip = true; if (s.man) i.rock = 0;

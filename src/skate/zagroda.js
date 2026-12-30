@@ -58,7 +58,8 @@ export function zagrodaEdges() {
   const edge = (u0, v0, u1, v1, y, rail = false) => { const [ax, az] = toWorld(u0, v0), [bx, bz] = toWorld(u1, v1); return { ax, az, bx, bz, y, rail }; }, Q = RAMPS[0];
   return [
     ...[...PADS, ...BENCHES].flatMap(([u0, u1, v0, v1, h]) => (u1 - u0 > v1 - v0 ? [edge(u0, v0, u1, v0, h), edge(u0, v1, u1, v1, h)] : [edge(u0, v0, u0, v1, h), edge(u1, v0, u1, v1, h)])),
-    edge(Q.lip, Q.v0, Q.lip, Q.v1, Q.top), edge(RAIL.u, RAIL.v0, RAIL.u, RAIL.v1, RAIL.y1, true),
+    { ...edge(Q.lip, Q.v0, Q.lip, Q.v1, Q.top), coping: true, dol: [-C * Q.back, -S * Q.back] }, // rurka quartera; dol = kierunek w dół rampy
+    edge(RAIL.u, RAIL.v0, RAIL.u, RAIL.v1, RAIL.y1, true),
   ];
 }
 // Skatepark należy do miasta tylko wtedy, gdy mieści się w pobranym obszarze.
