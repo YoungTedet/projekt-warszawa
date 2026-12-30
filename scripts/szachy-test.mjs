@@ -1,5 +1,5 @@
 // Misja z szachistą (src/misje): zasady partii, siła przeciwnika, rozmowa, zajęty murek i zapis postępu. Bez przeglądarki.
-import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC } from '../src/misje/szachy.js';
+import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC, silaPo, ELO_MIN } from '../src/misje/szachy.js';
 import { Gadanie, NASTROJ_ELO, zostaloTematow } from '../src/misje/gadanie.js';
 import { TEMATY, UWAGI, wszystkieGadki } from '../src/misje/gadka.js';
 import { OTWARCIA } from '../src/misje/otwarcia.js';
@@ -21,15 +21,17 @@ const graj = (p, ...r) => r.map(([a, b]) => p.ruch(a, b)).at(-1);
 
 // ---------- przeciwnik: ma grać na poziomie ELO, więc słabszy od gracza o 450 punktów lepszego i lepszy od dużo słabszego ----------
 let ziarno = 11, najdluzej = 0; const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647, N = Number(process.argv[2]) || 8;
-for (const [elo, warunek] of [[ELO + 450, (p) => p > 0.5], [ELO - 375, (p) => p < 0.5]]) {
+for (const [elo, warunek] of [[ELO + 450, (p) => p > 0.5], [100, (p) => p < 0.5]]) {
   let punkty = 0, ruchow = 0; for (let g = 0; g < N; g++) {
     const p = new Partia(); while (!p.wynik() && p.ruchy.length < 160) { const bot = p.kolej === 'b', t = performance.now(), m = ruchBota(p.fen, los, bot ? ELO : elo); if (bot) najdluzej = Math.max(najdluzej, performance.now() - t); if (!p.ruch(m.from, m.to, m.promotion)) { ok('ruch zgodny z zasadami', false, `${JSON.stringify(m)} ${p.fen}`); break; } if (p.kolej === 'w' && p.maDosc()) p.poddaj('b'); }
     const k = p.wynik()?.kto; punkty += k === 'w' ? 1 : k === 'b' ? 0 : p.wynik() ? 0.5 : p.saldo() > 4 ? 1 : p.saldo() < -4 ? 0 : 0.5; ruchow += p.ruchy.length / 2;
   }
   ok(`gracz o sile ${elo} zdobywa ${warunek(1) ? 'więcej' : 'mniej'} niż połowę punktów`, warunek(punkty / N), `${punkty} z ${N}, średnio ${(ruchow / N).toFixed(0)} ruchów`);
 }
-ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(0)} ms`); ok('większe elo to większa uwaga', sila(400).uwaga < sila(700).uwaga && sila(700).uwaga < sila(1200).uwaga && sila(9999).uwaga === 1); ok('po piwie gra słabiej, a nastrój przesuwa siłę o 100', ELO_PO_PIWIE === 500 && NASTROJ_ELO === 100 && sila(ELO_PO_PIWIE - 100).szum > sila(ELO_PO_PIWIE).szum && sila(ELO_PO_PIWIE).uwaga < sila(ELO).uwaga);
+ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(0)} ms`); ok('większe elo to większa uwaga', sila(400).uwaga < sila(700).uwaga && sila(700).uwaga < sila(1200).uwaga && sila(9999).uwaga === 1); ok('po piwie gra słabiej, a nastrój przesuwa siłę o 100', ELO_PO_PIWIE < ELO && NASTROJ_ELO === 100 && sila(100).szum > sila(ELO_PO_PIWIE).szum && sila(ELO_PO_PIWIE).uwaga < sila(ELO).uwaga);
 { const p = new Partia(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Qe2', 'Bc5', 'Qd3', 'O-O', 'Qxd7']), m = mysli(p.fen, 1300, los); ok('ocena mówi, że oddany hetman to błąd', m.ocena > 600 && m.po > 600, `${m.ocena}, po ruchu ${m.po}`); }
+
+ok('po każdej przegranej jest trochę łatwiej, ale nie bez końca', silaPo(ELO, 1) < ELO && silaPo(ELO, 2) < silaPo(ELO, 1) && silaPo(ELO, 9) === silaPo(ELO, 3) && silaPo(ELO_PO_PIWIE, 3) === ELO_MIN);
 
 // ---------- gadanie w trakcie partii ----------
 const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = new Gadanie({ los, mow: (q) => { mowil.push(q); return 1.1 + q.tekst.length / 15.5; }, zmiana: (n) => nastroje.push(n), pokaz: (l) => { G.lista = l; }, ...o }); for (let t = 0; t < (o.czas ?? 480); t += 0.1) { G.krok(0.1, G.lista ? G.lista.findIndex((q) => q.skutek === odpowiedz) + 1 : 0); o.co?.(G, t); } return { G, mowil, nastroje }; };
@@ -42,7 +44,7 @@ const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = ne
   ok('mówi o błędzie dopiero, gdy ktoś go zauważył', co([0, 0], [500, 480]) === 'bladO' && co([0, 0], [500, 60]) === undefined && co([20, -400], [-420, -420]) === 'bladT' && co([20, -400], [0, 0]) === 'przegapil' && co([20, -400]) === undefined && co([0, 0], [40, 20]) === undefined); }
 { const l = Object.values(TEMATY).flat(); ok('każdy temat ma trzy odpowiedzi: podpuszczenie, zaczepkę i spokojną', l.every((q) => q.odp.map((o) => o.skutek).join() === 'podpusc,wkurz,spokoj' && q.odp.every((o) => o.dalej?.kto === 'T' && o.tekst.length <= 60)), `${l.length} tematów, ${wszystkieGadki().length} kwestii`); }
 { const p = new Partia(['e4']), r = new Set(); for (let i = 0; i < 40; i++) r.add(zKsiazki(p.fen, los)?.to); ok('na e4 odpowiada różnie i jak ludzie', r.size >= 2 && !r.has(undefined), [...r].join(' ')); ok('spis otwarć', Object.keys(OTWARCIA).length > 100, `${Object.keys(OTWARCIA).length} pozycji`); }
-{ const p = new Partia(['f3', 'e5', 'g4']); let mat = 0; for (let i = 0; i < 20; i++) { const m = ruchBota(p.fen, los); if (m.from === 'd8' && m.to === 'h4') mat++; } ok('widzi mata w jednym', mat >= 15, `${mat} z 20`); }
+{ const p = new Partia(['f3', 'e5', 'g4']), ile = (elo) => { let mat = 0; for (let i = 0; i < 20; i++) { const m = ruchBota(p.fen, los, elo); if (m.from === 'd8' && m.to === 'h4') mat++; } return mat; }, dobry = ile(1340), nasz = ile(ELO), pijany = ile(ELO_MIN); ok('mocny zawsze widzi mata w jednym, a nasz czasem go przeocza', dobry === 20 && nasz > 5 && pijany < 18, `${dobry}, ${nasz} i ${pijany} z 20`); }
 ok('chess.js: liczba pozycji po trzech posunięciach (8902)', new Chess().perft(3) === 8902);
 
 // ---------- czat na streamie ----------

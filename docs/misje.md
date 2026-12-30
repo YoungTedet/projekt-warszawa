@@ -23,7 +23,7 @@ Na najlepszym murku przy iglicy (obelisk od strony placu przed Pałacem) siedzi 
 Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachista` w adresie albo menu, zakładka Miasto, „Misja: szachista z iglicy”.
 
 - Gracz ma białe, trzy cofnięcia ruchu i może przerwać partię: wraca do niej z tą samą pozycją (`localStorage`, klucz `warszawa.misje`).
-- Po przegranej albo remisie jest rewanż, a po przegranej Jonasz woła, że ma pomysł: cztery piwa, dwa dla szachisty i dwa dla Oskara. Po piwie Tentacion X gra na `ELO_PO_PIWIE` (500), aż do wygranej Oskara. Oskar pyta go o wiek, a on ma 22 lata.
+- Po przegranej albo remisie jest rewanż, a po przegranej Jonasz woła, że ma pomysł: cztery piwa, dwa dla szachisty i dwa dla Oskara. Po piwie Tentacion X gra na `ELO_PO_PIWIE` (150), aż do wygranej Oskara. Oskar pyta go o wiek, a on ma 22 lata.
 - Gdy Oskar pije, cały obraz robi obrót (`kreci()`), a do końca partii lekko się kołysze. Systemowe ograniczenie ruchu to wyłącza.
 - W trakcie partii Tentacion X cały czas gada, zależnie od przebiegu gry. Oskar odpowiada bez przerywania: LB, RB, RT na padzie, 1, 2, 3 na klawiaturze albo klik. Dwa podpuszczenia i gra od ręki (elo −100), dwie zaczepki i się skupia (elo +100), spokojna odpowiedź cofa o krok. Liczą się też odpowiedzi sprzed partii. Po wygranej można grać na ławce dla zabawy.
 - Tentacion X to parodia szachowego streamera (pomysł Tadeusza z 29.12.2026): mówi do czatu, a każdą wpadkę tłumaczy planem. Wymyślona postać: w grze jest tylko ksywa, bez nazwiska, twarzy, logo i cytatów prawdziwej osoby.
@@ -31,7 +31,9 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 - Po piwie Oskar może oszukać, najwyżej dwa razy na partię: LT albo Q odwraca uwagę przeciwnika (trzy sposoby, każdy raz, 8–10 s), a wtedy zamienia się miejscami dwie swoje figury stojące obok siebie. Nie da się zamienić króla, postawić piona na skraju ani zostawić kogoś w szachu. Czat donosi, więc przez dwa pytania trzeba go zagadać (9 s na odpowiedź; brak odpowiedzi liczy się jak zła). Jak nie zapomni, po następnym ruchu Oskara odwraca jego uwagę i zamienia dwie jego figury, jedną z trzech najbardziej bolesnych zamian, ale nigdy tak, żeby od razu dać mata.
 - Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
-- Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Tadeusz wybrał 700.
+- Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Od 30.12.2026 wynosi 300 (700 było dla Tadeusza za trudne) i spada o 75 po każdej przegranej, najwyżej trzy razy (`silaPo`). Przeocza też maty w jednym ruchu i szybciej się poddaje.
+- Gdy da się oszukać, u góry świeci karta „Możesz podmienić figury” z klawiszem (`ekran.okazja`). Gdy on nie patrzy, figury do zamiany są podświetlone, a miasto i on zwalniają do `WOLNO` (0,3), więc na wybór jest ok. pół minuty. Zwalnia pole `tempo` w `Scena`; kamera, ręka i wybieranie Oskara idą normalnie.
+- Czarne figury mają barwę ciemnego orzecha i jaśniejszy skraj (`HEBAN`, `SKRAJ` w `plansza.js`), bo lakier z modelu zlewał się w czarną plamę.
 - **Głosy** (wybór Tadeusza z 29.12.2026, ElevenLabs, eleven_v4): Tentacion X to Dawid, Jonasz Jakub, Oskar Wiktor. Nagrane jest 75 kwestii sprzed partii i po niej (`glosy/szachista/`, spis w `src/misje/nagrania.js`). Rozmowy w trakcie partii, po piwie i przy zamianie figur (`gadka.js`) idą na napisach do odnowienia kredytów 25.01.2027. Nazwa pliku to skrót treści: po zmianie tekstu uruchom `node scripts/szachista-nagrania.mjs` i nagraj to, co wypisze `npm run test:szachy`. Każda misja na `Scena` dostaje głos, gdy ustawi `this.nagr` (`Kwestie`).
 
 ### Kod
@@ -60,6 +62,8 @@ W trakcie sceny `controls.scena` dostaje klawisze i mysz, a `main.js` nie rusza 
 ### Siła przeciwnika
 
 Silnik ocenia każdy ruch osobno (najlepsza odpowiedź i wszystkie wymiany), a `jakCzlowiek()` gubi część tego, co widać: `uwaga` to udział zauważonych zagrożeń, `szum` to niepewność oceny. Sam silnik z opcją `analysis` podaje dokładną ocenę tylko najlepszego ruchu, dlatego liczymy wprost przez `negamax`. Pierwsze ruchy pochodzą ze spisu `otwarcia.js` (co grają ludzie o rankingu 1000–1400 na Lichess).
+
+Poniżej 325 punkty w `SILA` są dobrane, nie zmierzone. Próba z 30.12.2026 (11 partii bota z botem): gracz o sile 325 zdobywa z nim ok. 70% punktów, a o sile 500 ok. 80%.
 
 Pomiar z 28.12.2026: mecze po 60 partii z Maia3 5M, modelem, który gra jak człowiek o podanym rankingu Lichess. Sam model sprawdziliśmy na 7 tysiącach pozycji z prawdziwych partii: jego błędy zgadzają się z błędami ludzi o tym rankingu.
 

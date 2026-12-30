@@ -17,11 +17,18 @@ function geometrie(b) {
   }
   return G;
 }
+// Czarne figury: lakier z modelu był tak ciemny, że z figur zostawała czarna plama. Dostają barwę ciemnego orzecha (HEBAN, liniowo) i jaśniejszy skraj sylwetki (SKRAJ), liczony z padającego światła, więc nocą nie świeci.
+export const HEBAN = [0.095, 0.056, 0.034], SKRAJ = 0.17;
+function heban(sh) {
+  const f = (v) => v.toFixed(4), w = (co, na) => { if (!sh.fragmentShader.includes(co)) console.warn('Czarne figury: brak', co); sh.fragmentShader = sh.fragmentShader.replace(co, na); };
+  w('#include <map_fragment>', `#include <map_fragment>\n  diffuseColor.rgb = vec3(${HEBAN.map(f)}) + diffuseColor.rgb * 1.2;`);
+  w('#include <opaque_fragment>', `float skraj_ = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.6);\n  outgoingLight += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / diffuseColor.rgb * vec3(1., .9, .78) * skraj_ * ${f(SKRAJ)};\n  #include <opaque_fragment>`);
+}
 async function obraz(nazwa, kolor) { const t = await new THREE.TextureLoader().loadAsync(`${base}${nazwa}.webp`); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (kolor) t.colorSpace = THREE.SRGBColorSpace; return t; }
 export async function wczytajSzachy() {
   const [b, ...T] = await Promise.all([fetch(`${base}szachy.dat`).then((r) => { if (!r.ok) throw new Error(`szachy.dat: ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), ...['biale', 'czarne', 'plansza'].flatMap((n) => [obraz(`szachy-${n}`, true), obraz(`szachy-${n}-n`, false)])]);
   const mat = (i, shininess, s) => new THREE.MeshPhongMaterial({ map: T[i * 2], normalMap: T[i * 2 + 1], shininess, specular: new THREE.Color(s, s, s) });
-  const ciemne = mat(1, 44, 0.2); ciemne.color.setScalar(2.6); // czarny lakier z modelu znikał na ciemnych polach
+  const ciemne = mat(1, 40, 0.1); ciemne.onBeforeCompile = heban; ciemne.customProgramCacheKey = () => 'heban';
   return { G: geometrie(b), M: { w: mat(0, 46, 0.09), b: ciemne, plansza: mat(2, 30, 0.06) } };
 }
 

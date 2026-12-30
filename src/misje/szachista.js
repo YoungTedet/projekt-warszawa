@@ -19,7 +19,7 @@ import { NAJWIECEJ, NAMYSL, SPOSOBY, Wymowka } from './oszustwo.js';
 import * as SZ from './oszustwo.js';
 import { Czat } from './czat.js';
 import { Stream } from './stream.js';
-import { Partia, COFNIEC, ELO, ELO_PO_PIWIE, NAZWA, mysli } from './szachy.js';
+import { Partia, COFNIEC, ELO, ELO_PO_PIWIE, NAZWA, mysli, silaPo } from './szachy.js';
 import { Plansza, wczytajSzachy } from './plansza.js';
 import { PLANSZA, ON, MY, STOI, KOLEGA, START, LAWKA, BRYLA, TELEFON, WYS, KAT_W, punkt, zajety } from './miejsce.js';
 import * as K from './kwestie.js';
@@ -28,6 +28,7 @@ const BLISKO = 3, WCZYTAJ = 75, FIGURY = 26, WIDAC = 110, EJ_CO = 14, KOL = 'abc
 const NAD_PLANSZA = { day: 1.08, golden: 1.6, night: 1.35 }; // ekspozycja w trakcie partii
 const NASTROJ = { szybko: 'Podpuszczony: gra od ręki', zly: 'Wkurzony: gra uważniej' }, SPOKOJNIEJ = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DOPELNIACZ = { p: 'piona', n: 'skoczka', b: 'gońca', r: 'wieżę', q: 'hetmana' };
+const WOLNO = 0.3; // tempo świata, gdy Tentacion X nie patrzy, a Oskar podmienia figury
 const NOWA = { stan: 'nowa', kolega: false, ruchy: null, cofniete: 0, przegral: false, piwo: null, oszust: null }; // oszust: oszustwa w trwającej partii { ile, uzyte, pytania, odwet };  przegral: po porażce Jonasz ma pomysł; piwo: null, 'mam' (niesie je Oskar) albo 'wypite'
 const wPunkcie = ({ u, w }, y) => { const [x, z] = punkt(u, w); return [x, y, z]; };
 
@@ -98,7 +99,7 @@ export class Szachista extends Scena {
     this.naCzacie = true; this.czat.zdarz('gosc'); this.czat.tlo('gosc');    const c = Math.cos(LAWKA.a), s = Math.sin(LAWKA.a), [dx, dz] = this.wolna ? [LAWKA.x + c * 1.6 + s * 1.3, LAWKA.z + s * 1.6 - c * 1.3] : punkt(STOI.u + 0.25, STOI.w - 1.3); return this.zacznij(this.scenariusz(), { z: this.on, stoi: this.wolna ? [LAWKA.x + c * 1.25 + s * 0.5, LAWKA.z + s * 1.25 - c * 0.5] : punkt(STOI.u, STOI.w), deska: { x: dx, z: dz, dir: -KAT_W - Math.PI / 2 + 0.25 } });
   }
   poRozmowie() { return this.gdzie; } // po każdej rozmowie Oskar patrzy w stronę szachisty
-  poScenie() { this.nagr.cicho(); this.on.nagranie = this.ja.nagranie = this.jonasz.kto.nagranie = null; this.naCzacie = false; this.czat.tlo('zwykle'); this.ekranik(); this.plansza.pokaz({}); this.scenaGry = false; this.on.siega = 0; this.on.cel = null; this.on.puszka = this.ja.puszka = null; this.on.pije = 0; this.pija.clear(); this.puszki(); }
+  poScenie() { this.ekran.okazja(null); this.ekran.wolno(false); this.nagr.cicho(); this.on.nagranie = this.ja.nagranie = this.jonasz.kto.nagranie = null; this.naCzacie = false; this.czat.tlo('zwykle'); this.ekranik(); this.plansza.pokaz({}); this.scenaGry = false; this.on.siega = 0; this.on.cel = null; this.on.puszka = this.ja.puszka = null; this.on.pije = 0; this.pija.clear(); this.puszki(); }
 
   // ---------- klatka sceny ----------
   ruch(dt) { if (this.naCzacie && this.ekran.czatEl.hidden) this.ekran.czat(this.czat); this.streamuj(dt); this.gadaj(dt); for (const l of this.pija) if (l.next(dt).done) this.pija.delete(l); this.on.krok(dt); this.on.naScene(this.grupa); this.jonasz.krok(dt); this.plansza.krok(dt); this.root.visible = true; }
@@ -108,7 +109,7 @@ export class Szachista extends Scena {
     const S = (this.swiat ??= { sila: 0, obrot: 1, pil: 0 }), stale = this.zapis.piwo === 'wypite' && !this.wolna ? 0.22 : 0, pije = this.ja.pije ? 1 : 0; if (pije && !S.pil) { S.obrot = 0; S.sila = 1; } S.pil = pije; S.obrot = Math.min(1, S.obrot + dt / 3.6); if (S.obrot >= 1) S.sila += (stale - S.sila) * (1 - Math.exp(-dt / 5)); q.przechyl = 0; if (S.sila < 0.004 || SPOKOJNIEJ) return q;
     const t = this.ja.t, s = S.sila, k = S.obrot; q.przechyl = k * k * (3 - 2 * k) * Math.PI * 2 + s * (0.17 * Math.sin(t * 0.8) + 0.06 * Math.sin(t * 1.9)); return { ...q, p: [q.p[0] + s * 0.035 * Math.sin(t * 0.9), q.p[1] + s * 0.02 * Math.sin(t * 1.3), q.p[2] + s * 0.035 * Math.cos(t * 0.7)], c: [q.c[0] + s * 0.07 * Math.sin(t * 1.1), q.c[1] + s * 0.05 * Math.cos(t * 0.8), q.c[2] + s * 0.07 * Math.cos(t * 1.1)], fov: q.fov + s * 5 * Math.sin(t * 1.5) };
   }
-  get elo() { return (this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO) + (this.gada?.elo ?? 0); }
+  get elo() { return silaPo(this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO, this.zapis.przegrane ?? 0) + (this.gada?.elo ?? 0); }
   // To, co Oskar mówi przed partią, też działa: jedno podpuszczenie albo jedna zaczepka już się liczy.
   skutek(s) { this.skala = s === 'podpusc' ? 1 : s === 'wkurz' ? -1 : 0; }
   swiatlo() { return this.scenaGry && this.kadr === 'gra' ? NAD_PLANSZA[this.g.sky.current.id] ?? 1 : super.swiatlo(); } // jak oko, które przyzwyczaja się do cienia: czarne figury mają być czytelne
@@ -182,7 +183,7 @@ export class Szachista extends Scena {
 
   // ---------- partia ----------
   *partia(p) {
-    this.p = p; if (!p.ruchy.length || !this.zapis.oszust) this.zapisz({ oszust: { ile: 0, uzyte: [], pytania: [], odwet: false } }); const siedzi = this.siedzi; this.siedzi = false; if (!siedzi) yield* this.siada(); this.puszki(); const P = this.plansza, E = this.ekran; this.szczegoly(0); P.ustaw(p.figury(), p.zbite()); this.ujecie('gra'); this.poPartii = false; E.tryb('gra'); this.kursor ??= 'e2'; this.wybrane = null; this.ostatni = []; this.ileRuchow = 0; this.odswiez(); this.gra.on = 1; if (!siedzi) { this.gra.lift = 1.6; yield* this.mrok(0, 0.5); } this.czat.zdarz('start'); this.zacznijGadac(); // siada i najpierw widzi jego
+    this.p = p; if (!p.ruchy.length || !this.zapis.oszust) this.zapisz({ oszust: { ile: 0, uzyte: [], pytania: [], odwet: false } }); const siedzi = this.siedzi; this.siedzi = false; if (!siedzi) yield* this.siada(); this.puszki(); const P = this.plansza, E = this.ekran; this.szczegoly(0); P.ustaw(p.figury(), p.zbite()); this.ujecie('gra'); this.poPartii = false; E.tryb('gra'); this.kursor ??= 'e2'; this.wybrane = null; this.ostatni = []; this.ileRuchow = this.okazjaBylo = 0; this.odswiez(); this.gra.on = 1; if (!siedzi) { this.gra.lift = 1.6; yield* this.mrok(0, 0.5); } this.czat.zdarz('start'); this.zacznijGadac(); // siada i najpierw widzi jego
     let w; while (!(w = p.wynik())) {
       if (p.kolej === 'w') { const co = yield* this.mojRuch(p); if (co === 'wyjdz') { this.przestan(); this.czat.zdarz('pa'); this.zapisz({ ruchy: this.wolna ? null : p.ruchy, cofniete: p.cofniete }); E.stan(null); E.zbite(null); E.klawisze(null); return null; } if (co === 'poddaj') p.poddaj('w'); }
       else { if (this.oszust.odwet && !p.szach()) { yield* this.odwet(p); } yield* this.jegoRuch(p); if (p.maDosc()) p.poddaj('b'); }
@@ -198,18 +199,19 @@ export class Szachista extends Scena {
     const l = u === 'pad' ? [['lewa gałka', 'wybór pola'], [n(B.A), this.wybrane ? 'połóż figurę' : 'weź figurę'], [n(B.B), this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && [n(B.X), cof], this.wolnoOszukac(p) && [n(B.LT), 'odwróć jego uwagę'], [n(B.Y), wid], ['prawa gałka', 'rozejrzyj się']] : [u === 'mysz' ? ['mysz', 'kliknij figurę, potem pole'] : ['strzałki', 'wybór pola'], u === 'mysz' ? null : ['Enter', this.wybrane ? 'połóż figurę' : 'weź figurę'], ['Esc', this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && ['Z', cof], this.wolnoOszukac(p) && ['Q', 'odwróć jego uwagę'], ['C', wid], u === 'mysz' && ['krawędź ekranu', 'rozejrzyj się']]; this.ekran.klawisze(l.filter(Boolean));
   }
   *mojRuch(p) {
-    const P = this.plansza, E = this.ekran; this.gra.on = 1; let stoi = 0; this.on.siega = 0; this.odswiez();
+    const P = this.plansza, E = this.ekran; this.gra.on = 1; let stoi = 0; this.on.siega = 0; this.odswiez(); this.okazja = this.maOkazje(p);
     for (;;) {
       const szach = p.szach(); E.stan(szach ? 'Szach! Broń króla' : 'Twój ruch', szach ? 'szach' : ''); this.napisy(p); this.ja.wzrok = P.punkt(this.kursor, 0); if (!this.pija.size) this.on.wzrok = this.on.mowi && K.doCzatu(this.napis?.tekst ?? '') ? this.naCo.telefon : this.on.mowi || this.odp || (stoi > 9 && stoi % 11 < 3) ? this.ja.oczy() : P.punkt(this.kursor, 0); const bylo = this.urzadzenie; stoi += yield; const w = this.we; let pole = null, zmiana = bylo !== this.urzadzenie;
+      E.okazja(this.okazja && !this.wybrane ? { tytul: 'Możesz podmienić figury', opis: 'Odwróć jego uwagę i zamień dwie swoje, które stoją obok siebie', klawisz: this.urzadzenie === 'pad' ? nameOf(this.g.controls.pad.kind, B.LT) : 'Q', mala: this.okazjaBylo > 6 } : null); if (this.okazja && !this.wybrane) this.okazjaBylo += this.dt;
       if (stoi > (this.ponaglil ?? 22)) { this.ponaglil = stoi + 45; this.gada?.zdarz('dlugo'); }
       if (w.y) this.gra.widok = 1 - this.gra.widok; if (w.dx || w.dy || w.a || (this.urzadzenie === 'mysz' && this.pod)) this.gra.on = 0; // zaczyna wybierać: nachyla się i zostaje tak do końca ruchu
       const cel = this.celuj(); pole = cel.pole; zmiana ||= cel.zmiana;
-      if (w.lt && this.wolnoOszukac(p)) { this.wybrane = null; yield* this.oszukaj(p); stoi = 0; zmiana = true; pole = null; }
-      if (w.x && p.cofnij()) { this.wybrane = null; this.ostatni = []; P.ustaw(p.figury(), p.zbite()); this.zapisz({ ruchy: this.wolna ? null : p.ruchy, cofniete: p.cofniete }); if (this.gada) { this.gada.poprzednio = null; this.gada.zdarz('cofa'); } zmiana = true; }
-      if (w.b) { if (this.wybrane) { this.wybrane = null; zmiana = true; } else { this.wybrane = null; this.odswiez(); E.klawisze(null); const k = yield* this.wybor(this.wolna ? ['Graj dalej', 'Zakończ'] : ['Graj dalej', 'Wstań i dokończ później', 'Poddaj partię'], 0); if (k === 1) return 'wyjdz'; if (k === 2) return 'poddaj'; zmiana = true; } }
+      if (w.lt && this.wolnoOszukac(p)) { this.wybrane = null; E.okazja(null); yield* this.oszukaj(p); this.okazja = this.maOkazje(p); stoi = 0; zmiana = true; pole = null; }
+      if (w.x && p.cofnij()) { this.wybrane = null; this.ostatni = []; P.ustaw(p.figury(), p.zbite()); this.okazja = this.maOkazje(p); this.zapisz({ ruchy: this.wolna ? null : p.ruchy, cofniete: p.cofniete }); if (this.gada) { this.gada.poprzednio = null; this.gada.zdarz('cofa'); } zmiana = true; }
+      if (w.b) { if (this.wybrane) { this.wybrane = null; zmiana = true; } else { this.wybrane = null; this.odswiez(); E.klawisze(null); E.okazja(null); const k = yield* this.wybor(this.wolna ? ['Graj dalej', 'Zakończ'] : ['Graj dalej', 'Wstań i dokończ później', 'Poddaj partię'], 0); if (k === 1) return 'wyjdz'; if (k === 2) return 'poddaj'; zmiana = true; } }
       if (pole) {
         const f = pole === 'nic' ? null : p.figura(pole); zmiana = true;
-        if (this.wybrane && p.dokad(this.wybrane).some((q) => q.to === pole)) { const r = p.ruch(this.wybrane, pole); this.wybrane = null; this.ponaglil = undefined; yield* this.kladzie(this.ja, r, 0.42); this.gra.on = 1; this.poRuchu(r); return 'ruch'; }
+        if (this.wybrane && p.dokad(this.wybrane).some((q) => q.to === pole)) { const r = p.ruch(this.wybrane, pole); this.wybrane = null; this.ponaglil = undefined; E.okazja(null); yield* this.kladzie(this.ja, r, 0.42); this.gra.on = 1; this.poRuchu(r); return 'ruch'; }
         this.wybrane = f?.color === 'w' && pole !== this.wybrane ? pole : null; if (this.wybrane) { this.stuknij(); if (!p.dokad(pole).length) { this.wybrane = null; E.stan('Ta figura nie ma ruchu', 'szach'); this.odswiez(); yield* this.czekaj(0.7); } }
       }
       if (zmiana) this.odswiez();
@@ -223,6 +225,7 @@ export class Szachista extends Scena {
   // ---------- oszukiwanie po piwie (oszustwo.js) ----------
   get oszust() { return this.zapis.oszust; }
   wolnoOszukac(p) { const o = this.oszust; return !!this.gada?.piwo && !!o && o.ile < NAJWIECEJ && o.uzyte.length < SPOSOBY.length && p.ruchy.length > 1 && !this.pija.size; }
+  maOkazje(p) { return this.wolnoOszukac(p) && p.wszystkieZamiany().length > 0; } // zapowiedź na ekranie pokazuje się tylko wtedy, gdy jest co zamienić
   *oszukaj(p) {
     const E = this.ekran, P = this.plansza, o = this.oszust, l = SPOSOBY.filter((s, i) => !o.uzyte.includes(i)); E.klawisze(null); if (!p.wszystkieZamiany().length) { E.stan('Nie ma czego zamienić', 'szach'); yield* this.czekaj(0.9); return; }
     const s = l[yield* this.wybor([...l.map((q) => q.nazwa), 'Jednak nie'])]; if (!s) return; this.cisza = true; this.zapisz({ oszust: { ...o, uzyte: [...o.uzyte, SPOSOBY.indexOf(s)] } }); this.gra.on = 1; yield* this.kwestia(s.mowi);
@@ -230,15 +233,19 @@ export class Szachista extends Scena {
     if (!zamiana) { this.gra.on = 1; yield* this.kwestia(SZ.NIC); this.cisza = false; return; }
     this.zapisz({ ruchy: this.wolna ? null : p.ruchy, oszust: { ...this.oszust, ile: this.oszust.ile + 1 } }); this.ostatni = []; this.ekranik(); if (this.gada) this.gada.poprzednio = null; this.czat.zdarz('oszustwo'); E.stan('Czat to widział!', 'szach'); this.gra.on = 2; yield* this.czekaj(2.2); yield* this.zagadaj2(); this.cisza = false;
   }
-  // Dopóki on nie patrzy, gracz wskazuje dwie sąsiednie figury. Oddaje true, gdy zdążył.
+  // Dopóki on nie patrzy, gracz wskazuje dwie sąsiednie figury. Oddaje true, gdy zdążył. Czas zwalnia do WOLNO (życzenie Tadeusza z 30.12.2026), więc 9 s jego nieuwagi to pół minuty na wybór; pasek na karcie pokazuje, ile zostało.
   *podmien(p, s) {
-    const E = this.ekran, P = this.plansza, u = this.urzadzenie, k = this.g.controls.pad.kind, tak = u === 'pad' ? nameOf(k, B.A) : u === 'mysz' ? 'klik' : 'Enter'; this.wybrane = null; let pary = [], zmiana = true;
+    const E = this.ekran, P = this.plansza, S = this.g.sound, k = this.g.controls.pad.kind, l = p.wszystkieZamiany().flat(), wolne = [...new Set(l)]; this.wybrane = null; let pary = [], zmiana = true, u = null; if (!wolne.includes(this.kursor)) this.kursor = wolne[0];
+    E.stan(null); E.wolno(true); this.gra.on = 0; const cicho = !this.sciszone; if (cicho) { this.sciszone = true; S.mixer.scena(true); } if (S.ctx) S.hit(70, 0.9, 0.7, 2, 'lowpass', { to: S.bus.deska }); this.g.controls.pad.rumble(0.6, 0.2, 220);
+    const koniec = () => { this.tempo = 1; E.okazja(null); E.wolno(false); if (cicho) this.glosniej(); };
     for (let t = s.czas; t > 0; ) {
-      E.stan(`Nie patrzy jeszcze ${Math.ceil(t)} s. ${this.wybrane ? 'Wskaż figurę obok' : 'Wskaż figurę do zamiany'}`, 'szach'); if (t < s.czas - czasKwestii(s.on.tekst)) { this.on.mowi = 0; E.mowa(null); } this.on.wzrok = this.naCo[s.patrzy]; this.ja.wzrok = P.punkt(this.kursor, 0);
-      if (zmiana) { E.klawisze([[tak, this.wybrane ? 'zamień' : 'wybierz figurę']]); P.pokaz({ wybrane: this.wybrane, bicie: pary, kursor: u === 'mysz' ? this.pod : this.kursor }); } t -= yield; const c = this.celuj(); zmiana = c.zmiana; if (!c.pole) continue; zmiana = true;
-      if (this.wybrane && pary.includes(c.pole)) { E.klawisze(null); E.stan('Zamieniasz…', 'szach'); yield* this.zamieniaReka(this.ja, p.zamien(this.wybrane, c.pole)); return true; }
+      E.okazja({ tytul: 'Nie patrzy! Podmień figury', opis: this.wybrane ? `${NAZWA[p.figura(this.wybrane).type]}: wskaż figurę obok, z którą ma się zamienić` : 'Wskaż jedną z podświetlonych figur', czas: t / s.czas }); if (t < s.czas - czasKwestii(s.on.tekst)) { this.on.mowi = 0; E.mowa(null); } this.on.wzrok = this.naCo[s.patrzy]; this.ja.wzrok = P.punkt(this.kursor, 0);
+      if (u !== this.urzadzenie) { u = this.urzadzenie; zmiana = true; }
+      if (zmiana) { E.klawisze([[u === 'pad' ? nameOf(k, B.A) : u === 'mysz' ? 'klik' : 'Enter', this.wybrane ? 'zamień' : 'wybierz figurę']]); P.pokaz({ ostatni: this.wybrane ? [] : wolne, wybrane: this.wybrane, bicie: pary, kursor: u === 'mysz' ? this.pod : this.kursor }); }
+      const dt = yield; this.tempo += (WOLNO - this.tempo) * (1 - Math.exp(-dt * 6)); t -= dt * this.tempo; const c = this.celuj(); zmiana = c.zmiana; if (!c.pole) continue; zmiana = true;
+      if (this.wybrane && pary.includes(c.pole)) { const z = p.zamien(this.wybrane, c.pole); koniec(); E.klawisze(null); E.stan(`Zamieniasz: ${NAZWA[z.typy[0]]} i ${NAZWA[z.typy[1]]}`); yield* this.zamieniaReka(this.ja, z); return true; }
       this.wybrane = null; pary = c.pole === 'nic' ? [] : p.zamiany(c.pole); if (pary.length) { this.wybrane = c.pole; this.stuknij(); }
-    } return false;
+    } koniec(); return false;
   }
   *zamieniaReka(kto, z) { const P = this.plansza, m0 = P.pola.get(z.z); P.pokaz({}); kto.wraca = false; kto.cel = P.nadFigura(m0); kto.trzyma = true; while (kto.siega < 1) kto.siega = Math.min(1, kto.siega + (yield) * 6); const m = P.zamien(z.z, z.na, 0.45); while (P.trwa) { kto.cel = P.nadFigura(m); yield; } kto.trzyma = false; kto.wraca = true; this.g.controls.pad.rumble(0.3, 0.3, 60); }
   // Czat doniósł: on dopytuje, a gracz ma go zagadać, zanim minie czas.

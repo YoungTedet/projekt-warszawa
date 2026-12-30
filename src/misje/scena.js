@@ -19,6 +19,7 @@ export class Scena {
   zapisz(o = {}) { Object.assign(this.zapis, o); try { localStorage.setItem(KLUCZ, JSON.stringify({ ...czytaj(), [this.nazwa]: this.zapis })); } catch { /* tryb prywatny: misja działa do zamknięcia karty */ } }
   // Do nadpisania w misji.
   zOczuOskara(dt) { return this.oczyRozmowy(dt); } // widok w tej klatce: { p, c, fov, obrot }
+  tempo = 1; // poniżej 1 miasto i rozmówcy zwalniają, a Oskar, kamera i wybieranie zostają szybkie
   swiatlo() { return JASNIEJ[this.g.sky.current.id] ?? 1; }
   wTle() { return false; } // czy kwestia leci w tle, więc nie da się jej pominąć
   ruch() {} // ruch postaci i rzeczy w klatce sceny
@@ -45,14 +46,14 @@ export class Scena {
   // Deska niesiona w dłoni ląduje na chodniku.
   odloz(d) { const s = this.g.skate; if (!s.carry.on && !s.parked) return; const mial = s.carry.on; s.carry.stop(); if (mial && d) s.parked = s.skater.loose = { x: d.x, y: this.poziom, z: d.z, dir: d.dir ?? 0, yaw: 0, roll: 0, vx: 0, vy: 0, vz: 0, wy: 0, wr: 0, rest: true, fell: false }; if (s.parked) s.rider.park(s.parked, [0, 0], 1); s.ui.foot(null); }
   koniec() {
-    const g = this.g, c = g.camera, m = g.mover, T = this.z; this.scena = null; this.glosniej(); g.sky.jasniej = 1; g.controls.scena = null; this.ekran.otworz(false); T.mowi = 0; T.wzrok = null; const [X, Z] = this.poRozmowie?.() ?? [T.x, T.z]; g.controls.yaw = m.yaw = Math.atan2(-(X - m.x), -(Z - m.z)); g.controls.pitch = -0.12; g.body.outside = null; g.body.bare.mesh.position.set(0, 0, 0); g.body.reset(); this.widokCiala(true); if (c.near !== this.bliska) { c.near = this.bliska; c.updateProjectionMatrix(); } g.widok(c); this.poScenie();
+    this.tempo = 1; const g = this.g, c = g.camera, m = g.mover, T = this.z; this.scena = null; this.glosniej(); g.sky.jasniej = 1; g.controls.scena = null; this.ekran.otworz(false); T.mowi = 0; T.wzrok = null; const [X, Z] = this.poRozmowie?.() ?? [T.x, T.z]; g.controls.yaw = m.yaw = Math.atan2(-(X - m.x), -(Z - m.z)); g.controls.pitch = -0.12; g.body.outside = null; g.body.bare.mesh.position.set(0, 0, 0); g.body.reset(); this.widokCiala(true); if (c.near !== this.bliska) { c.near = this.bliska; c.updateProjectionMatrix(); } g.widok(c); this.poScenie();
   }
   widokCiala(zOczu) { if (this.zOczu === zOczu) return; this.zOczu = zOczu; const b = this.g.body; b.full.mesh.layers.set(zOczu ? 1 : 0); b.bare.mesh.visible = zOczu; }
 
   // ---------- klatka sceny ----------
   klatka(dt) {
     this.dt = dt; this.we = this.wejscie(dt); const r = this.scena.next(dt); if (r.done) { if (this.scena) this.koniec(); return; }
-    this.ruch(dt); this.ja.krok(dt); this.ja.naScene(this.g.body.root); this.kamera(dt); this.mysz.klik = this.mysz.puszczone = false;
+    this.ruch(dt * this.tempo); this.ja.krok(dt); this.ja.naScene(this.g.body.root); this.kamera(dt); this.mysz.klik = this.mysz.puszczone = false;
   }
   // Wejście klatki: dx/dy jeden krok (pole, pozycja listy), a/b/x/y/lt/menu naciśnięcia (lt na klawiaturze to Q), nr cyfra, odp numer odpowiedzi w trakcie gry (LB, RB, RT albo cyfra); do swobodnego ruchu lx/ly/rx/ry wychylenia, mx/my mysz przy złapanym kursorze, trzymaA, bieg.
   wejscie(dt) {
