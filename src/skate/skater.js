@@ -53,12 +53,13 @@ const SOFT = new Set(['Deska niezłapana', 'Złapana bokiem', 'Utrata balansu', 
 
 const rurkaZ = (g) => ({ zjazd: true, e: g.e, L: g.L, ux: g.ux, uz: g.uz, nx: -g.e.dol[0], nz: -g.e.dol[1] });
 
+const KONIEC = { noseslide: 'nose', tailslide: 'tail' };
 export class Skater {
   constructor(world, edges, onEvent = () => {}) {
     this.world = world; this.emit = onEvent;
     this.grid = new Map(); this.ends = new Map(); // krawędzie według końców, do przejścia ślizgu na następną
     for (const e of edges) this.krawedz(e);
-    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
+    this.score = 0; this.chce = null; /* 'noseslide' albo 'tailslide', gdy zadanie właśnie tego wymaga (S.K.A.T.E., linie): obrót w dobrą stronę wystarcza, bez ruchu prawą gałką */ this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
   }
   // Krawędzie dochodzą i znikają także w trakcie gry: przenoszone ławki (src/player/rzeczy.js).
@@ -478,7 +479,7 @@ export class Skater {
   }
   // Rodzaj wynika z ustawienia deski względem krawędzi: do 45° wzdłuż, powyżej w poprzek. Resztę kąta postać domyka już w ślizgu.
   startGrind(best) {
-    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(best.e.coping ? this.body : rel, PI)), kind = acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
+    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(best.e.coping ? this.body : rel, PI)), kind = acute < (this.lateF || this.lateB || KONIEC[this.chce] ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
     // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
     const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = Math.sign(cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw)) || 1;
     const front = right > 0 !== this.switched, half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half); if (half || this.flips.length) this.record(air, this.quality);
@@ -489,8 +490,8 @@ export class Skater {
     this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.12 + 0.2 * off + 0.16 * best.miss) * this.help.bal; this.balV = 0;
     Object.assign(this, { state: 'grind', grind: g, y: best.e.y + g.grade * best.t, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0, lock: null, near: null, turnT: 0, grindKey: 3 });
     // Bez ruchu prawą gałką koniec deski wynika z toru: na krawędź przed środkiem deski trafia ten koniec, który jest zwrócony w jej stronę.
-    const [nx, nz] = this.fwd(this.dir + g.bodyTo), tip = kind === 'slide' && !g.slappy && best.tip ? ((nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * right > 0 ? 'nose' : 'tail') : null;
-    this.setGrind(this.lateF ? 'nose' : this.lateB ? 'tail' : tip, true); g.side = side0; // deska zostaje tam, gdzie wylądowała, i dopiero w ślizgu płynnie dosuwa się do swojego miejsca
+    const [nx, nz] = this.fwd(this.dir + g.bodyTo), nad = kind === 'slide' && !g.slappy ? ((nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * right > 0 ? 'nose' : 'tail') : null, tip = best.tip ? nad : null;
+    this.setGrind(nad && nad === KONIEC[this.chce] ? nad : this.lateF ? 'nose' : this.lateB ? 'tail' : tip, true); g.side = side0; // deska zostaje tam, gdzie wylądowała, i dopiero w ślizgu płynnie dosuwa się do swojego miejsca
   }
   // Czy nad przeszkodą, `side` metrów od krawędzi, jest miejsce na jeźdźca do końca ślizgu (najwyżej 12 m).
   beyond(g, side) {
