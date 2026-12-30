@@ -181,7 +181,7 @@ export class SkateSession {
     const s = this.skater, f = s.flip && s.help.catch === 'self' ? FLIPS[s.flip.type] : null, span = 1.1, L = this.lab(), own = s.state === 'grind' ? s.bal : s.man ? s.man.bal : null;
     this.ui.meters({
       charge: s.charging ? Math.min(1, s.charge / span) : null, zone: [TUNE.chargeFull / span, gest ? 1 : (TUNE.chargeFull + TUNE.chargeHold) / span], chargeName: gest ? 'Pełny przysiad, wybij szybko' : 'Puść w polu',
-      flipT: f ? (() => { const t = (s.flip.ang / f.period) % 1; return t < 0.15 && s.flip.ang > f.period * 0.9 ? 1 : t; })() : null, flipZone: TUNE.catchOk / (Math.PI * 2), flipName: f ? (gest ? 'Pchnij, żeby złapać' : `Złap: ${{ kick: 'J', heel: 'K', shove: 'L', varial: 'U', tre: 'O' }[s.flip.type]}`) : '',
+      flipT: f ? (() => { const t = (s.flip.ang / f.period) % 1; return t < 0.15 && s.flip.ang > f.period * 0.9 ? 1 : t; })() : null, flipZone: (s.help.okno ?? TUNE.catchOk) / (Math.PI * 2), flipName: f ? (gest ? 'Pchnij, żeby złapać' : `Złap: ${{ kick: 'J', heel: 'K', shove: 'L', varial: 'U', tre: 'O' }[s.flip.type]}`) : '',
       balance: own, balanceKeys: s.man ? (gest ? (L.pad ? 'prawa gałka' : 'W S') : 'S W') : L.body,
     });
     const line = s.line.length ? s.line : s.tail?.line ?? [], now = s.flip ? [FLIPS[s.flip.type].name] : [], pts = s.line.length ? Math.round(s.points * s.combo * s.mult * s.help.points) : s.tail?.total ?? 0;

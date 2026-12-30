@@ -10,7 +10,7 @@ export const COPING = {
   exit: 0.95, last: 1.3, end: 0.4, // skręt przy zejściu z rurki na rampę (rad), tuż przed końcem większy, żeby deska nie spadła bokiem; tyle m przed jej końcem deska schodzi sama
 };
 // Hardcore zostaje bez wyręczania: sam domyka obrót i sam puszcza chwyt.
-const helps = (s) => s.help.fix > 20 * DEG;
+const helps = (s) => s.help.fix > 30 * DEG;
 
 // Rurka nad rampą, na której stoi deska: krawędź, jej osie i kierunek pod górę.
 export function rurka(s, g) {

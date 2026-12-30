@@ -39,11 +39,12 @@ export const TUNE = {
 };
 // Poziomy różnią się pomocą: łapaniem deski, przyciąganiem do krawędzi, balansem i prostowaniem przed lądowaniem. Fizyka jest ta sama, tylko hardcore wybija niżej.
 //  catch: kto łapie deskę; reach: z jakiej odległości stopy trafiają na krawędź; bal: jak szybko ucieka balans; land i fix: dopuszczalny błąd kąta i ile z niego postać sama domyka;
+//  okno: jak daleko od kółek w dół da się jeszcze złapać deskę (bez wpisu `TUNE.catchOk`);
 //  save: od jakiej części obrotu deski udaje się ją jeszcze zdeptać; floor: najsłabsze wybicie; push: siła odepchnięcia; points: mnożnik punktów; leap: pomoc przy skoku nad schodami [najdalej tyle m przed krawędzią, najsłabsze wybicie].
 export const LEVELS = {
   latwy: { name: 'Łatwy', catch: 'auto', reach: 0.4, near: 0.1, lift: 0.14, steep: 68 * DEG, pull: 45, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, studs: 0.93, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7, leap: [1.1, 0.75] },
   normalny: { name: 'Normalny', catch: 'auto', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, studs: 0.8, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] },
-  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, studs: 0.62, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5, leap: [0.45, 0.9] },
+  hardcore: { name: 'Hardcore', catch: 'self', okno: 82 * DEG, reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 0.9, land: 42 * DEG, fix: 24 * DEG, studs: 0.68, save: 2, floor: 0.12, pop: 0.905, push: 0.94, points: 1.5, leap: [0.6, 0.85] },
 };
 // Sterowanie proste (klawisze trików): deskę zawsze łapie się drugim naciśnięciem, chyba że poziom jest łatwy.
 export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 1, land: TUNE.landOk, fix: 42 * DEG, studs: 0.8, save: 2, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] };
@@ -354,9 +355,9 @@ export class Skater {
     if (!key || this.flip.lock > 0 || this.flip.ang < F.period * 0.55) return;
     // Drugie naciśnięcie = łapanie deski stopami. Liczy się, jak blisko kółka są ziemi.
     const err = nearest(this.flip.ang, F.period) * (PI * 2 / F.period), turns = Math.round(this.flip.ang / F.period);
-    if (Math.abs(err) > TUNE.catchOk) { this.miss = (err / (PI * 2)) * F.time; this.emit('missCatch', { early: err <= 0, off: Math.abs(this.miss) }); this.flip.bad = true; this.flip.lock = TUNE.catchLock; this.quality *= 0.7; return; }
+    const okno = this.help.okno ?? TUNE.catchOk; if (Math.abs(err) > okno) { this.miss = (err / (PI * 2)) * F.time; this.emit('missCatch', { early: err <= 0, off: Math.abs(this.miss) }); this.flip.bad = true; this.flip.lock = TUNE.catchLock; this.quality *= 0.7; return; }
     const perfect = Math.abs(err) < TUNE.catchPerfect;
-    this.quality *= perfect ? 1 : 1 - 0.45 * ((Math.abs(err) - TUNE.catchPerfect) / (TUNE.catchOk - TUNE.catchPerfect)); this.quality *= this.flip.q ?? 1;
+    this.quality *= perfect ? 1 : 1 - 0.45 * ((Math.abs(err) - TUNE.catchPerfect) / (okno - TUNE.catchPerfect)); this.quality *= this.flip.q ?? 1;
     this.flips.push({ type: this.flip.type, turns }); this.flip = null;
     this.emit('catch', { perfect });
   }
