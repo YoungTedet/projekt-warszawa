@@ -317,7 +317,19 @@ Gotowe rozwiązania: na GitHubie nie ma otwartej gry ani biblioteki do wspinania
 
 ## 11. Gra w S.K.A.T.E. (misja poboczna)
 
-Start: po wygranym wyścigu z brokułami (sekcja 9) albo `?misja=skejt`. Bolo pod wiatą na Zagrodzie prowadzi ranking i mówi, gdzie kto jeździ, a mecze gra się u skaterów, każdy na swoim spocie. Są dwa: **Dany** przy długim murku pod Pałacem i **Majka** przy schodach z rurką na budowie teatru (gra od rankingu 970). Kod: `src/misje/skejt/`, tablica: `src/ui/misja-skejt.js`, test: `npm run test:skejt` (części `zasady`, `mecze`, `fizyka`; `fizyka --wszystko` przejeżdża cały repertuar).
+Start: po wygranym wyścigu z brokułami (sekcja 9) albo `?misja=skejt`. Bolo pod wiatą na Zagrodzie prowadzi ranking i mówi, gdzie kto jeździ, a mecze gra się u skaterów, każdy na swoim spocie. Jest ich siedem, od najłatwiejszego:
+
+| Skater | Spot (`SPOTY`) | Gra od rankingu |
+|---|---|---|
+| Kulka | `rurka`: niska rurka na placu Centralnym | od razu |
+| Dany | `murek`: długi murek pod Pałacem | od razu |
+| Domino | `belka`: długa ława na Zagrodzie | 940 |
+| Gustaw | `granit`: murek na placu Grzybowskim | 970 |
+| Majka | `schody`: schody z rurką na budowie teatru | 970 |
+| Igła | `scena`: scena na placu Defilad | 1080 |
+| Pola | `porecz`: poręcz na schodach przy Złotych Tarasach | 1190 |
+
+ Kod: `src/misje/skejt/`, tablica: `src/ui/misja-skejt.js`, test: `npm run test:skejt` (części `zasady`, `mecze`, `fizyka`; `fizyka --wszystko` przejeżdża cały repertuar).
 
 Zasady: jeden ustawia trik albo linię do trzech trików, drugi musi to powtórzyć. Kto nie powtórzy, dostaje literę, a ustawiający ustawia dalej. Nieudane ustawienie oddaje kolejkę. Zadanie musi użyć przeszkody ze spotu (ślizg po murku, ślizg po rurce albo trik przez całe schody); sam trik na płaskim się nie liczy, ale można go dorzucić do linii. Każde zadanie można ustawić raz na mecz. Przy ostatniej literze są dwie próby. S.K.A. ma trzy litery i waży w rankingu połowę. Zejście z deski na 8 s to walkower.
 
@@ -325,19 +337,21 @@ Zasady: jeden ustawia trik albo linię do trzech trików, drugi musi to powtórz
 |---|---|
 | `zasady.js` | `Mecz`: litery, kolejki, powtórki; `reka()` |
 | `triki.js` | trik, ślizg, skok przez schody i linia; zapis kluczem (`kick>nosegrind>-1 kick`, `belka:>5050> + schody heel`), nazwa, trudność, opis gestu, rozpoznanie z lądowania (`zLadowania`, `pasuje`) |
-| `skaterzy.js` | spis `SKATERZY`, `Rywal` (co wybiera i czy mu wyjdzie) |
-| `miejsce.js` | `SPOTY`: osie, rozbieg, tor jazdy, kamera, dozwolony układ linii i `katalog` zadań |
+| `skaterzy.js` | `WSZYSCY` (11 skaterów z rankingu), `SKATERZY` (ci ze spotem), `cechy()` (mocne i słabe triki), `Rywal` (co wybiera i czy mu wyjdzie) |
+| `miejsce.js` | `SPOTY` (murki, rurki i poręcze składa `krawedz()` z dwóch końców krawędzi): osie, rozbieg, tor jazdy, kamera, dozwolony układ linii i `katalog` zadań |
 | `ujecia.js` | ujęcia rywala: siedem kadrów, cięcia, zwolnienie |
 | `kwestie.js` | wszystkie teksty |
 | `skejt.js` | rozmowy, przebieg meczu, zapis |
 | `src/gracz/ranking.js` | wspólny ranking całej gry |
 
-**Jak dobrze gra skater.** Szansa zależy od różnicy między `sila` a trudnością zadania. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `popisowe` to zadania, od których zaczyna, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze, `spryt` każe celować w to, co graczowi nie wychodzi, a `skora` to odporność na docinki. Rywala wiezie `Pilot` z misji filmowej na tej samej fizyce co gracza, także gleba jest prawdziwa.
+**Jak dobrze gra skater.** Szansa zależy od różnicy między `sila` a trudnością zadania. `rowny` mówi, jak łagodnie spada z trudnością, `lubi` dodaje lub odejmuje siły na dany rodzaj trików, `popisowe` to zadania, od których zaczyna, `nerwy` psują grę przy wielu literach, `ryzyko` pcha w trudniejsze, `spryt` każe celować w to, co graczowi nie wychodzi, a `skora` to odporność na docinki. Mocne i słabe strony wynikają z `lubi`: `cechy(K)` zwraca je słowami, można o nie zapytać skatera przed meczem, a słabego triku nawet najlepszy czasem nie ląduje. Rywala wiezie `Pilot` z misji filmowej na tej samej fizyce co gracza, także gleba jest prawdziwa.
 
 **Ujęcia rywala** (`ujecia.js`). Każdy kawałek przejazdu ma dwa ujęcia: najazd i trik, z cięciem 3,4 m przed wybiciem. Są: `wozek` (bok), `rybie` (tuż za skaterem, rybie oko), `przodem`, `niskie` (z ziemi przy lądowaniu), `tele` (długi obiektyw), `gora` i `start` (przy rozbiegu). Pary są w `MONTAZ` i zmieniają się z każdą próbą. `dobre()` odrzuca ujęcie, w którym coś zasłania skatera, a gdy przed obiektyw wejdzie przechodzień, `pilnuj()` tnie na inne. Główny trik leci w powietrzu dwa razy wolniej (`zwolnienie`), po glebie kamera powoli się zbliża. Kamera zostaje po wolnej stronie spotu (`bok`). Sprawdzona biblioteka: Klipp (pmndrs, MIT), ale jest eksperymentalna i nie zna przeszkód ani osi spotu, więc nie ma jej w projekcie.
 
 **Ranking** (`src/gracz/ranking.js`, zakładka „Ranking” w menu). Oskar zaczyna od 900. Mecz liczy się wzorem Elo, a za misje i wyzwania są stałe punkty, każdy tylko raz (`ZA_MISJE`, `ZA_WYZWANIE`). Tabela skaterów to `TABELA`. Nowa misja daje punkty na dwa sposoby: wpis w `ZA_MISJE` albo `ranking.raz('klucz', ile, 'za co')`, na przykład za sekwencję nagraną na spocie.
 
-**Nowy rywal** = spot w `SPOTY` (tor, na czym się gra, katalog), wpis w `SKATERZY`, `gra: true` w `TABELA`, wpis na mapie w `src/main.js`, osoba w `STALI` i teksty. Potem `npm run test:skejt`: sprawdza siłę, wolne miejsca, kamerę i to, czy rywal naprawdę ląduje to, co ustawia.
+**Turnieje.** `start({ o, R, ile, stawka, zaczyna, spot, po })` uruchamia mecz na dowolnym spocie. Z `po` mecz nie rusza rankingu, zapisu ani pieniędzy, tylko oddaje `{ wygral, walkower, litery, stracone }`. `skejt.turniej` = id spotu chowa jego stałego skatera i ucisza pozostałych. W czasie meczu `luz()` usuwa ludzi z toru jazdy.
+
+**Nowy rywal** = spot w `SPOTY` (tor, na czym się gra, katalog; schodzący w dół ma `grunt(u)`), wpis w `WSZYSCY` z polem `spot` (te same osoby co w `TABELA`), `gra: true` w `TABELA`, wpis na mapie w `src/main.js`, osoba w `STALI` i teksty. Potem `npm run test:skejt`: sprawdza siłę, wolne miejsca, kamerę i to, czy rywal naprawdę ląduje to, co ustawia.
 
 Gotowe rozwiązania: na GitHubie są tylko losowarki trików (tricktionary, game-of-skate) bez rywala i bez licencji, więc nic z nich nie wzięto. Biblioteki rankingowe (glicko2, openskill, elo-rating) są zbędne, bo Elo to jeden wzór.
