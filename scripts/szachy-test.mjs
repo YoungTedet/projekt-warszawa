@@ -1,5 +1,5 @@
 // Misja z szachistą (src/misje): zasady partii, siła przeciwnika, rozmowa, zajęty murek i zapis postępu. Bez przeglądarki.
-import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC, NA_POWAZNIE } from '../src/misje/szachy.js';
+import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC, NA_POWAZNIE, PRO, pozycji } from '../src/misje/szachy.js';
 import { Gadanie, NASTROJ_ELO, zostaloTematow } from '../src/misje/gadanie.js';
 import { TEMATY, UWAGI, wszystkieGadki } from '../src/misje/gadka.js';
 import { OTWARCIA } from '../src/misje/otwarcia.js';
@@ -31,7 +31,9 @@ for (const [elo, warunek] of [[ELO + 450, (p) => p > 0.5], [100, (p) => p < 0.5]
 ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(0)} ms`); ok('większe elo to większa uwaga', sila(400).uwaga < sila(700).uwaga && sila(700).uwaga < sila(1200).uwaga && sila(9999).uwaga === 1); ok('po piwie gra słabiej, a nastrój przesuwa siłę o 100', ELO_PO_PIWIE < ELO && NASTROJ_ELO === 100 && sila(100).szum > sila(ELO_PO_PIWIE).szum && sila(ELO_PO_PIWIE).uwaga < sila(ELO).uwaga);
 { const p = new Partia(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Qe2', 'Bc5', 'Qd3', 'O-O', 'Qxd7']), m = mysli(p.fen, 1300, los); ok('ocena mówi, że oddany hetman to błąd', m.ocena > 600 && m.po > 600, `${m.ocena}, po ruchu ${m.po}`); }
 
-ok('siła: 500, a po piwie 300', ELO === 500 && ELO_PO_PIWIE === 300); ok('na poważnie: 800, 1000 i 1400, każdy poziom wyraźnie mocniejszy', NA_POWAZNIE.join() === '800,1000,1400' && NA_POWAZNIE.every((e, i) => sila(e).szum < sila(i ? NA_POWAZNIE[i - 1] : ELO).szum - 5) && sila(1400).szum === 0);
+ok('siła: 500, a po piwie 300', ELO === 500 && ELO_PO_PIWIE === 300); ok('na poważnie: 800, 1000, 1400 i tryb pro 2000, każdy poziom wyraźnie mocniejszy', NA_POWAZNIE.join() === '800,1000,1400,2000' && NA_POWAZNIE.slice(0, 3).every((e, i) => sila(e).szum < sila(i ? NA_POWAZNIE[i - 1] : ELO).szum - 5) && sila(1400).szum === 0 && NA_POWAZNIE[2] + NASTROJ_ELO < PRO && NA_POWAZNIE[3] - NASTROJ_ELO >= PRO && pozycji(2100) > pozycji(2000));
+{ let pkt = 0, naj = 0; for (let g = 0; g < 4; g++) { const p = new Partia(), pro = 'wb'[g % 2]; while (!p.wynik() && p.ruchy.length < 160) { const on = p.kolej === pro, t = performance.now(), m = on ? mysli(p.fen, 2000, los, p.przedtem).ruch : ruchBota(p.fen, los, 1400); if (on) naj = Math.max(naj, performance.now() - t); if (!p.ruch(m.from, m.to, m.promotion)) { ok('tryb pro gra zgodnie z zasadami', false, p.fen); break; } } const w = p.wynik(); pkt += w?.kto === pro ? 1 : w?.kto ? 0 : 0.5; } ok('tryb pro ogrywa poziom 1400 i odpowiada od razu', pkt >= 3 && naj < 1500, `${pkt} z 4, najdłużej ${naj.toFixed(0)} ms`); }
+{ const m = mysli('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', 2000).ruch; ok('tryb pro widzi mata w jednym', m.from === 'd1' && m.to === 'd8'); }
 
 // ---------- gadanie w trakcie partii ----------
 const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = new Gadanie({ los, mow: (q) => { mowil.push(q); return 1.1 + q.tekst.length / 15.5; }, zmiana: (n) => nastroje.push(n), pokaz: (l) => { G.lista = l; }, ...o }); for (let t = 0; t < (o.czas ?? 480); t += 0.1) { G.krok(0.1, G.lista ? G.lista.findIndex((q) => q.skutek === odpowiedz) + 1 : 0); o.co?.(G, t); } return { G, mowil, nastroje }; };

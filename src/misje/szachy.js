@@ -8,10 +8,11 @@ import * as ruchy from 'js-chess-engine/dist/core/MoveGenerator.js';
 import * as deska from 'js-chess-engine/dist/core/Board.js';
 import * as pola from 'js-chess-engine/dist/utils/conversion.js';
 import { OTWARCIA } from './otwarcia.js';
+import { mistrz } from './silnik-pro.js';
 
 const cjs = (m) => m.default ?? m, { Search } = cjs(szukanie), { Evaluator, SCORE_MAX } = cjs(ocena), { parseFEN } = cjs(zapisFen), { generateLegalMoves, applyMoveComplete } = cjs(ruchy), { copyBoard } = cjs(deska), { indexToSquare } = cjs(pola);
 export const WARTOSC = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, NAZWA = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
-export const ELO = 500, ELO_PO_PIWIE = 300, NA_POWAZNIE = [800, 1000, 1400], COFNIEC = 3, PODDANIE = { przewaga: 7, ruch: 14, ile: 2 }; // siła przeciwnika, stała: przegrane jej nie zmieniają, tylko piwo i nastrój; poziomy partii „na poważnie”; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
+export const ELO = 500, ELO_PO_PIWIE = 300, NA_POWAZNIE = [800, 1000, 1400, 2000], COFNIEC = 3, PODDANIE = { przewaga: 7, ruch: 14, ile: 2 }; // siła przeciwnika, stała: przegrane jej nie zmieniają, tylko piwo i nastrój; poziomy partii „na poważnie”; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
 const MAT = 3000, druga = (k) => (k === 'w' ? 'b' : 'w'), utnij = (v) => Math.max(-MAT, Math.min(MAT, v));
 // [elo chess.com, jaką część zagrożeń zauważa, niepewność oceny w setnych piona]; zmierzone w meczach z modelem ludzkiego gracza, między punktami prosta. Najniższy punkt jest dobrany, a nie zmierzony (docs/misje.md).
 const SILA = [[100, 0.5, 110], [325, 0.75, 50], [670, 0.88, 37.5], [1340, 1, 12], [1400, 1, 0]];
@@ -42,7 +43,9 @@ export function zKsiazki(fen, los = Math.random) { const w = OTWARCIA[klucz(fen)
 // Ruch przeciwnika dla pozycji w zapisie FEN: { from, to, promotion }.
 export const ruchBota = (fen, los = Math.random, elo = ELO) => zKsiazki(fen, los) ?? jakCzlowiek(ocenRuchy(fen), sila(elo), los);
 // Ruch razem z oceną potrzebną do rozmowy, w setnych piona z jego strony: `ocena` to najlepsze, co mógł zagrać, `po` to co zostało po wybranym ruchu.
-export function mysli(fen, elo = ELO, los = Math.random) { const l = ocenRuchy(fen), ruch = zKsiazki(fen, los) ?? jakCzlowiek(l, sila(elo), los), m = l.find((q) => q.from === ruch.from && q.to === ruch.to); return { ruch, ocena: Math.max(...l.map((q) => q.g)), po: m?.g ?? 0 }; }
+// Tryb pro liczy inny silnik (silnik-pro.js), bo ten z jakCzlowiek() kończy się na 1400. Siłę daje liczba przejrzanych pozycji: dwa razy więcej to ok. 120 elo. `przed` to wcześniejsze pozycje partii (FEN).
+export const PRO = 1700, pozycji = (elo) => Math.round(6000 * 2 ** ((elo - 2000) / 120));
+export function mysli(fen, elo = ELO, los = Math.random, przed = []) { if (elo >= PRO) { const m = mistrz(fen, pozycji(elo), przed), k = zKsiazki(fen, los); return { ruch: k ?? m.ruch, ocena: m.ocena, po: m.ocena }; } const l = ocenRuchy(fen), ruch = zKsiazki(fen, los) ?? jakCzlowiek(l, sila(elo), los), m = l.find((q) => q.from === ruch.from && q.to === ruch.to); return { ruch, ocena: Math.max(...l.map((q) => q.g)), po: m?.g ?? 0 }; }
 
 export class Partia {
   constructor(ruchy = [], cofniete = 0) { this.c = new Chess(); this.cofniete = cofniete; this.zle = 0; this.poddana = null; this.przed = []; this.zbiteWczesniej = { w: [], b: [] }; /* to, co było przed ostatnią zamianą figur, bo chess.js zaczyna wtedy od nowej pozycji */ for (const r of ruchy) if (r[0] === '=') this.zamien(r.slice(1, 3), r.slice(3)); else this.c.move(r); }
@@ -51,6 +54,8 @@ export class Partia {
   get fen() { return this.c.fen(); }
   // Figury na planszy: [{ pole: 'e2', typ: 'p', kolor: 'w' }].
   figury() { return this.c.board().flat().filter(Boolean).map((q) => ({ pole: q.square, typ: q.type, kolor: q.color })); }
+  // Pozycje sprzed kolejnych ruchów, od ostatniej zamiany figur; silnik widzi po nich, że coś się powtarza.
+  get przedtem() { return this.c.history({ verbose: true }).map((m) => m.before); }
   figura(pole) { return this.c.get(pole) ?? null; }
   // Dokąd może pójść figura z tego pola; pion na ostatniej linii zawsze staje się hetmanem.
   dokad(pole) { return this.c.moves({ square: pole, verbose: true }).filter((m) => !m.promotion || m.promotion === 'q'); }

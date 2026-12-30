@@ -110,7 +110,8 @@ export class Szachista extends Scena {
     const t = this.ja.t, s = S.sila, k = S.obrot; q.przechyl = k * k * (3 - 2 * k) * Math.PI * 2 + s * (0.17 * Math.sin(t * 0.8) + 0.06 * Math.sin(t * 1.9)); return { ...q, p: [q.p[0] + s * 0.035 * Math.sin(t * 0.9), q.p[1] + s * 0.02 * Math.sin(t * 1.3), q.p[2] + s * 0.035 * Math.cos(t * 0.7)], c: [q.c[0] + s * 0.07 * Math.sin(t * 1.1), q.c[1] + s * 0.05 * Math.cos(t * 0.8), q.c[2] + s * 0.07 * Math.cos(t * 1.1)], fov: q.fov + s * 5 * Math.sin(t * 1.5) };
   }
   // Poziom „na poważnie” działa do końca tej partii i ma pierwszeństwo przed piwem.
-  get elo() { return (this.zapis.powaga ?? (this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO)) + (this.gada?.elo ?? 0); }
+  get zwykle() { return this.zapis.piwo === 'wypite' && !this.wolna ? ELO_PO_PIWIE : ELO; }
+  get elo() { return (this.zapis.powaga ?? this.zwykle) + (this.gada?.elo ?? 0); }
   // To, co Oskar mówi przed partią, też działa: jedno podpuszczenie albo jedna zaczepka już się liczy.
   skutek(s) { this.skala = s === 'podpusc' ? 1 : s === 'wkurz' ? -1 : 0; }
   swiatlo() { return this.scenaGry && this.kadr === 'gra' ? NAD_PLANSZA[this.g.sky.current.id] ?? 1 : super.swiatlo(); } // jak oko, które przyzwyczaja się do cienia: czarne figury mają być czytelne
@@ -150,14 +151,14 @@ export class Szachista extends Scena {
   *scenariusz() {
     const Z = this.zapis; yield* this.czekaj(0.55); if (this.wolna) return yield* this.naLawce();
     if (Z.stan === 'nowa') { yield* this.rozmowa(K.POCZATEK); this.czat.zdarz('glosowanie'); this.zapisz({ stan: 'wyzwanie' }); } else yield* this.rozmowa(K.ZNOWU);
-    const trwa = !!Z.ruchy?.length, piwo = ['Daj mu dwa piwa', 'piwo'], co = yield* this.zapytaj([Z.piwo === 'mam' && piwo, trwa && ['Dokończ partię', 'dokoncz'], [trwa ? 'Nowa partia' : 'Zagraj', 'nowa'], ['Zagraj na poważnie', 'powaznie'], ['Nie teraz', null]]); if (!co) return yield* this.rozmowa(K.NIE_TERAZ);
+    const trwa = !!Z.ruchy?.length, piwo = [`Daj mu dwa piwa (${ELO_PO_PIWIE} elo)`, 'piwo'], co = yield* this.zapytaj([Z.piwo === 'mam' && piwo, trwa && [`Dokończ partię (${Z.powaga ?? this.zwykle} elo)`, 'dokoncz'], [`${trwa ? 'Nowa partia' : 'Zagraj'} (${this.zwykle} elo)`, 'nowa'], ['Zagraj na poważnie', 'powaznie'], ['Nie teraz', null]]); if (!co) return yield* this.rozmowa(K.NIE_TERAZ);
     let p = co === 'dokoncz' ? new Partia(Z.ruchy, Z.cofniete) : new Partia(); if (co === 'dokoncz') yield* this.rozmowa(K.DOKONCZ); else yield* this.nowaPartia(co);
     for (;;) {
       const w = yield* this.partia(p); if (!w) { yield* this.wstaje(); return yield* this.rozmowa(K.WYCHODZI); }
       this.ekran.tryb('kino'); yield* this.czekaj(0.4); // rozmowa po partii dalej z oczu Oskara
       if (w.kto === 'w') { yield* this.rozmowa(w.jak === 'mat' ? K.WYGRANA.mat : K.WYGRANA.poddanie); yield* this.rozmowa(K.WYGRANA.dalej); return yield* this.oddajeMurek(); }
       yield* this.rozmowa(w.kto === 'b' ? K.PRZEGRANA[w.jak] ?? K.PRZEGRANA.mat : K.REMIS); if (this.pomysl) { this.puszki(); this.jonasz.kto.robi('wola'); yield* this.kwestia({ ...K.POMYSL, klip: 'wola' }); }
-      const d = yield* this.zapytaj([Z.piwo === 'mam' && piwo, [Z.powaga ? 'Rewanż na luzie' : 'Rewanż', 'rewanz'], ['Rewanż na poważnie', 'powaznie'], [this.pomysl ? 'Wstań i idź do Jonasza' : 'Nie teraz', null]]); if (!d) { yield* this.wstaje(); return this.pomysl ? undefined : yield* this.rozmowa(K.NIE_TERAZ); } yield* this.nowaPartia(d); p = new Partia();
+      const d = yield* this.zapytaj([Z.piwo === 'mam' && piwo, [`${Z.powaga ? 'Rewanż na luzie' : 'Rewanż'} (${this.zwykle} elo)`, 'rewanz'], ['Rewanż na poważnie', 'powaznie'], [this.pomysl ? 'Wstań i idź do Jonasza' : 'Nie teraz', null]]); if (!d) { yield* this.wstaje(); return this.pomysl ? undefined : yield* this.rozmowa(K.NIE_TERAZ); } yield* this.nowaPartia(d); p = new Partia();
     }
   }
   // Zanim zacznie się nowa partia: zwykła, z piwem albo na poważnie, czyli z pytaniem „jak bardzo?”.
@@ -172,7 +173,7 @@ export class Szachista extends Scena {
     yield* this.mrok(1, 0.5); this.zapisz({ piwo: 'wypite' }); this.ekran.mowa('opis', '', 'Półtora piwa później'); yield* this.czekaj(1.7); this.ekran.mowa(null); this.puszki(); yield* this.mrok(0, 0.7); yield* this.rozmowa(K.PO_PIWIE); this.siedzi = true;
   }
   *naLawce() {
-    yield* this.rozmowa(K.NA_LAWCE); const co = yield* this.zapytaj([['Rewanż', 'rewanz'], ['Rewanż na poważnie', 'powaznie'], ['Nie teraz', null]]); if (!co) return yield* this.rozmowa(K.NIE_TERAZ.slice(0, 1)); yield* this.nowaPartia(co); yield* this.rozmowa(K.REWANZ); this.zajmij(); const w = yield* this.partia(new Partia());
+    yield* this.rozmowa(K.NA_LAWCE); const co = yield* this.zapytaj([[`Rewanż (${this.zwykle} elo)`, 'rewanz'], ['Rewanż na poważnie', 'powaznie'], ['Nie teraz', null]]); if (!co) return yield* this.rozmowa(K.NIE_TERAZ.slice(0, 1)); yield* this.nowaPartia(co); yield* this.rozmowa(K.REWANZ); this.zajmij(); const w = yield* this.partia(new Partia());
     if (w) { this.ekran.tryb('kino'); yield* this.rozmowa(K.PO_REWANZU[w.kto ?? 'r']); } yield* this.mrok(1); this.scenaGry = false; this.zwolnij(); this.usadz(); this.stoje(LAWKA.x + Math.cos(LAWKA.a) * 1.25, LAWKA.z + Math.sin(LAWKA.a) * 1.25); this.kadr = null; yield* this.mrok(0);
   }
   *siada() { yield* this.mrok(1); this.scenaGry = true; this.usadz(); const [x, z] = punkt(MY.u, MY.w); Object.assign(this.g.mover, { x, y: WYS, z }); this.ja.staw(x, WYS, z, KAT_W + Math.PI); this.ja.robi('siad', 0); this.ja.spokojneRece = true; this.obrot = [0, 0]; this.poPartii = false; this.gra = { widok: this.gra?.widok ?? 0, on: 0, p: null }; }
@@ -279,12 +280,12 @@ export class Szachista extends Scena {
     if (r.kolor === 'w') { if (r.bite?.typ === 'q') G.zdarz('tracihetmana'); else if (r.szach) G.zdarz('szachOskara'); else if (figura) G.zdarz('traci'); } else { G.poRuchu({ figur: this.p.figury().length }); if (r.szach) G.zdarz('szach'); else if (figura) G.zdarz('bije'); }
   }
   // Myśli w osobnym wątku; gdy przeglądarka go nie da, liczy w tej klatce.
-  pytaj(fen) {
-    const elo = this.elo, sam = () => mysli(fen, elo), o = { wynik: null, sam }; if (this.watek === undefined) { try { this.watek = new Worker(new URL('./bot-watek.js', import.meta.url), { type: 'module' }); this.watek.onerror = () => { this.watek = null; if (this.czeka && !this.czeka.wynik) this.czeka.wynik = this.czeka.sam(); }; } catch { this.watek = null; } }
-    this.czeka = o; if (!this.watek) { o.wynik = sam(); return o; } const nr = (this.nrPytania = (this.nrPytania ?? 0) + 1); this.watek.onmessage = ({ data }) => { if (data.nr === nr) o.wynik = data; }; this.watek.postMessage({ nr, fen, elo }); return o;
+  pytaj({ fen, przedtem: przed }) {
+    const elo = this.elo, sam = () => mysli(fen, elo, Math.random, przed), o = { wynik: null, sam }; if (this.watek === undefined) { try { this.watek = new Worker(new URL('./bot-watek.js', import.meta.url), { type: 'module' }); this.watek.onerror = () => { this.watek = null; if (this.czeka && !this.czeka.wynik) this.czeka.wynik = this.czeka.sam(); }; } catch { this.watek = null; } }
+    this.czeka = o; if (!this.watek) { o.wynik = sam(); return o; } const nr = (this.nrPytania = (this.nrPytania ?? 0) + 1); this.watek.onmessage = ({ data }) => { if (data.nr === nr) o.wynik = data; }; this.watek.postMessage({ nr, fen, elo, przed }); return o;
   }
   *jegoRuch(p) {
-    const E = this.ekran, P = this.plansza, o = this.pytaj(p.fen), n = this.gada?.nastroj, wiele = p.c.moves().length, czas = n === 'szybko' ? 0.12 + Math.random() * 0.2 : (this.ileRuchow < 6 ? 0.7 : 1.1) + Math.random() * (wiele > 24 ? 1.5 : 0.7) + (n === 'zly' ? 1.4 : 0); E.stan(n === 'szybko' ? 'Tentacion X gra od ręki' : 'Tentacion X myśli…', 'on'); E.klawisze(null); this.gra.on = 1; let gdzie = 'e4', nast = 0; if (this.gada?.piwo && this.lykow < 4 && (this.lykO -= 1) <= 0 && !this.p.szach()) { this.lykO = 6; this.lykow++; this.pija.add(this.piwo.lyk(this.ja, 3, { ile: 1.3 })); } // co kilka ruchów Oskar też pije; dzieje się to w turze przeciwnika, więc nie przeszkadza w wyborze ruchu
+    const E = this.ekran, P = this.plansza, o = this.pytaj(p), n = this.gada?.nastroj, wiele = p.c.moves().length, czas = n === 'szybko' ? 0.12 + Math.random() * 0.2 : (this.ileRuchow < 6 ? 0.7 : 1.1) + Math.random() * (wiele > 24 ? 1.5 : 0.7) + (n === 'zly' ? 1.4 : 0); E.stan(n === 'szybko' ? 'Tentacion X gra od ręki' : 'Tentacion X myśli…', 'on'); E.klawisze(null); this.gra.on = 1; let gdzie = 'e4', nast = 0; if (this.gada?.piwo && this.lykow < 4 && (this.lykO -= 1) <= 0 && !this.p.szach()) { this.lykO = 6; this.lykow++; this.pija.add(this.piwo.lyk(this.ja, 3, { ile: 1.3 })); } // co kilka ruchów Oskar też pije; dzieje się to w turze przeciwnika, więc nie przeszkadza w wyborze ruchu
     for (let t = 0; t < czas || !o.wynik || this.pija.size; ) { if (t > nast) { nast = t + 0.35 + Math.random() * 0.5; gdzie = KOL[Math.floor(Math.random() * 6) + 1] + (3 + Math.floor(Math.random() * 4)); } if (!this.pija.size) this.on.wzrok = n === 'szybko' ? this.ja.oczy() : P.punkt(gdzie, 0); this.ja.wzrok = t < 0.5 ? P.punkt(gdzie, 0) : this.on.oczy(); t += yield; if (t > 9 && !o.wynik) o.wynik = o.sam(); if (this.we.y) this.gra.widok = 1 - this.gra.widok; }
     this.gada?.ocen(o.wynik); const q = o.wynik.ruch, r = p.ruch(q.from, q.to, q.promotion ?? 'q'); yield* this.kladzie(this.on, r, n === 'szybko' ? 0.4 : 0.62, n === 'szybko' ? 4.6 : 2.6); E.stan(`Tentacion X: ${NAZWA[r.typ]} na ${r.na}${r.bite ? `, bije ${DOPELNIACZ[r.bite.typ]}` : ''}`, r.szach ? 'szach' : ''); this.poRuchu(r); if (!p.wynik()) yield* this.czekaj(n === 'szybko' ? 0.15 : 0.35);
   }

@@ -98,6 +98,7 @@ export const POWAZNIE = [
     O('161', 'Poważnie.', { skrot: `Poważnie (${NA_POWAZNIE[0]} elo)`, wynik: NA_POWAZNIE[0], dalej: [T('162', 'Dobra. Czat, przez chwilę was nie czytam. Bierz białe.')] }),
     O('163', 'Bardzo poważnie.', { skrot: `Bardzo poważnie (${NA_POWAZNIE[1]} elo)`, wynik: NA_POWAZNIE[1], dalej: [T('164', 'Uuu. Czat, cisza na sali. Bierz białe i nie marudź potem.')] }),
     O('165', 'Bardzo, bardzo poważnie.', { skrot: `Bardzo, bardzo poważnie (${NA_POWAZNIE[2]} elo)`, wynik: NA_POWAZNIE[2], dalej: [T('166', 'Czat, klipujcie od teraz. Stary, sam tego chciałeś.', { nastroj: 'smiech' })] }),
+    O('167', 'Najpoważniej, jak się da. Tryb pro.', { skrot: `Tryb pro (${NA_POWAZNIE[3]} elo)`, wynik: NA_POWAZNIE[3], dalej: [T('168', 'Tryb pro? Dobra. Czat, od teraz to nie są żarty.')] }),
   ] },
 ];
 export const DOKONCZ = [T('12', 'Siadaj, nic nie ruszałem. Czat pilnował. Twój ruch.')];
