@@ -1,0 +1,2 @@
+// Stawia gracza na desce w danym miejscu i kierunku (kąt jak w fizyce deski). Wspólne dla misji z jazdą. false, gdy nie da się teraz wejść na deskę.
+export function naDeske(g, x, z, dir) { const S = g.skate; if (!S.active) { g.goTo(x, z); S.hop = true; g.toggleBoard(); } if (!S.active) return false; S.skater.place(x, z, dir); S.input.reset(); S.cam.reset(S.skater); S.oczy.reset(S.skater); return true; }

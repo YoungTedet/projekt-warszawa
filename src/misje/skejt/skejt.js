@@ -10,9 +10,11 @@ import { DEFS, palm } from '../../people/clips.js';
 import { boardModel } from '../../skate/rider.js';
 import { EkranSkejta } from '../../ui/misja-skejt.js';
 import { Aktor } from '../film/aktor.js';
+import { naDeske } from '../na-deske.js';
 import { Postac } from '../postac.js';
 import { slupki } from '../wyscig/slupki.js';
 import { Scena, czasKwestii } from '../scena.js';
+import { startLinii } from '../linie/zadania.js';
 import { ANG_H, DESKA, DESKA_BOLA, HOST, ROZMOWA, SPOTY, startSkejt, startSpotu, trasa, uklad } from './miejsce.js';
 import { Mecz, RECE, SLOWO, reka } from './zasady.js';
 import { Kamera, UJECIA, dobre, kawalki, ustalPlan, widac, zwolnienie } from './ujecia.js';
@@ -27,7 +29,7 @@ const piesc = (t) => { const P = DEFS.idle.pose((t / 9) % 1), m = abs(sin(t * 5.
 export class Skejt extends Scena {
   constructor(g, { odNowa = false } = {}) {
     super(g, 'skejt', K.IMIE, structuredClone(ZAPIS)); if (this.zapis.wersja !== WERSJA) this.zapisz({ ...structuredClone(ZAPIS), wersja: WERSJA }); /* pierwsza wersja grała tylko na płaskim, więc jej zwycięstwa się nie liczą, a ranking przejmuje ranking.js */
-    this.odNowa = odNowa; this.zaczepni = { L: 'Bolo', ...Object.fromEntries(SKATERZY.map((S) => [S.litera, S.imie])) }; this.es = new EkranSkejta(g.hud.root); this.M = null; this.turniej = null; /* id spotu, na którym trwa turniej: jego skater znika, a pozostali nie zaczepiają */ this.wolaT = 3; this.rankT = 2; this.aktorzy = {}; this.root = new THREE.Group(); this.root.name = 'skejt'; g.scene.add(this.root);
+    this.odNowa = odNowa; this.zaczepni = { L: 'Bolo', ...Object.fromEntries(SKATERZY.map((S) => [S.litera, S.imie])) }; this.uIgly = startLinii('igla'); this.es = new EkranSkejta(g.hud.root); this.M = null; this.turniej = null; /* id spotu, na którym trwa turniej: jego skater znika, a pozostali nie zaczepiają */ this.wolaT = 3; this.rankT = 2; this.aktorzy = {}; this.root = new THREE.Group(); this.root.name = 'skejt'; g.scene.add(this.root);
     // Wszyscy, do których można podejść: Bolo i po jednym skaterze na spot.
     this.ludzie = [{ id: 'bolo', kto: 'bolo', litera: 'L', imie: 'Bolo', stoi: HOST, rozmowa: ROZMOWA, ang: ANG_H, deska: { x: DESKA[0], z: DESKA[1], dir: 0 } }, ...SKATERZY.map((S) => { const P = SPOTY[S.spot]; return { id: S.id, kto: S.kto, litera: S.litera, imie: S.imie, S, stoi: P.stoi, rozmowa: P.rozmowa, ang: P.ang, deska: { x: P.deska[0], z: P.deska[1], dir: P.kurs } }; })];
     for (const o of this.ludzie) { const [x, z] = o.stoi, r = 0.24; o.bryla = { id: `skejt: ${o.id}`, y0: 0, y1: 1.8, rings: [[[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, c]) => [x + a, z + c])], zywy: true, off: true }; g.collision.add(o.bryla); g.walkers?.post(...o.stoi, 0.6); g.walkers?.post(...o.rozmowa, 0.6); }
@@ -57,7 +59,7 @@ export class Skejt extends Scena {
     this.podpowiedz = null; if ((this.rankT -= dt) < 0) { this.rankT = 3; this.policzMisje(); } if (!this.dostepna) return; this.znaki(); this.obok(false); const M = this.M; let bliski = null, bd = Infinity;
     for (const o of this.ludzie) {
       const d = (o.dal = hypot(me.x - o.stoi[0], me.z - o.stoi[1])); if (d < WCZYTAJ && !o.praca) o.praca = this.wczytaj(o).catch((e) => { console.warn('S.K.A.T.E.:', e.message); setTimeout(() => { o.praca = null; }, 8000); }); if (!o.gotowy) continue;
-      const wid = !(this.ukryty && (!o.S || o.S.spot === 'belka')) && !(this.turniej && o.S?.spot === this.turniej) && !o.jedzie && (d < WIDAC || M?.o === o); this.widac(o, wid); o.bryla.off = !wid; if (!wid) continue; if (d < bd) { bd = d; bliski = o; } if (!M) o.P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; o.P.krok(dt); o.P.naScene(o.w);
+      const wid = !(this.ukryty && (!o.S || o.S.spot === 'belka')) && !(this.turniej && o.S?.spot === this.turniej) && !o.jedzie && (d < WIDAC || M?.o === o) && !(o.id === 'igla' && !M && !this.scena && hypot(me.x - this.uIgly[0], me.z - this.uIgly[1]) < d); /* druga Igła prowadzi linię przy granicie */ this.widac(o, wid); o.bryla.off = !wid; if (!wid) continue; if (d < bd) { bd = d; bliski = o; } if (!M) o.P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; o.P.krok(dt); o.P.naScene(o.w);
     }
     if (M) this.gra(dt, me, deska); this.mowiT = (this.mowiT ?? 0) - dt; if (this.mowiT <= 0) for (const k in this.osoby) this.osoby[k].mowi = 0; if (this.zapis.szukam && this.ludzie.find((o) => o.id === this.zapis.szukam)?.dal < 9) this.zapisz({ szukam: null });
     if (this.M || this.scena || !bliski || this.turniej) return; if (bd < SLYCHAC && bd > 4 && (bliski.S ? !this.pokonany(bliski.id) : this.zapis.stan === 'nowa') && (this.wolaT -= dt) < 0) { this.wolaT = WOLA_CO; this.dymek({ kto: bliski.litera, tekst: los(K.WOLA[bliski.id]) }); } if (!(deska && me.v > 1.5) && abs(me.y) < 1 && bd < 2.8) { this.podpowiedz = bliski.imie; this.przy = bliski; }
@@ -110,7 +112,7 @@ export class Skejt extends Scena {
   }
   tylkoMy(on) { const B = this.g.captions()?.bubbles; if (B) { B.tylko = on ? 'skejt' : null; if (on) B.clear(); } } // rozmowy przechodniów zasłaniałyby litery
   tablica() { const M = this.M, k = M.gra.koniec ? null : M.gra.teraz, L = M.gra.litery; this.es.tablica([{ imie: 'Oskar', litery: L.ja, on: k === 'ja' }, { imie: M.S.imie, litery: L.on, on: k === 'on' }], M.ile); }
-  naDeske(x, z, dir) { const g = this.g, S = g.skate; if (!S.active) { g.goTo(x, z); S.hop = true; g.toggleBoard(); } if (!S.active) return false; S.skater.place(x, z, dir); S.input.reset(); S.cam.reset(S.skater); S.oczy.reset(S.skater); return true; }
+  naDeske(x, z, dir) { return naDeske(this.g, x, z, dir); }
   oddajFilm() { const S = this.g.skate; if (S.film === this.film) { S.film = null; this.g.controls.film = null; S.apply(); } }
   dalej() { const M = this.M; if (M.gra.koniec) return this.zakoncz(); M.t = 0; this.tablica(); if (M.gra.teraz === 'on') this.jedzieOn(); else this.jedzieJa(); }
   pauza(s) { this.M.faza = 'pauza'; this.M.t = 0; this.M.za = s; this.tablica(); }
