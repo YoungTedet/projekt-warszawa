@@ -32,6 +32,7 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 - Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
 - Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Od 30.12.2026 wynosi 500, a po piwie 300 (decyzja Tadeusza: 700 było za trudne, 300 za łatwe). Przegrane jej nie zmieniają. Przeocza też maty w jednym ruchu i szybciej się poddaje.
+- **Partia na poważnie** (życzenie Tadeusza z 30.12.2026): „Zagraj na poważnie” przed nową partią i przy rewanżu. On pyta, jak bardzo, a odpowiedź ustala siłę (`NA_POWAZNIE`): 800, 1000 albo 1400. Poziom siedzi w zapisie (`powaga`), działa do końca tej jednej partii i ma pierwszeństwo przed piwem. Rozmowa `POWAZNIE` jest na razie na samych napisach.
 - Gdy da się oszukać, u góry świeci karta „Możesz podmienić figury” z klawiszem (`ekran.okazja`). Gdy on nie patrzy, figury do zamiany są podświetlone, a miasto i on zwalniają do `WOLNO` (0,3), więc na wybór jest ok. pół minuty. Zwalnia pole `tempo` w `Scena`; kamera, ręka i wybieranie Oskara idą normalnie.
 - Czarne figury mają barwę ciemnego orzecha i jaśniejszy skraj (`HEBAN`, `SKRAJ` w `plansza.js`), bo lakier z modelu zlewał się w czarną plamę.
 - **Głosy** (wybór Tadeusza z 29.12.2026, ElevenLabs, eleven_v4): Tentacion X to Dawid, Jonasz Jakub, Oskar Wiktor. Nagrane jest 75 kwestii sprzed partii i po niej (`glosy/szachista/`, spis w `src/misje/nagrania.js`). Rozmowy w trakcie partii, po piwie i przy zamianie figur (`gadka.js`) idą na napisach do odnowienia kredytów 25.01.2027. Nazwa pliku to skrót treści: po zmianie tekstu uruchom `node scripts/szachista-nagrania.mjs` i nagraj to, co wypisze `npm run test:szachy`. Każda misja na `Scena` dostaje głos, gdy ustawi `this.nagr` (`Kwestie`).
@@ -64,6 +65,8 @@ W trakcie sceny `controls.scena` dostaje klawisze i mysz, a `main.js` nie rusza 
 Silnik ocenia każdy ruch osobno (najlepsza odpowiedź i wszystkie wymiany), a `jakCzlowiek()` gubi część tego, co widać: `uwaga` to udział zauważonych zagrożeń, `szum` to niepewność oceny. Sam silnik z opcją `analysis` podaje dokładną ocenę tylko najlepszego ruchu, dlatego liczymy wprost przez `negamax`. Pierwsze ruchy pochodzą ze spisu `otwarcia.js` (co grają ludzie o rankingu 1000–1400 na Lichess).
 
 Poniżej 325 punkty w `SILA` są dobrane, nie zmierzone. Próba z 30.12.2026 (11 partii bota z botem): gracz o sile 325 zdobywa z nim ok. 70% punktów, a o sile 500 ok. 80%.
+
+Punkt 1400 (`uwaga` 1, `szum` 0) zmierzyliśmy 30.12.2026 tylko botem przeciw ustawieniu 1340: 54% punktów w 108 partiach, czyli ok. 1370 (błąd ok. ±35, a całej skali ±100).
 
 Pomiar z 28.12.2026: mecze po 60 partii z Maia3 5M, modelem, który gra jak człowiek o podanym rankingu Lichess. Sam model sprawdziliśmy na 7 tysiącach pozycji z prawdziwych partii: jego błędy zgadzają się z błędami ludzi o tym rankingu.
 

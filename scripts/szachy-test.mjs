@@ -1,5 +1,5 @@
 // Misja z szachistą (src/misje): zasady partii, siła przeciwnika, rozmowa, zajęty murek i zapis postępu. Bez przeglądarki.
-import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC } from '../src/misje/szachy.js';
+import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC, NA_POWAZNIE } from '../src/misje/szachy.js';
 import { Gadanie, NASTROJ_ELO, zostaloTematow } from '../src/misje/gadanie.js';
 import { TEMATY, UWAGI, wszystkieGadki } from '../src/misje/gadka.js';
 import { OTWARCIA } from '../src/misje/otwarcia.js';
@@ -31,7 +31,7 @@ for (const [elo, warunek] of [[ELO + 450, (p) => p > 0.5], [100, (p) => p < 0.5]
 ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(0)} ms`); ok('większe elo to większa uwaga', sila(400).uwaga < sila(700).uwaga && sila(700).uwaga < sila(1200).uwaga && sila(9999).uwaga === 1); ok('po piwie gra słabiej, a nastrój przesuwa siłę o 100', ELO_PO_PIWIE < ELO && NASTROJ_ELO === 100 && sila(100).szum > sila(ELO_PO_PIWIE).szum && sila(ELO_PO_PIWIE).uwaga < sila(ELO).uwaga);
 { const p = new Partia(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Qe2', 'Bc5', 'Qd3', 'O-O', 'Qxd7']), m = mysli(p.fen, 1300, los); ok('ocena mówi, że oddany hetman to błąd', m.ocena > 600 && m.po > 600, `${m.ocena}, po ruchu ${m.po}`); }
 
-ok('siła: 500, a po piwie 300', ELO === 500 && ELO_PO_PIWIE === 300);
+ok('siła: 500, a po piwie 300', ELO === 500 && ELO_PO_PIWIE === 300); ok('na poważnie: 800, 1000 i 1400, każdy poziom wyraźnie mocniejszy', NA_POWAZNIE.join() === '800,1000,1400' && NA_POWAZNIE.every((e, i) => sila(e).szum < sila(i ? NA_POWAZNIE[i - 1] : ELO).szum - 5) && sila(1400).szum === 0);
 
 // ---------- gadanie w trakcie partii ----------
 const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = new Gadanie({ los, mow: (q) => { mowil.push(q); return 1.1 + q.tekst.length / 15.5; }, zmiana: (n) => nastroje.push(n), pokaz: (l) => { G.lista = l; }, ...o }); for (let t = 0; t < (o.czas ?? 480); t += 0.1) { G.krok(0.1, G.lista ? G.lista.findIndex((q) => q.skutek === odpowiedz) + 1 : 0); o.co?.(G, t); } return { G, mowil, nastroje }; };
@@ -74,6 +74,7 @@ const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/ci
   // Każda droga przez wybory: co pada i czym się kończy.
   const drogi = (l) => l.reduce((D, q) => D.flatMap((d) => q.wybor ? q.wybor.flatMap((o) => drogi([o, ...(o.dalej ?? [])]).map((x) => [...d, ...x])) : [[...d, q]]), [[]]), J = drogi(Q.KOLEGA), T = drogi(Q.POCZATEK), naPrzemian = (d) => d.every((q, i) => !i || q.kto !== d[i - 1].kto);
   ok('rozmowa z Jonaszem: każda odpowiedź mówi, że spot jest zajęty, i kończy się „spróbuję to załatwić” i radą Jonasza', J.length === 9 && J.every((d) => d.some((q) => /zajął nam spot/.test(q.tekst)) && d.some((q) => q.id === '90') && d.at(-1).id === '118' && /^9[02]$/.test(d.at(-2).id)), `${J.length} dróg`); ok('po ostatnich słowach Oskara nikt nie powtarza kwestii', [...J, ...T].every((d) => new Set(d.map((q) => q.id)).size === d.length));
+  ok('„na poważnie”: on pyta, jak bardzo, a odpowiedź ustala siłę', drogi(Q.POWAZNIE).map((d) => d.find((q) => q.wynik)?.wynik).join() === NA_POWAZNIE.join() && /jak bardzo/.test(Q.POWAZNIE[1].tekst) && drogi(Q.POWAZNIE).every(naPrzemian));
   ok('rozmowa z szachistą: każda odpowiedź prowadzi do zakładu', T.length === 9 && T.every((d) => d[0].id === '01' && d.at(-1).id === '08' && naPrzemian(d)), `${T.length} dróg`); ok('piwo tylko dla dorosłych: Oskar pyta o wiek, a szachista ma 22 lata', drogi(Q.CZESTUJE).every((d) => d.some((q) => q.id === '150') && d.some((q) => /dwadzieścia dwa/.test(q.tekst)))); ok('odpowiedzi mieszczą się na przycisku', Q.wszystkie().every((q) => q.tekst.length < 190) && [...Q.KOLEGA, ...Q.POCZATEK, ...Q.PIWO, ...Q.CZESTUJE].flatMap((q) => q.wybor ?? []).every((o) => (o.skrot ?? o.tekst).length <= 80)); }
 { // nagrania: plik ma nazwę z treści, więc zmieniona kwestia nie może zostawić starego nagrania
   const { lista } = await import('./szachista-nagrania.mjs'), fs = await import('node:fs'), l = lista(), mam = fs.existsSync(new URL('../glosy/szachista', import.meta.url)) ? fs.readdirSync(new URL('../glosy/szachista', import.meta.url)).filter((f) => f.endsWith('.mp3')) : [], brak = l.filter((q) => !mam.includes(q.plik)), stare = mam.filter((f) => !l.some((q) => q.plik === f));

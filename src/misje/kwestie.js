@@ -2,6 +2,7 @@
 // Klip i nastrój opisują, jak postać to mówi. Przebieg obu rozmów według słów Tadeusza z 28.12.2026. { wybor: […] } to miejsce, w którym gracz decyduje, co powie Oskar (scena.js, `rozmowa`). To, co pada w trakcie partii, jest w gadka.js.
 import { wszystkieGadki } from './gadka.js';
 import { wszystkieOszustwa } from './oszustwo.js';
+import { NA_POWAZNIE } from './szachy.js';
 
 // Tentacion X streamuje partię z telefonu, który leży obok niego (stream.js), więc połowę rzeczy mówi do widzów. Kwestia o czacie albo live’ie idzie do telefonu: tam wtedy patrzy.
 export const doCzatu = (t) => /czat|klip|live/i.test(t);
@@ -89,6 +90,16 @@ export const CZESTUJE = [
 export const TOAST = [T('153', 'No to zdrowie. Czat, wy bierzecie wodę.', { nastroj: 'smiech' }), O('154', 'Za murek.')];
 export const PO_PIWIE = [T('155', 'Dobre. Teraz gram na czuja. Szachy to jest czucie. Czekaj, ja mam czarne, tak?'), O('156', 'Czarnymi.', { nastroj: 'smiech' }), T('157', 'No przecież wiem. Sprawdzałem cię. Czat też wiedział. Ruszaj.')];
 export const SIADAJ = [T('11', 'Siadaj. Bierzesz białe, żebyś potem nie marudził. Czat, startujemy.')];
+// „Gramy na poważnie”: `wynik` to siła przeciwnika w tej partii (życzenie Tadeusza z 30.12.2026).
+export const POWAZNIE = [
+  O('159', 'Tylko tym razem gramy na poważnie.'),
+  T('160', 'Na poważnie? A jak bardzo?'),
+  { wybor: [
+    O('161', 'Poważnie.', { skrot: `Poważnie (${NA_POWAZNIE[0]} elo)`, wynik: NA_POWAZNIE[0], dalej: [T('162', 'Dobra. Czat, przez chwilę was nie czytam. Bierz białe.')] }),
+    O('163', 'Bardzo poważnie.', { skrot: `Bardzo poważnie (${NA_POWAZNIE[1]} elo)`, wynik: NA_POWAZNIE[1], dalej: [T('164', 'Uuu. Czat, cisza na sali. Bierz białe i nie marudź potem.')] }),
+    O('165', 'Bardzo, bardzo poważnie.', { skrot: `Bardzo, bardzo poważnie (${NA_POWAZNIE[2]} elo)`, wynik: NA_POWAZNIE[2], dalej: [T('166', 'Czat, klipujcie od teraz. Stary, sam tego chciałeś.', { nastroj: 'smiech' })] }),
+  ] },
+];
 export const DOKONCZ = [T('12', 'Siadaj, nic nie ruszałem. Czat pilnował. Twój ruch.')];
 export const NIE_TERAZ = [O('13', 'Dobra, wrócę tu.'), T('14', 'Czat, uciekł. Wróci. Wszyscy wracają.')];
 export const WYCHODZI = [O('15', 'Muszę lecieć. Dokończymy.'), T('16', 'Czat, gość wychodzi w trakcie. Partia poczeka, murek dalej jest mój.')];
@@ -105,4 +116,4 @@ export const PO_REWANZU = { w: [T('42', 'Czat, on to wcześniej ćwiczył. Ja ni
 export const EJ = [T('70', 'Ej! Live jest! Uważaj na telefon!'), T('71', 'Czat, znowu jeden. Stary, murek zajęty!'), T('72', 'Patrz, jak jeździsz! Tu tysiąc osób patrzy!')]; // gdy ktoś przejeżdża tuż obok
 // Wszystkie kwestie po jednym razie, także te z wyborów: do testu, nagrań i strony z tekstem.
 const zbierz = (l) => l.flatMap((q) => q.wybor ? zbierz(q.wybor) : [q, ...zbierz([q.dalej ?? []].flat())]);
-export const wszystkie = () => [...new Map(zbierz([WOLA, KOLEGA, KOLEGA_CZEKA, KOLEGA_WIE, KOLEGA_PO, NASZ, POMYSL, PIWO, PIWO_CZEKA, PIWO_WIE, CZESTUJE, TOAST, PO_PIWIE, POCZATEK, ZNOWU, SIADAJ, DOKONCZ, NIE_TERAZ, WYCHODZI, ...Object.values(WYGRANA), ...Object.values(PRZEGRANA), REMIS, NA_LAWCE, REWANZ, ...Object.values(PO_REWANZU), EJ, wszystkieGadki(), wszystkieOszustwa()].flat()).map((q) => [`${q.id} ${q.tekst}`, q])).values()];
+export const wszystkie = () => [...new Map(zbierz([WOLA, KOLEGA, KOLEGA_CZEKA, KOLEGA_WIE, KOLEGA_PO, NASZ, POMYSL, PIWO, PIWO_CZEKA, PIWO_WIE, CZESTUJE, TOAST, PO_PIWIE, POCZATEK, ZNOWU, SIADAJ, POWAZNIE, DOKONCZ, NIE_TERAZ, WYCHODZI, ...Object.values(WYGRANA), ...Object.values(PRZEGRANA), REMIS, NA_LAWCE, REWANZ, ...Object.values(PO_REWANZU), EJ, wszystkieGadki(), wszystkieOszustwa()].flat()).map((q) => [`${q.id} ${q.tekst}`, q])).values()];
