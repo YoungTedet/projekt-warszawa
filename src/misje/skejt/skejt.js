@@ -10,6 +10,7 @@ import { DEFS, palm } from '../../people/clips.js';
 import { boardModel } from '../../skate/rider.js';
 import { EkranSkejta } from '../../ui/misja-skejt.js';
 import { Aktor } from '../film/aktor.js';
+import { naDeske } from '../na-deske.js';
 import { Postac } from '../postac.js';
 import { slupki } from '../wyscig/slupki.js';
 import { Scena, czasKwestii } from '../scena.js';
@@ -101,7 +102,7 @@ export class Skejt extends Scena {
   }
   tylkoMy(on) { const B = this.g.captions()?.bubbles; if (B) { B.tylko = on ? 'skejt' : null; if (on) B.clear(); } } // rozmowy przechodniów zasłaniałyby litery
   tablica() { const M = this.M, k = M.gra.koniec ? null : M.gra.teraz, L = M.gra.litery; this.es.tablica([{ imie: 'Oskar', litery: L.ja, on: k === 'ja' }, { imie: M.S.imie, litery: L.on, on: k === 'on' }], M.ile); }
-  naDeske(x, z, dir) { const g = this.g, S = g.skate; if (!S.active) { g.goTo(x, z); S.hop = true; g.toggleBoard(); } if (!S.active) return false; S.skater.place(x, z, dir); S.input.reset(); S.cam.reset(S.skater); S.oczy.reset(S.skater); return true; }
+  naDeske(x, z, dir) { return naDeske(this.g, x, z, dir); }
   oddajFilm() { const S = this.g.skate; if (S.film === this.film) { S.film = null; this.g.controls.film = null; S.apply(); } }
   dalej() { const M = this.M; if (M.gra.koniec) return this.zakoncz(); M.t = 0; this.tablica(); if (M.gra.teraz === 'on') this.jedzieOn(); else this.jedzieJa(); }
   pauza(s) { this.M.faza = 'pauza'; this.M.t = 0; this.M.za = s; this.tablica(); }
