@@ -33,7 +33,7 @@ export class Skejt extends Scena {
     // Wszyscy, do których można podejść: Bolo i po jednym skaterze na spot.
     this.ludzie = [{ id: 'bolo', kto: 'bolo', litera: 'L', imie: 'Bolo', stoi: HOST, rozmowa: ROZMOWA, ang: ANG_H, deska: { x: DESKA[0], z: DESKA[1], dir: 0 } }, ...SKATERZY.map((S) => { const P = SPOTY[S.spot]; return { id: S.id, kto: S.kto, litera: S.litera, imie: S.imie, S, stoi: P.stoi, rozmowa: P.rozmowa, ang: P.ang, deska: { x: P.deska[0], z: P.deska[1], dir: P.kurs } }; })];
     for (const o of this.ludzie) { const [x, z] = o.stoi, r = 0.24; o.bryla = { id: `skejt: ${o.id}`, y0: 0, y1: 1.8, rings: [[[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, c]) => [x + a, z + c])], zywy: true, off: true }; g.collision.add(o.bryla); g.walkers?.post(...o.stoi, 0.6); g.walkers?.post(...o.rozmowa, 0.6); }
-    this.film = { wejscie: (dt, { pad, mouse }) => { const I = this.g.skate.input; if (pad?.any) I.device = 'pad'; else if (!pad || hypot(...mouse) > 6) I.device = 'klawiatura'; if (pad?.hit(B.A)) this.pominAlboNie(); if (pad?.hit(B.X)) this.docinek(); return NIC; }, key: (k) => this.klawiszRywala(k), kamera: (c, dt) => this.kameraRywala(c, dt), zdarzenie() {} };
+    this.film = { zBoku: true, wejscie: (dt, { pad, mouse }) => { const I = this.g.skate.input; if (pad?.any) I.device = 'pad'; else if (!pad || hypot(...mouse) > 6) I.device = 'klawiatura'; if (pad?.hit(B.A)) this.pominAlboNie(); if (pad?.hit(B.X)) this.docinek(); return NIC; }, key: (k) => this.klawiszRywala(k), kamera: (c, dt) => this.kameraRywala(c, dt), zdarzenie() {} };
   }
   misja(n) { return this.g.misje?.()?.lista.find((m) => m.nazwa === n); }
   get dostepna() { return this.odNowa || !!this.misja('wyscig')?.wygrana; } // najpierw trzeba odbić skatepark
