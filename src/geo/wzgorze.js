@@ -4,6 +4,7 @@
 import { Teren } from './teren.js';
 import { inPolygon, distToSegment } from './polygon.js';
 import { wysokoscStawu } from './staw.js';
+import { wysokoscPlacu } from './stopnie-placu.js';
 
 export const PLAC = 1.4; // o tyle plac jest wyżej niż Zagroda
 export const DOL = -6.6; // poziom drogi w portalu tunelu: ok. 8 m poniżej placu (liczone z rzędów okładziny na zdjęciu z budowy i z rzędnych fundamentów, ±1 m; docs/referencje-filmy.md)
@@ -34,8 +35,8 @@ function wysokosc(x, z) {
   let d = 1e9, wsch = 0; for (let i = 0; i < GORNY.length; i++) { const [ax, az] = GORNY[(i || GORNY.length) - 1], [bx, bz] = GORNY[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), X = x - ax - dx * t, Z = z - az - dz * t, q = Math.hypot(X, Z); if (q < d) { d = q; wsch = q ? Math.max(0, X / q, -Z / q) : 0; } }
   return PLAC * (1 - gladko(d / (BOK + (WSCHOD - BOK) * wsch)));
 }
-// Miejscowe łaty terenu, każda siatką co 20 cm: uskok mieści się w grubości ściany. Brzeg łaty leży na zerze. Pierwsza to plac z obeliskiem, druga staw na placu Grzybowskim (staw.js).
-const LATY = [[16, -243, 421, 366, wysokosc], [-212, -494, 266, 306, wysokoscStawu]];
+// Miejscowe łaty terenu, każda siatką co 20 cm: uskok mieści się w grubości ściany. Brzeg łaty leży na zerze. Pierwsza to plac z obeliskiem, druga staw na placu Grzybowskim (staw.js), trzecia niższa część placu Centralnego (stopnie-placu.js). Łaty nie mogą na siebie zachodzić.
+const LATY = [[16, -243, 421, 366, wysokosc], [-212, -494, 266, 306, wysokoscStawu], [76, -96, 461, 596, wysokoscPlacu]];
 let siatka = null;
 export function wzgorze() {
   if (siatka) return siatka; const laty = LATY.map(([x0, z0, nx, nz, f]) => {

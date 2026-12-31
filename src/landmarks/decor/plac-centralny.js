@@ -7,10 +7,11 @@ import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { MeshBuilder, polygon, ribbon } from '../../world/geometry.js';
 import { inPolygon } from '../../geo/polygon.js';
 import { PAVING, FOUNTAIN, SLABS } from './plac-centralny-dane.js';
-import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, COKOL, podstawa } from '../muzeum-sztuki.js';
+import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, COKOL, PODESTY, PODEST_H, podstawa } from '../muzeum-sztuki.js';
 import { przesla, otwarte, GRUZ, DROGA, WYKOP, STROPY, GLEBIA, BARIERY, pu, pv, naBudowe } from '../budowa-tr.js';
 import { budowaPrzeszkody } from './budowa-tr.js';
 import { KSZTALT, SADZAWKA } from '../../data/kaluze.js';
+import { STOPNIE, SPADEK, przyKoncu, wysokoscOsi } from '../../geo/stopnie-placu.js';
 import { MEBLE, onPlac } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
@@ -52,7 +53,7 @@ const PAVE = `
   ${streetGlsl}
   float big = nFbm(gp * 0.13), pal = dot(gp - vec2(12.5, 5.7), vec2(-0.9397, 0.342)); // pal: odległość od osi Pałacu (ujemna ku Marszałkowskiej)
   float tex = texOn(); vec2 tp = vec2(lp.x + 1.2, pal), tx = dFdx(tp), ty = dFdy(tp);
-  if (pal > -88.) { // górny plac: sześć jasnych płyt 0,75 m między ciemnymi pasami 0,30 m, fugi na wprost (zdjęcia z 12.04.2026 w docs/referencje-plac-centralny.md)
+  if (pal > -88.2) { // górny plac: sześć jasnych płyt 0,75 m między ciemnymi pasami 0,30 m, fugi na wprost (zdjęcia z 12.04.2026 w docs/referencje-plac-centralny.md)
     vec2 q = mod(tp, 4.8) - 0.30, n = floor(tp / 4.8); float w = gpw * 0.7, tone;
     vec2 on = smoothstep(vec2(-w), vec2(w), min(q, 4.5 - q)); float slab = on.x * on.y; // 0 = pas, 1 = pole z płytami
     vec2 c = floor(q / 0.75) + n * 7., e = (0.5 - abs(fract(q / 0.75) - 0.5)) * 0.75; float h = nHash(c + 3.7), h2 = nHash(c + 19.1), near = fade(1.6);
@@ -62,8 +63,8 @@ const PAVE = `
     vec2 bq = q.x < 0. ? vec2(tp.y, q.x + 0.30) : vec2(tp.x, q.y + 0.30); float bl = (0.5 - abs(fract(bq.x / 0.6) - 0.5)) * 0.6; tone = nHash(vec2(floor(bq.x / 0.6), q.x < 0. ? 5. : 9.) + n);
     vec3 dark = vec3(0.150, 0.152, 0.155) * (0.88 + 0.24 * mix(0.5, tone, fade(2.))) * (1. - 0.4 * (1. - smoothstep(0.003 - w, 0.003 + w, bl)) * fade(5.));
     col = mix(dark, col, slab); if (tex > 0.) col *= mix(1., texCell(${TEX.granit}, tp, slab > 0.5 ? c : n, tx, ty).x, 0.60 * tex * (1. - smoothstep(0.006, 0.03, gpw)));
-  } else if (pal > -91.2 && pal < -88.) { // stopnie między placem górnym i dolnym
-    float q = fract((pal + 91.2) / 0.64), w = gpw / 0.64; col = vec3(0.49, 0.485, 0.47) * mix(0.86, 1.12, smoothstep(0.1 - w, 0.1 + w, q)) * (0.95 + 0.1 * nVal(gp * 3.));
+  } else if (pal > -91.2) { // pod stopniami (stopnie())
+    float q = fract((pal + 91.2) / 0.6), w = gpw / 0.6; col = vec3(0.49, 0.485, 0.47) * mix(0.86, 1.12, smoothstep(0.1 - w, 0.1 + w, q)) * (0.95 + 0.1 * nVal(gp * 3.));
   } else if (d < 0.) { // jezdnie dawnych ulic: drobna kostka granitowa
     vec2 s = bricks(vec2(lp.y, lp.x), vec2(0.24, 0.13), 0.008, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.78 + 0.44 * mix(0.5, s.x, fade(5.))) * (1. - 0.50 * s.y * fade(9.));
     col *= 0.90 + 0.2 * big; if (tex > 0.) col *= mix(1., texWide(${TEX.granit}, tp, tx, ty).x, 0.50 * tex * (1. - smoothstep(0.006, 0.03, gpw))); float w = gpw * 0.7; col = mix(col, vec3(0.55, 0.545, 0.53), 1. - smoothstep(0.32 - w, 0.32 + w, abs(d + 0.4)));
@@ -154,6 +155,21 @@ const flatMesh = (polys, material, order) => {
   return m;
 };
 
+// Stopnie i podesty latarni. Karta dodaje do każdego wierzchołka wysokość gruntu, więc równa płaszczyzna ma tu wierzchołki o y liczonym od gruntu pod nimi, a ściany są dzielone tam, gdzie grunt się załamuje.
+function stopnie(K) {
+  const q = new Carver({ ...TRIBUNE, as: 'granit' }), { n, h, d, v0, v1, u0, u1, pelne: [p0, p1] } = STOPNIE, los = (i) => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); }; q.mb = K.mb;
+  const szary = (i, k = 1) => [0.50, 0.495, 0.48].map((c) => c * k * (0.9 + 0.2 * los(i)));
+  let nr = 0; for (let i = 0; i < n; i++) { // tylko powierzchnia i czoło; tył chowa się pod następnym stopniem
+    const a = v0 + i * d, b = a + d + (i < n - 1 ? 0.02 : 0), Y = (u, v) => (h * (i + 1) - SPADEK) * przyKoncu(u) - wysokoscOsi(u, Math.min(v, v1)) + 0.006;
+    for (let u = u0; u < u1 - 0.01;) { let e = Math.min(u1, u + 1.6 + 1.1 * los(++nr)); for (const p of [p0, p1]) if (u < p - 0.01 && e > p) e = p; if (u1 - e < 0.5) e = u1; const s = 0.0015, c = szary(nr), f = szary(nr, 0.72), jas = szary(nr, 1.16), L = u + s, R = e - s, z = Math.min(0.05, d);
+      q.face([[L, Y(L, a), a], [R, Y(R, a), a], [R, Y(R, a + z), a + z], [L, Y(L, a + z), a + z]], jas, [0, 1, 0]); q.face([[L, Y(L, a + z), a + z], [R, Y(R, a + z), a + z], [R, Y(R, b), b], [L, Y(L, b), b]], c, [0, 1, 0]); q.face([[L, 0, a], [R, 0, a], [R, Y(R, a), a], [L, Y(L, a), a]], f, [0, 0, -1]); u = e; } }
+  PODESTY.forEach(([a, b, c, e], k) => { const Y = (v) => PODEST_H - wysokoscOsi((a + b) / 2, v), vs = [c, (c + v1) / 2, v1, e], S = szary(k * 7 + 1, 1.12), B = szary(k * 7 + 2, 1.02), m = (a + b) / 2, w = 0.0015;
+    for (let i = 0; i < 3; i++) for (const [x, y] of [[a, m], [m, b]]) q.face([[x + w, Y(vs[i]), vs[i] + w], [y - w, Y(vs[i]), vs[i] + w], [y - w, Y(vs[i + 1]), vs[i + 1] - w], [x + w, Y(vs[i + 1]), vs[i + 1] - w]], szary(k * 9 + i * 2 + (x === a), 1.12), [0, 1, 0]);
+    for (const [f, g] of [[c, v1], [v1, e]]) q.face([[a, Y(f) - 0.01, f], [b, Y(f) - 0.01, f], [b, Y(g) - 0.01, g], [a, Y(g) - 0.01, g]], [0.16, 0.158, 0.15], [0, 1, 0]); // fugi
+    for (let i = 0; i < 3; i++) for (const [x, s] of [[a, -1], [b, 1]]) q.face([[x, 0, vs[i] + w], [x, 0, vs[i + 1] - w], [x, Y(vs[i + 1]), vs[i + 1] - w], [x, Y(vs[i]), vs[i] + w]], i % 2 ? S : B, [s, 0, 0]);
+    for (const [v, s] of [[c, -1], [e, 1]]) for (const [x, y] of [[a, m], [m, b]]) q.face([[x + w, 0, v], [y - w, 0, v], [y - w, Y(v), v], [x + w, Y(v), v]], x === a ? S : B, [0, 0, s]); });
+}
+
 export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
   const out = [], G = new Carver({ as: 'lakier' }), L = new Carver(), K = new Carver({ as: 'granit' });
   // --- nawierzchnie: nad ścieżkami z OSM, pod drogą rowerową i wodą ---
@@ -232,6 +248,7 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     const { S, gotowe } = zaplecze(T); for (const [x, z, k] of znaki) znakWykopu(S, x, z, k); out.push(...gotowe()); // kontenery, koparka, szalunki, palety i ostrzeżenia przy wykopie
   }
 
+  stopnie(K);
   // --- kandelabry (pięć kloszy; relief i klapę na płytach cokołu dokłada plac-meble.js) i wysokie maszty z pięcioma oprawami ---
   const HOT = [3, 2.9, 2.6], IRON = [0.09, 0.10, 0.10], GRAPH = [0.13, 0.145, 0.15];
   CANDELABRA.forEach(([x, z], nr) => { // według zdjęć z 2026 r.: zwężający się cokół, kolumna z pierścieniem w połowie, głowica z wolutami, cztery ramiona i piąta latarnia wyżej

@@ -48,4 +48,9 @@ Zdjęcia pokazują gotowy plac latem 2026 r. Wzięte z nich: granitowe podesty i
 - Usunięte, bo zdjęcia ich nie pokazują: drewniane skrzynie na dolnym placu, misy z bylinami przy latarniach, stojaki wystawy na górnym placu.
 - Przybliżone: wymiary latarni i podestów (z proporcji do ludzi), miejsca drzewek w donicach, gatunek drzewek (glediczja).
 - Wymyślone: treść banerów. Kształt sadzawki mieści się w obrysie płyt z OSM, ale brzeg jest wymyślony.
-- Pominięte: prawdziwa różnica wysokości między placami (stopnie są narysowane na płaskim), napis „Tu było…” z datą na południowym murze i tablica w chodniku, bo upamiętniają prawdziwą śmierć.
+- Pominięte: napis „Tu było…” z datą na południowym murze i tablica w chodniku, bo upamiętniają prawdziwą śmierć.
+
+## Stopnie między górnym a dolnym placem (31.12.2026)
+
+Tadeusz: „przecież tu są schody i trzeba podwyższyć wtedy to miejsce”. Pięć stopni po 13 cm i 60 cm głębokości (`src/geo/stopnie-placu.js`). Położenie z OSM i zdjęć, liczba stopni i wysokość 65 cm przyjęte. Górny plac zostaje na poziomie Pałacu, a dolny zaczyna się 65 cm niżej i podnosi o 1,2% ku Marszałkowskiej, więc Pałac i ulice nie zmieniły wysokości. Na obu końcach stopnie łagodnie zanikają, bo dalej zaczyna się budowa teatru i trawnik. Jedna poręcz stoi 3 m dalej niż w OSM, bo tamtędy biegną dwie linie na deskę.
+Gotowe rozwiązanie: ten sam miejscowy teren co przy obelisku i stawie (`geo/wzgorze.js`), bez nowej biblioteki.

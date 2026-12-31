@@ -20,4 +20,5 @@ function szyna(S) {
   const q = findLock(S, porecze(S), S.help, { gravity: G, wide: OBOK, skip: (e) => S.just(e) }); if (q?.lock) S.lock = q.lock;
 }
 // Po każdym kroku: gdy ciało jest w powietrzu, wysokość nad gruntem zmienia się także o różnicę samego gruntu.
-export function opadanie(S, lot) { const y = teren.y(S.x, S.z), p = S.grunt; S.grunt = y; if (lot && p !== undefined && y !== p && S.y >= 0 && Math.abs(y - p) < 1.5) S.y = Math.max(0, S.y - (y - p)); } // poniżej ulicy (schody do przejść) grunt nic nie zmienia
+// W centrum pochylenia poniżej 2% (dolna część placu Centralnego) w locie nie liczymy: oko ich nie widzi, a skoki i ślizgi wychodzą tak samo jak na równym.
+export function opadanie(S, lot) { const y = teren.y(S.x, S.z), p = S.grunt, d = Math.hypot(S.x - S.gruntX, S.z - S.gruntZ); S.grunt = y; S.gruntX = S.x; S.gruntZ = S.z; if (teren.siatka?.miejscowy && Math.abs(y - p) < 0.02 * d + 1e-6) return; if (lot && p !== undefined && y !== p && S.y >= 0 && Math.abs(y - p) < 1.5) S.y = Math.max(0, S.y - (y - p)); } // poniżej ulicy (schody do przejść) grunt nic nie zmienia

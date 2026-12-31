@@ -151,7 +151,7 @@ export class CollisionWorld {
   }
   // Nachylenie rampy pod stopami [dh/dx, dh/dz]; null na płaskim.
   slope(x, z, y) {
-    for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e), s.coping]; }
+    for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && !s.poziom && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { /* poziom: blat, który leży równo, a „ramp” ma tylko dlatego, że wysokość liczy się od pochyłego gruntu */ const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e), s.coping]; }
     return this.under?.slope(x, z, y) ?? null;
   }
   // Woda w fontannie: wewnątrz cembrowiny.

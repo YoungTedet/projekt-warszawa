@@ -1,3 +1,4 @@
+import { noski } from '../geo/stopnie-placu.js';
 import { headOn } from './carry.js';
 import * as THREE from 'three';
 import { mat, okryj, ruchomy } from '../world/przedmioty.js';
@@ -108,7 +109,7 @@ export class Rider {
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail', slideGrind = grind && s.grind.kind === 'slide';
-    this.root.position.set(s.x, s.y, s.z); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + s.tilt, s.dir, 0, 'YXZ');
+    this.root.position.set(s.x, s.y + (s.y > -0.05 && s.y < 0.3 ? noski(s.x, s.z) * (1 - Math.max(0, s.y) / 0.3) : 0), s.z); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + s.tilt, s.dir, 0, 'YXZ');
     if (s.drga > 0.02 && s.state === 'roll') { const q = s.drga, r = () => Math.random() * 2 - 1; this.root.position.y += q * 0.004 * (1 + r()); this.root.rotation.x += r() * q * 0.013; this.root.rotation.z += r() * q * 0.016; if (this.sp.v.hip) { this.sp.v.hip[1] += r() * q * 0.5; for (const n of ['hL', 'hR']) if (this.sp.v[n]) this.sp.v[n][1] += r() * q * 0.9; } } // wypustki dla niewidomych: deska drży, a z nią kolana i ręce
     if (this.last && Math.hypot(this.last[0] - s.x, this.last[1] - s.z) > 3) { this.sp = new Springs(); this.back = this.step = this.show = null; this.idle.reset(); } this.last = [s.x, s.z];
     if (bail) { this.show = null; this.idle.reset(); if (!this.down) { this.thud = false; this.press = 0; this.knee = null; this.bent = null; this.fall.start(s); this.face = this.turn.rotation.y; for (const n of ['L', 'R']) if (this.feet[n]) for (const [k, v] of [['f', this.feet[n].p], ['a', this.feet[n].a]]) { this.sp.x[k + n] = [...v]; this.sp.v[k + n] = v.map(() => 0); } const o = this.board; this.off = { p: o.position.toArray(), r: [o.rotation.x, 0, 0], y: o.rotation.y, z: o.rotation.z, t: 0, first: true }; } this.down = true; this.updateFall(s, dt); return; }

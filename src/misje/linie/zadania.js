@@ -23,10 +23,10 @@ export const spot = (id) => osie(SPOTY.find((q) => q.id === id));
 export function rurka() { const [a, b] = MEBLE.rurki.flatMap((r) => r.p.slice(1).map((q, i) => [r.p[i], q])).filter(([p, q]) => hypot(q[0] - p[0], q[1] - p[1]) > 24)[0], k = atan2(b[1] - a[1], b[0] - a[0]), c = cos(k), s = sin(k); return { w: (u, v) => [a[0] + u * c - v * s, a[1] + u * s + v * c] }; }
 
 const OPISY = () => [
-  { id: 'palac', trud: 3, nazwa: 'Linia pod Pałacem', gdzie: 'ławka i długi murek na placu Defilad', os: MUREK, tempo: 6.1, droga: [[-52, -3.4], [-37, -3.7], [-31, -3.5], [-19, 0.8], [-13, 1.3], [8, 1.4], [34, 1.8]],
-    triki: [slizg(-39.27, [-35.82, -4.3], '5050', { zejdz: 0.43, flip2: 'shove' }), flip(-25.21, 'kick'), slizg(-14.71, [-9.27, 0.55], 'nosegrind', { koniec: 'nose', flip: 'heel', zejdz: 2.03, flip2: 'kick' }), slizg(0.19, [3.72, 0.55], '5050', { zejdz: 1.19, flip2: 'tre' })] },
+  { id: 'palac', trud: 3, nazwa: 'Linia pod Pałacem', gdzie: 'ławka i długi murek na placu Defilad', os: MUREK, tempo: 6.1, droga: [[-52, -3.4], [-37, -3.7], [-31, -3.5], [-19, 1.05], [-13, 1.27], [8, 1.4], [34, 1.8]],
+    triki: [slizg(-39.27, [-35.82, -4.3], '5050', { zejdz: 0.43, flip2: 'shove' }), flip(-23.85, 'kick'), slizg(-12.34, [-9.18, 0.55], 'nosegrind', { koniec: 'nose', flip: 'heel', zejdz: 1.49, flip2: 'kick' }), slizg(2.41, [3.72, 0.55], '5050', { zejdz: 1.19, flip2: 'tre' })] },
   { id: 'rurka', trud: 2, nazwa: 'Ławka i dwa razy ta sama rurka', gdzie: 'rurka przy trawniku, plac Centralny', os: rurka(), tyl: 0.8, tempo: 5.5, droga: [[-31, 0.7], [-22.5, 0.5], [-15, -1.4], [-8, -1.4], [0, -0.72], [26, -0.72], [42, -1]],
-    triki: [slizg(-14.38, [-11.42, -2.1], '5050', { zejdz: 1.57, flip2: 'kick' }), slizg(-1.89, [2.93, 0], 'tailslide', { skos: 1, koniec: 'tail', zejdz: 2.34, flip2: 'shove' }), slizg(11.39, [14.53, 0], 'nosegrind', { koniec: 'nose', zejdz: 1.31, flip2: 'heel' })] },
+    triki: [slizg(-14.38, [-11.42, -2.1], '5050', { zejdz: 1.57, flip2: 'kick' }), slizg(-2.08, [2.93, 0], 'tailslide', { skos: 1, koniec: 'tail', zejdz: 2.35, flip2: 'shove' }), slizg(16.8, [19.9, 0], 'nosegrind', { koniec: 'nose', zejdz: 1, flip2: 'heel' })] },
   { id: 'maluch', trud: 2, nazwa: 'Nad maluchem', gdzie: 'murek i maluch na ulicy Przeskok', os: spot('przeskok'), tyl: 1.6, tempo: 6.1, droga: [[-30, 0], [-22, -0.15], [-14, -0.15], [-6, 0], [3.5, 0], [9, 0.7], [26, 0.7]],
     triki: [slizg(-21, [-17.07, -1], '5050', { zejdz: 1.4, flip2: 'shove' }), { ...flip(-1.5, 'kick'), nad: [0.5, 3.2], dopisek: 'nad maluchem', brak: 'Maluch został bez triku.' }, flip(11, 'tre')] },
   { id: 'fortepian', trud: 2, nazwa: 'Koncert na trzy krawędzie', gdzie: 'skrzynia i fortepian na ulicy', os: spot('fortepian'), tempo: 6.3, droga: [[-41.5, -1.8], [-24, -1.7], [-6, -1.6], [-4, -1.5], [6, -1.6], [20, -1.6]],
@@ -46,7 +46,7 @@ const OPISY = () => [
   { id: 'mlody', trud: 3, nazwa: 'Młody i szyna', gdzie: 'wymiana torów', za: 'mlody', os: spot('torowisko'), tempo: 6.3, droga: [[-56, 1], [-44, 1], [-28, 1.1], [-7, 1.4], [8, 1.4], [22, 1.2]],
     triki: [slizg(-42.15, [-37.4, 0.1], '5050', { flip: 'kick', zejdz: 3.82, flip2: 'tre' }), flip(-20.24, 'hard'), slizg(-10.31, [-6.36, 0.75], 'nosegrind', { koniec: 'nose', flip: 'heel', zejdz: 5.05, flip2: 'laser' })] },
   { id: 'pestka', trud: 3, nazwa: 'Pestka nie czeka', gdzie: 'długi murek i ławka na placu Defilad', za: 'pestka', os: { w: (u, v) => MUREK.w(-u, v) }, tempo: 6.1, droga: [[-27, 2.1], [-18, 2], [-8, 1.21], [10, 1.21], [17, 0.2], [31, -3.5], [37, -3.7], [50, -3.4]],
-    triki: [slizg(-9.85, [-3.53, 0.55], '5050', { flip: 'varial', zejdz: 1.48, flip2: 'tre' }), slizg(5.92, [9.22, 0.55], 'nosegrind', { koniec: 'nose', zejdz: 1.65, flip2: 'heel' }), flip(21.11, 'laser'), slizg(32.14, [35.2, -4.3], '5050', { zejdz: 1, flip2: 'hard' })] },
+    triki: [slizg(-9.85, [-3.53, 0.55], '5050', { flip: 'varial', zejdz: 1.48, flip2: 'tre' }), slizg(5.92, [9.22, 0.55], 'nosegrind', { koniec: 'nose', zejdz: 1.65, flip2: 'heel' }), flip(21.87, 'laser'), slizg(32.36, [35.2, -4.3], '5050', { zejdz: 0.49, flip2: 'hard' })] },
 ];
 
 let gotowe = null;

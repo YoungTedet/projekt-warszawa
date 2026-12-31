@@ -34,7 +34,7 @@ export function clearTribune(city) {
 }
 // Pięcioramienne kandelabry z OSM (x, z): cztery przy schodach i cztery na górnym placu.
 export const CANDELABRA = [[98.4, -14.4], [89.3, -39.3], [83.3, -55.6], [104, 2.2], [63.4, 16.2], [71.6, 38.4], [43.2, -39.6], [35.2, -61.8]];
-// Granitowe podesty pod latarniami przy stopniach (obrys murków z OSM) w osiach trybuny: [u0, u1, v0, v1]; kolejność jak pierwsze cztery wpisy CANDELABRA. Pozostałe latarnie stoją na niskich płytach.
+// Granitowe podesty pod latarniami przy stopniach (obrys murków z OSM) w osiach trybuny: [u0, u1, v0, v1]; kolejność jak pierwsze cztery wpisy CANDELABRA. Stoją na stopniach (geo/stopnie-placu.js), więc blat liczy się od górnego placu, a kolizje dodaje plac-meble.js. Pozostałe latarnie stoją na niskich płytach.
 export const PODESTY = [[12.4, 14.9, 58.2, 63.3], [-14.1, -11.6, 58.2, 63.4], [-32, -29.2, 58.2, 63.4], [29.8, 33.3, 58.2, 63.3]], PODEST_H = 0.5, COKOL = { h: 1.7, dol: 0.85, gora: 0.66 };
 export const podstawa = (i) => (i < PODESTY.length ? PODEST_H : 0.35); // na jakiej wysokości stoi cokół latarni
 // Dziesięciometrowe maszty z pięcioma oprawami (OSM: light:count=5).
@@ -116,7 +116,6 @@ export default {
     // --- drobne bryły placu: cokoły kandelabrów, nogi ławek kręgowych, granitowe głazy ---
     const s = createKit('plac-centralny', 'Plac Centralny', { x: 0, z: 0, angle: 0 }), gran = { color: GRANITE, roof: 0xb6b4ae, style: STYLE.BLANK }, metal = { color: 0x4a4f52, roof: 0x4a4f52, style: STYLE.BLANK };
     const turned = (x, z, a, l, d) => { const c = Math.cos((a * Math.PI) / 180), q = Math.sin((a * Math.PI) / 180); return [[-l, -d], [l, -d], [l, d], [-l, d]].map(([u, v]) => [x + u * c - v * q, z + u * q + v * c]); };
-    PODESTY.forEach(([a, b, c, d]) => t.box(a, b, c, d, 0, PODEST_H, { color: 0xaeaca6, roof: 0xb9b7b1, style: STYLE.BLANK, granite: true }));
     CANDELABRA.forEach(([x, z], i) => { const y = podstawa(i), r = COKOL.gora - 0.02; if (i >= PODESTY.length) s.prism(turned(x, z, 70, 1, 1), 0, y, gran); s.prism(turned(x, z, 70, r, r), y, y + COKOL.h - 0.02, gran); }); // skośne ściany cokołu dokłada decor/plac-centralny.js
     for (const [x, z] of RING_BENCHES) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s.prism(turned(x + Math.cos(a) * 1.45, z + Math.sin(a) * 1.45, (a * 180) / Math.PI, 0.2, 0.03), 0, 0.42, metal); }
     for (const [x, z, a] of BOULDERS) s.prism(turned(x, z, a, 0.85, 0.42), 0, 0.55, gran);

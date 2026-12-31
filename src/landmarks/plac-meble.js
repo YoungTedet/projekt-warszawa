@@ -5,7 +5,8 @@
 import { inPolygon, distToSegment } from '../geo/polygon.js';
 import { PROP } from '../data/props.js';
 import { pomnikiSolids, SHOW_NEON, NEON, HEAD, NOZYCZKI, OBELISKS } from './pomniki.js';
-import { CANDELABRA, RING_BENCHES, PODESTY, BOULDERS, TRIBUNE, MASTS, SITE, MSN, TRYB } from './muzeum-sztuki.js';
+import { CANDELABRA, RING_BENCHES, PODESTY, PODEST_H, BOULDERS, TRIBUNE, MASTS, SITE, MSN, TRYB } from './muzeum-sztuki.js';
+import { STOPNIE, wysokoscOsi, naOsie } from '../geo/stopnie-placu.js';
 import { budowaSolids, budowaKrawedzie, budowaOmijaj, WEJSCIA, otwor } from './budowa-tr.js';
 
 export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], rurki: [], bowls: [], rails: [], cubes: [], frames: [], beds: [], sznurki: [], table: null };
@@ -56,6 +57,9 @@ export function furnishPlac(city) {
   const solids = (city.solids ??= []), box = (id, x, z, h, w) => solids.push({ id, y0: 0, y1: h, rings: [[[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]]] });
   const slab = (id, h, pts) => solids.push({ id, y0: 0, y1: h, rings: [pts] }), rect = (id, h, u0, u1, v0, v1) => slab(id, h, [onPlac(u0, v0), onPlac(u1, v0), onPlac(u1, v1), onPlac(u0, v1)]);
   solids.push(...budowaSolids()); (city.porecze ??= []).push(...budowaKrawedzie()); (city.omijaj ??= []).push(...budowaOmijaj()); // parkan z trzema wejściami, wykop i przeszkody: budowa-tr.js
+  { // podesty latarni: równy blat nad pochyłym gruntem, w dwóch częściach, bo grunt załamuje się na górnym stopniu
+    const S = STOPNIE, blat = (x, z) => PODEST_H - wysokoscOsi(...naOsie(x, z)); for (const [a, b, c, d] of PODESTY) for (const [v0, v1] of [[c, S.v1], [S.v1, d]]) solids.push({ id: 'podest latarni', y0: 0, y1: PODEST_H - wysokoscOsi((a + b) / 2, v0), ramp: blat, poziom: true, rings: [[onPlac(a, v0), onPlac(b, v0), onPlac(b, v1), onPlac(a, v1)]] });
+  }
   { // kontenery z piętrem; schody są tylko do oglądania, więc zamyka je bryła do poręczy
     const K = KONTENERY, bryla = (id, h, a, b, c, d) => slab(id, h, [[a, c], [b, c], [b, d], [a, d]].map((p) => przyKontenerach(...p))); bryla('kontenery budowy', 5.2, -8.8, 8.8, -K.w / 2, K.w / 2);
     bryla('schody budowy', 3.7, K.schody.x[0], K.schody.x[2], K.galeria[1] + 0.02, K.schody.z[1]); for (const x of K.slupki) bryla('słupek galerii', 3.7, x - 0.05, x + 0.05, K.galeria[1] - 0.1, K.galeria[1]);
@@ -67,8 +71,8 @@ export function furnishPlac(city) {
     const { u: [a, b], v } = TABLE; MEBLE.table = TABLE; rect('stół', 0.76, a, b, v - 0.42, v + 0.42); for (const s of [-1, 1]) rect('ława', 0.46, a, b, v + s * 0.86 - 0.19, v + s * 0.86 + 0.19);
     for (let u = a; u <= b; u += 1.5) taken.push([...onPlac(u, v), 1.5]);
   }
-  // Poręcze przy biegach z OSM.
-  for (const u of [-23.6, 3.6, 17.4, 23.5]) { MEBLE.rails.push(u); rect('poręcz', 0.95, u - 0.05, u + 0.05, 57.7, 60.4); taken.push([...onPlac(u, 59), 1.6]); }
+  // Poręcze przy biegach z OSM; pierwsza stoi 3 m dalej na północ niż w OSM (−23,6), bo środkiem schodów biegną dwie linie na deskę.
+  for (const u of [-20.6, 3.6, 17.4, 23.5]) { MEBLE.rails.push(u); rect('poręcz', 0.95, u - 0.05, u + 0.05, 57.7, 60.4); taken.push([...onPlac(u, 59), 1.6]); }
   const spot = (x, z, m) => { for (let k = 0; k < 40; k++) { const a = k * 2.4, r = 0.35 * Math.sqrt(k), p = [x + Math.cos(a) * r, z + Math.sin(a) * r]; if (free(...p, m) && !onLawn(...p)) return p; } return null; };
 
   for (const [x, z, a] of PILLARS) { const p = spot(x, z, 0.8); if (!p) continue; MEBLE.pillars.push([...p, a]); taken.push([...p, 0.8]); box('słup', ...p, 3.1, 0.32); }
