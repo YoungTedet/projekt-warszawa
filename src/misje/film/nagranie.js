@@ -4,13 +4,13 @@ export class Nagranie {
   static mozna() { return typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream; }
   // mixer: src/audio/mixer.js; bez dźwięku nagrywa sam obraz.
   constructor(mixer = null) { this.mixer = mixer; this.rec = null; this.t = 0; }
-  // zrodlo: płótno, które widać w wizjerze.
-  start(zrodlo) {
+  // zrodlo: płótno, które widać w wizjerze; bity: na sekundę obrazu.
+  start(zrodlo, { fps = FPS, bity = 6e6 } = {}) {
     this.t = 0; this.zegar = 0; this.od = performance.now(); this.mapa = [0, 0]; this.kawalki = []; if (!Nagranie.mozna()) return false;
     try {
-      const tory = [...zrodlo.captureStream(FPS).getVideoTracks()];
+      const tory = [...zrodlo.captureStream(fps).getVideoTracks()];
       if (this.mixer?.ctx?.state === 'running' && this.mixer.end) { this.ucho = this.mixer.ctx.createMediaStreamDestination(); this.mixer.end.connect(this.ucho); tory.push(...this.ucho.stream.getAudioTracks()); }
-      const typ = TYPY.find((t) => MediaRecorder.isTypeSupported?.(t)); this.tory = tory; this.rec = new MediaRecorder(new MediaStream(tory), { ...(typ ? { mimeType: typ } : {}), videoBitsPerSecond: 6e6 }); this.rec.ondataavailable = (e) => { if (e.data?.size) this.kawalki.push(e.data); }; this.rec.start(1000); return true;
+      const typ = TYPY.find((t) => MediaRecorder.isTypeSupported?.(t)); this.tory = tory; this.rec = new MediaRecorder(new MediaStream(tory), { ...(typ ? { mimeType: typ } : {}), videoBitsPerSecond: bity }); this.rec.ondataavailable = (e) => { if (e.data?.size) this.kawalki.push(e.data); }; this.rec.start(1000); return true;
     } catch (e) { console.warn('Nagranie:', e.message); this.sprzatnij(); return false; }
   }
   get filmu() { return (this.zegar + (this.rec?.state === 'paused' ? 0 : performance.now() - this.od)) / 1000; }
