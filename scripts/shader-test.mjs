@@ -59,3 +59,10 @@ for (const f of readdirSync(SRC, { recursive: true }).filter((p) => p.endsWith('
 ok('shadery przejrzane', n > 100 && ile > 100, `${n} plików, ${ile} napisów z GLSL`);
 if (bad) { console.log(`Błędów: ${bad}`); process.exit(1); }
 console.log('Żaden komentarz nie połyka kodu shadera.');
+
+// Dodatki three.js, których nie ma na liście w vite.config.js, serwer deweloperski przygotowuje w trakcie gry i strona przeładowuje się w połowie wczytywania.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const lista = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8'), brak = new Set();
+  for (const f of readdirSync(SRC, { recursive: true })) if (f.endsWith('.js')) for (const [, p] of readFileSync(SRC + f, 'utf8').matchAll(/['"]three\/addons\/([\w/.-]+)['"]/g)) if (!lista.includes(`'${p}'`)) brak.add(`${p} (${f})`);
+  if (brak.size) { console.log(`Dopisz do DODATKI w vite.config.js: ${[...brak].join(', ')}`); process.exitCode = 1; } else console.log('Dodatki three.js są na liście w vite.config.js.');
+}
