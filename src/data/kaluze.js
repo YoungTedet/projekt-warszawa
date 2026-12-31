@@ -4,7 +4,9 @@ import { Ground, rect } from './placement.js';
 import { COVER } from './streetscape.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
-export const RODZAJ = { KRAWEZNIK: 0, KOLEINA: 1, SKRAJ: 2, DOLEK: 3, PLYTA: 4, NIECKA: 5 }; // dwa ostatnie to woda wodotrysków w posadzce (wodotryski()): prostokąt i elipsa
+export const RODZAJ = { KRAWEZNIK: 0, KOLEINA: 1, SKRAJ: 2, DOLEK: 3, PLYTA: 4, NIECKA: 5, LUSTRO: 6 }; // 4 i 5 to woda wodotrysków w posadzce (wodotryski()): prostokąt i elipsa; 6 to spokojna sadzawka na placu Centralnym
+// Lustro wody na placu Centralnym (kształt dobrany tak, żeby mieścił się w obrysie płyt z OSM).
+export const SADZAWKA = { x: 159.5, z: -88.5, a: -0.2, L: 10, W: 5.5, s: 0.34, k: RODZAJ.LUSTRO };
 const ODSTEP = [0, 62, 46, 58], KROPLA = 7; // m między kałużami danego rodzaju (przy krawężniku liczy się ODSTEP_KR) i wolne miejsce wokół pasów
 const ODSTEP_KR = 54, CELL = 6, key = (i, j) => i * 100003 + j, hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 

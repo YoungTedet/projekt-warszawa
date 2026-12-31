@@ -6,6 +6,7 @@ import { BANERY } from '../../data/grafiki.js';
 const W = 1024, ROW = 80, SIGNS = {
   sala: ['SALA  KONGRESOWA', '#64221e', 9], restauracja: ['RESTAURACJA', '#26221d', 6], klub: ['KLUB MUZYCZNY', '#26221d', 6], teatr: ['TEATR', '#2f2a24', 14], lalki: ['TEATR LALEK', '#2f2a24', 10],
   dramat: ['TEATR DRAMATYCZNY', '#2f2a24', 8], kino: ['KINO', '#e4dfd0', 18], muzeum: ['MUZEUM', '#2f2a24', 14], technika: ['MUZEUM TECHNIKI', '#2f2a24', 8], mlodziez: ['PAŁAC MŁODZIEŻY', '#2f2a24', 8], info: ['INFORMACJA TURYSTYCZNA', '#2f2a24', 5], y1955: ['1955', '#7d6a45', 8], y1952: ['1952', '#7d6a45', 8],
+  pkin: ['PAŁAC  KULTURY  I  NAUKI', '#b3202b', 7], dramatB: ['TEATR  DRAMATYCZNY', '#efe9db', 7], studio: ['STUDIO', '#efe9db', 14],
 };
 const KEYS = Object.keys(SIGNS), PW = 170, PH = 420, POSTERS = 6, H = KEYS.length * ROW + PH;
 
@@ -40,8 +41,8 @@ export function napisy(worldUniforms) {
   const { t, fit } = atlas(), p = [], n = [], uv = [], ph = [], idx = [];
   // Afisze (dolna część atlasu) są podświetlone z portyku, litery nocą ledwie widać, tylko „KINO” świeci.
   const mat = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false });
-  const kino = fit.kino.v;
-  mat.onBeforeCompile = (sh) => { fotoPatch(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uLamps * (vMapUv.y > ${kino[0].toFixed(4)} && vMapUv.y < ${kino[1].toFixed(4)} ? 1.8 : vMapUv.y < ${(PH / H).toFixed(4)} ? 0.35 : 0.10);\n#include <opaque_fragment>`); };
+  const kino = fit.kino.v, pkin = fit.pkin.v;
+  mat.onBeforeCompile = (sh) => { fotoPatch(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uLamps * (vMapUv.y > ${kino[0].toFixed(4)} && vMapUv.y < ${kino[1].toFixed(4)} ? 1.8 : vMapUv.y > ${pkin[0].toFixed(4)} && vMapUv.y < ${pkin[1].toFixed(4)} ? 1.5 : vMapUv.y < ${(PH / H).toFixed(4)} ? 0.35 : 0.10);\n#include <opaque_fragment>`); };
   const strip = (at, N, u0, u1, v0, v1, seg, F) => { const b = p.length / 3; for (let i = 0; i <= seg; i++) { const q = i / seg, k = N(q); for (const [s, v] of [[0, v0], [1, v1]]) { p.push(...at(q, s)); n.push(...k); uv.push(u0 + (u1 - u0) * q, v); ph.push(...(F ? fotoAt(F, q, s) : NO_FOTO)); } } for (let i = 0; i < seg; i++) { const a = b + i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } };
   const normal = (c, a, b) => [a * c.c - b * c.s, 0, a * c.s + b * c.c];
   return {

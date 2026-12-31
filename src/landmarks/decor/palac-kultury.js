@@ -5,10 +5,12 @@ import { TEX } from '../../world/textures.js';
 import { buildBuildings } from '../../world/buildings.js';
 import { Carver } from './rzezbiarz.js';
 import { iglica } from './iglica.js';
-import { FRAME, U, V, Y, PORTICOS, BUILT, GATES, ENDS, WINGS, DRUM } from '../palac-kultury.js';
+import { FRAME, U, V, Y, PORTICOS, BUILT, GATES, ENDS, WINGS, DRUM, SIDE, SIDE_V } from '../palac-kultury.js';
+import { mat as mat_ } from '../../world/przedmioty.js';
 import { TAG, sweeper } from './palac-rzezba.js';
 import { boki } from './palac-boki.js';
 import { napisy } from './palac-napisy.js';
+import { banery } from './palac-banery.js';
 
 const RIB = 0xd2c7b1, TRIM = 0xdad0bb, DARK = 0x2b2723, GOLD = 0xb8995a, GREY = 0xa79a82;
 const LOGGIA = Array(9).fill([0, 0, -1, TAG.LOGGIA]);
@@ -66,7 +68,7 @@ function litFacade() {
   return m;
 }
 
-export function palacKultury({ worldUniforms }) {
+export function palacKultury({ worldUniforms, propMaterial }) {
   const c = new Carver(FRAME);
   const box = (d, r, t0, t1, y0, y1, out, col) => { const p = PLANE(d, r), q = p + M(d) * out, a = AXIS(d); alongU(d) ? c.box(a + t0, a + t1, p - M(d) * 0.3, q, y0, y1, col, { bottom: out > 0.5 }) : c.box(p - M(d) * 0.3, q, a + t0, a + t1, y0, y1, col, { bottom: out > 0.5 }); };
   const win = (d, r, t, y0, y1, w, o) => c.win(d, PLANE(d, r), AXIS(d) + t, y0, y1, w, { out: 0.12, ...o });
@@ -250,7 +252,15 @@ export function palacKultury({ worldUniforms }) {
   for (const u of [-14.9, -2.9, 9.1]) { c.bar([u, 14, -48.5], [u, 11.3, -48.5], 0.05, DARK); c.lathe(u, -48.5, [[0.1, 11.4], [0.42, 11.2], [0.46, 10.4], [0.34, 9.9], [0.05, 9.7]], 8, 0xcdb27a); }
   // Ściany brył jeszcze raz, w tych samych punktach, z materiałem iluminacji (LessEqual: wygrywa siatka rysowana później).
   const mat = litFacade(), sign = napisy(worldUniforms), sides = boki(sign).map((k) => { const m = k.mesh(mat); m.name = 'boki Pałacu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 300, near: m.geometry, far: null }; return m; }); // do 300 m: bez dalekiego cienia, bryły rzucają własny
-  const out = [c.mesh(mat), ...sides, sign.mesh()], skin = BUILT.length && buildBuildings({ buildings: BUILT }).geometry;
+  // Czerwony neon nad portykiem na dwóch stalowych szynach i banery między kolumnami (zdjęcia z 2026 r.).
+  sign.flat(c, 'pkin', 'E', -53.35, -2.9, 16.5, 1.85, 0.32);
+  const ramy = new Carver({ ...FRAME }), CIEMNA = mat_('lakier', 0x2a2422), BAN = [[0, 13.1], [1, 9.1], [2, 5.1], [3, -14.9], [4, -18.9]].map(([k, u], i) => [k, 'E', -51.2, u, i ? 5.7 : 6.2, 13, 1.9]);
+  SIDE.forEach(([u, d], e) => { if (e) [5, 6, 7].forEach((k, i) => BAN.push([k, d > 0 ? 'S' : 'N', u - d, SIDE_V + (i - 1) * 4.13, 3.3, 9.2, 1.75])); });
+  for (const y of [15.98, 17.02]) ramy.bar([-14.5, y, -53.55], [8.7, y, -53.55], 0.06, CIEMNA);
+  for (let u = -14; u < 8.8; u += 2.2) ramy.bar([u, 16, -53.3], [u, 16, -53.58], 0.05, CIEMNA);
+  for (const [, dir, plane, t0, y0, y1, w] of BAN) for (const y of [y0, y1]) { const ns = dir === 'S' || dir === 'N', k = 2.2; ramy.bar(...[-k / 2, k / 2].map((q) => (ns ? [plane, y, t0 + q] : [t0 + q, y, plane])), 0.05, CIEMNA); }
+  const rm = ramy.mesh(propMaterial); rm.name = 'mocowania banerów Pałacu'; rm.boundingSphere = rm.geometry.boundingSphere; rm.userData.lod = { at: 160, near: rm.geometry, far: null };
+  const out = [c.mesh(mat), ...sides, sign.mesh(), rm, banery(c, worldUniforms, BAN)], skin = BUILT.length && buildBuildings({ buildings: BUILT }).geometry;
   if (skin) { const m = new THREE.Mesh(skin, mat); m.renderOrder = 1; m.receiveShadow = true; out.push(m); }
   return out;
 }

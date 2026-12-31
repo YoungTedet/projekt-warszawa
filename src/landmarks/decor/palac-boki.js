@@ -130,7 +130,7 @@ export function boki(sign) {
     const S = d > 0 ? 'S' : 'N', wall = u - d * 4.05; for (const o of SIDE_COLS) column(c, u - d, SIDE_V + o, 0.68, FLOOR.side, 9.6, PALE);
     tagged(c, TAG.PORCH, () => c.panel(S, wall, SIDE_V - 10.4, SIDE_V + 10.4, FLOOR.side, 9.6, INNER, null, 0.03)); ceiling(c, Math.min(wall, u - d * 0.2), Math.max(wall, u - d * 0.2), SIDE_V - 10.4, SIDE_V + 10.4, 9.58, 1, 5);
     for (const o of [-4.13, 0, 4.13]) { door(c, S, wall, SIDE_V + o, FLOOR.side, 4.2, 2.4); pane(c, S, wall, SIDE_V + o, 5.4, 8.6, 2.4, { rows: 2 }); if (!e) sign.poster(c, [0, 3, 5][Math.round(o / 4.13) + 1], S, u - d, SIDE_V + o, 4, 8, 1.7); }
-    sign.flat(c, e ? 'dramat' : 'teatr', S, u, SIDE_V, 11.1, 1.5, 0.12);
+    sign.flat(c, e ? 'dramatB' : 'studio', S, u, SIDE_V, 11.1, 1.5, 0.12);
   });
   // Posągi w edykułach na długich ścianach pawilonów, między oknami.
   [[-86.25, -85.6, 'E'], [-107.65, -85.6, 'E'], [81.32, -86, 'E'], [102.58, -86, 'E'], [-85.4, 85.45, 'W'], [-107, 85.45, 'W'], [82.92, 85.1, 'W'], [105.4, 85.1, 'W']].forEach(([u, v, d], i) => {

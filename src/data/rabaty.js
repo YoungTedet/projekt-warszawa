@@ -88,14 +88,16 @@ export function plantCity(city) {
     if (mix) { const w = (Math.sin(px * 1.9 + Math.sin(pz * 1.3) * 1.7) + Math.sin(pz * 2.3 + px * 0.7) + 2) / 4, t = Math.min(0.999, Math.max(0, w * 0.75 + hash(z, x + 3) * 0.25)), g = mix.find((m) => ((t * 1.6 + hash(Math.round(px / 2.1), Math.round(pz / 2.1))) % 1) < m[1]); add(g[2] ?? 3, px, pz, g[0], q, 0.80 + 0.42 * ((q * 7.3) % 1), 0); continue; }
     add(kind === 2 && q > 0.86 ? 0 : kind, px, pz, pal, q, 0.72 + 0.56 * ((q * 7.3) % 1), 0);
   } }
-  // Górny plac: byliny w plamach jednego gatunku, między nimi trawy ozdobne, w prześwitach widać korę.
+  // Górny plac: niskie zielone kępy i trawy rozstawione luźno na żwirze, kwitnie co dziesiąta (zdjęcia z 2026 r.).
   for (const { rings, bb } of plac) for (let z = bb[1]; z < bb[3]; z += 0.5) for (let x = bb[0]; x < bb[2]; x += 0.5) {
-    const q = hash(x, z), px = x + q * 0.5, pz = z + hash(z, x) * 0.5, patch = Math.sin(px * 0.9 + Math.sin(pz * 0.7) * 2) + Math.sin(pz * 1.1 + px * 0.3); if (patch < -0.9 || !inPolygon(px, pz, rings)) continue;
-    add(patch > 0.95 ? 2 : 0, px, pz, Math.floor(hash(Math.round(px / 2.4), Math.round(pz / 2.4)) * 4), q, 0.72 + 0.5 * ((q * 7.3) % 1), FREE);
+    const q = hash(x, z), px = x + q * 0.5, pz = z + hash(z, x) * 0.5, patch = Math.sin(px * 0.9 + Math.sin(pz * 0.7) * 2) + Math.sin(pz * 1.1 + px * 0.3); if (patch < -0.9 || hash(px, z) < 0.35 || !inPolygon(px, pz, rings)) continue;
+    const los = hash(pz, px), rodzaj = los < 0.1 ? 0 : los < 0.62 ? 1 : 2; add(rodzaj, px, pz, Math.floor(hash(Math.round(px / 2.4), Math.round(pz / 2.4)) * 4), q, (rodzaj === 1 ? 0.45 : 0.62) + 0.3 * ((q * 7.3) % 1), FREE);
   }
   // Trybuna honorowa: donice i pnącza na ścianie od Marszałkowskiej, w osiach trybuny.
   if (!city.tiles[`${Math.floor(TRIBUNE.x / city.tileSize)},${Math.floor(TRIBUNE.z / city.tileSize)}`]) return;
-  for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.62; u < b - 0.5; u += 0.46) for (let v = Math.min(c + 0.55, (c + d) / 2); v < d - 0.38; v += 0.46) { const q = hash(u, v), [x, z] = onPlac(u + (q - 0.5) * 0.12, v + (hash(v, u) - 0.5) * 0.12); PLANTS[q > 0.7 ? 2 : 0].push(x, z, Math.floor(hash(Math.round(u / 2), y) * 4), q, 0.62 + 0.26 * ((q * 7.3) % 1), y + 0.02); }
+  for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.62; u < b - 0.5; u += 0.46) for (let v = Math.min(c + 0.55, (c + d) / 2); v < d - 0.38; v += 0.46) { const q = hash(u, v), [x, z] = onPlac(u + (q - 0.5) * 0.12, v + (hash(v, u) - 0.5) * 0.12); const los = hash(v, u + 5); if (los < 0.3) continue; const k = los < 0.4 ? 0 : los < 0.78 ? 1 : 2; PLANTS[k].push(x, z, Math.floor(hash(Math.round(u / 2), y) * 4), q, (k === 1 ? 0.32 : 0.5) + 0.22 * ((q * 7.3) % 1), y + 0.02); }
+  for (const [u, v, y, s] of TRYB.krzewy) { const [x, z] = onPlac(u, v); PLANTS[1].push(x, z, 1, hash(u, v), s, y + 0.02); }
+  for (let v = -3.8; v < 5.4; v += 0.42) { const q = hash(v, 11); if (v > -3.5 && v < 1.2 ? q > 0.12 : q > 0.75) continue; const n = 1 + Math.floor(q * 9); for (let k = 0; k < n; k++) { const [x, z] = onPlac(-13.32, v + (hash(v, k) - 0.5) * 0.2); PLANTS[1].push(x, z, 2, hash(k + 1, v), 0.42 - 0.024 * k, Math.max(FREE, k * 0.19 - 0.05)); } } // pnącza na północnym murze
   for (let u = -9; u < 4.8; u += 0.36) { // pędy różnej wysokości, u góry drobniejsze i odchylone
     const q = hash(u, 3), n = q < 0.3 ? 0 : 1 + Math.floor(9 * Math.max(0, Math.sin(u * 0.8 + 1) * 0.6 + q - 0.45)); let w = u;
     for (let k = 0; k < n; k++) { w += (hash(u, k) - 0.5) * 0.26; const [x, z] = onPlac(w, -4.84); PLANTS[1].push(x, z, 2, hash(k + 1, u), 0.46 - 0.024 * k + 0.12 * hash(w, k), Math.max(FREE, k * 0.19 - 0.05)); }

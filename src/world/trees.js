@@ -391,16 +391,16 @@ export function treeAt(x, z, r) {
 }
 export function fallenFrom() {
   const { m, c } = all, out = [];
-  for (let i = 0; i < m.length; i += 16) { const q = (i / 16) * 3, k = Math.floor(c[q] / 4), S = SPECIES[k], w = Math.hypot(m[i], m[i + 1], m[i + 2]); out.push({ x: m[i + 12], z: m[i + 14], r: w * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), fall: Math.floor(c[q + 1] / 4) / 63, k: LITTER[S.name] }); }
+  for (let i = 0; i < m.length; i += 16) { if (m[i + 13] > 0.5) continue; const q = (i / 16) * 3, k = Math.floor(c[q] / 4), S = SPECIES[k], w = Math.hypot(m[i], m[i + 1], m[i + 2]); out.push({ x: m[i + 12], z: m[i + 14], r: w * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), fall: Math.floor(c[q + 1] / 4) / 63, k: LITTER[S.name] }); }
   return out;
 }
 
 export function buildTrees(tile, key) {
   for (let i = 0, p = tile.props ?? []; i < p.length; i += 5) if (p[i] === PROP.BENCH) trample(p[i + 1] / 100, p[i + 2] / 100, 1.35, 0.80); // wydeptane przed ławkami
-  const n = tile.trees.length / 2;
-  if (!n) return null;
+  const wDonicach = tile.drzewka ?? [], n = tile.trees.length / 2, razem = n + wDonicach.length; // drzewka: [x, z, wysokość ziemi, wysokość] w metrach
+  if (!razem) return null;
   seed = [...key].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
-  const walls = [], pts = [], group = new THREE.Group(), m = new THREE.InstancedMesh(GEOMETRY[1], farMaterial, n), box = new THREE.Box3();
+  const walls = [], pts = [], group = new THREE.Group(), m = new THREE.InstancedMesh(GEOMETRY[1], farMaterial, razem), box = new THREE.Box3();
   for (const b of tile.buildings) if (b.y0 < 900) { const r = unpack(b.r[0]); r.forEach((a, i) => walls.push([...a, ...r[(i + 1) % r.length]])); }
   for (let i = 0; i < n; i++) pts.push([tile.trees[2 * i] / 100, tile.trees[2 * i + 1] / 100]);
   const o = new THREE.Object3D(), c = new THREE.Color();
@@ -416,6 +416,10 @@ export function buildTrees(tile, key) {
     if (k === K.klon && rand() < 0.035) c.setRGB(0.62 * l, 0.17 * l, 0.72 * l); // pojedyncze klony purpurowe: w czerwcu ciemnobordowe, nie rude
     c.r += 4 * k + 0.001; c.g += 4 * Math.round(63 * fallOf(k, x, z)); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); all.m.push(...o.matrix.elements); all.c.push(c.r, c.g, c.b);
     trample(x, z, Math.min(2.2, 0.35 + h * 0.075), 0.95); if (w * S.r > 3) trample(x, z, w * S.r * 0.9, 0.34); // goła ziemia przy pniu, rzadsza trawa w cieniu
+  });
+  wDonicach.forEach(([x, z, y, h], i) => { // glediczje w donicach trybuny: stoją wyżej niż ziemia
+    const k = K.glediczja, w = h * 1.05, l = 0.94 + 0.12 * hash(x, z); o.position.set(x, y, z); o.rotation.y = hash(z, x) * 6.283; o.scale.set(w, h, w); o.updateMatrix(); box.expandByPoint(o.position.clone().setY(y + h)); c.setRGB(l, l, l);
+    c.r += 4 * k + 0.001; c.g += 4 * Math.round(63 * fallOf(k, x, z)); m.setMatrixAt(n + i, o.matrix); m.setColorAt(n + i, c); all.m.push(...o.matrix.elements); all.c.push(c.r, c.g, c.b);
   });
   m.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); m.boundingSphere.radius += 7;
   m.customDepthMaterial = depthMaterial; m.castShadow = m.receiveShadow = true; m.name = 'drzewa';

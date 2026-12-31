@@ -40,3 +40,12 @@ Odczytane osobnym zapytaniem 24.12.2026 i wpisane ręcznie w `src/landmarks/pomn
 - Ze zdjęć: płyty prawie kwadratowe, fugi na wprost, sześć płyt między ciemnymi pasami w obu kierunkach, odcienie szare i ciepłe na przemian, pas także z płyt.
 - Oszacowane według wzrostu ludzi na zdjęciu: płyta 0,75 m, pas 0,30 m, krata co 4,8 m. Położenie kraty względem Pałacu jest przybliżone.
 - Duże płyty z pasami jasnej kostki na alei od strony Dworca Śródmieście to osobna nawierzchnia (`referencje-film.md`).
+
+## Poprawki według siedmiu zdjęć Tadeusza (31.12.2026)
+
+Zdjęcia pokazują gotowy plac latem 2026 r. Wzięte z nich: granitowe podesty i zwężane cokoły latarni (`PODESTY`, `COKOL` w `muzeum-sztuki.js`), kolumna z pierścieniem i wolutami, pięć mlecznych kloszy; żwir w rabatach i donicach; drzewka i krzewy w donicach (`TRYB.drzewka`, `TRYB.krzewy`; rysuje je `trees.js` z listy `tile.drzewka`); ciemny granit trybuny; przeszklenie i pnącza przy północnym murze; sznurki wokół trawników (`MEBLE.sznurki`, bez kolizji); okrągłe ławki; łuk zielonych leżaków (`LEZAKI`); lustro wody (`SADZAWKA` w `data/kaluze.js`, ta sama tafla co kałuże); czerwony napis i banery na Pałacu (`decor/palac-banery.js`).
+
+- Usunięte, bo zdjęcia ich nie pokazują: drewniane skrzynie na dolnym placu, misy z bylinami przy latarniach, stojaki wystawy na górnym placu.
+- Przybliżone: wymiary latarni i podestów (z proporcji do ludzi), miejsca drzewek w donicach, gatunek drzewek (glediczja).
+- Wymyślone: treść banerów. Kształt sadzawki mieści się w obrysie płyt z OSM, ale brzeg jest wymyślony.
+- Pominięte: prawdziwa różnica wysokości między placami (stopnie są narysowane na płaskim), napis „Tu było…” z datą na południowym murze i tablica w chodniku, bo upamiętniają prawdziwą śmierć.

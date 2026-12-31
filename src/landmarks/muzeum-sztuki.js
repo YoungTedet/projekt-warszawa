@@ -20,7 +20,9 @@ export const PORTAL = { t: [15.3, 26], y: [Y.under, 11.1], d: 0.5 };
 export const STRIPS = { W: [[-44, -22], [15, 50]], E: [[-30, -8], [8, 47]] };
 // Trybuna honorowa: środek i kierunek (oś długa równoległa do frontu Pałacu).
 export const TRIBUNE = { x: 151.6, z: -48.2, angle: 70 };
-export const TRYB = { rail: { u: 5.6, h: 0.6, at: [[5.35, 'h0'], [3.1, 'h1'], [1.5, 'h1'], [-0.1, 'h2'], [-1.1, 'h2']] }, h0: 0.39, h1: 1.215, h2: 2.04, beds: [[-5.4, 2.2, 0.7, 4.3, 2.4], [-11.4, -7.5, 3, 5.6, 1.5], [-11.4, -7.5, 1, 3, 2.3], [-12.05, -8.3, -2.6, -1.8, 2.5], [-8.1, -2.2, -3.4, -1.8, 2.5], [9, 12.05, -2.4, 2.2, 2.5], [9, 12.05, 2.2, 5.6, 1.8], [-10.1, 3.6, 8.6, 9.85, 0.5]] };
+export const TRYB = { rail: { u: 5.6, h: 0.6, at: [[5.35, 'h0'], [3.1, 'h1'], [1.5, 'h1'], [-0.1, 'h2'], [-1.1, 'h2']] }, h0: 0.39, h1: 1.215, h2: 2.04, beds: [[-5.4, 2.2, 0.7, 4.3, 2.4], [-11.4, -7.5, 3, 5.6, 1.5], [-11.4, -7.5, 1, 3, 2.3], [-12.05, -8.3, -2.6, -1.8, 2.5], [-8.1, -2.2, -3.4, -1.8, 2.5], [9, 12.05, -2.4, 2.2, 2.5], [9, 12.05, 2.2, 5.6, 1.8], [-10.1, 3.6, 8.6, 9.85, 0.5]],
+  drzewka: [[-6.7, -2.6, 2.5, 3.9], [-3.4, -2.65, 2.5, 4.3], [0.7, 1.7, 2.4, 4.6], [-9.2, 2, 2.3, 3.8], [10.3, -0.4, 2.5, 4.4], [10.4, 3.9, 1.8, 3.9]], // drzewka w donicach: u, v, wysokość ziemi, wysokość drzewka
+  krzewy: [[-4.3, 1.6, 2.4, 1.05], [-2.6, 1.5, 2.4, 1.15], [-7.5, -2.6, 2.5, 0.7], [11.2, -1.7, 2.5, 1]] };
 // Rurka pośrodku szerokich schodów: wierzchołki [x, z, y] w świecie, od dołu; wspólne dla rysunku i deski (skate/rails.js).
 export const trybRail = () => { const a = (TRIBUNE.angle * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), { u, h, at } = TRYB.rail; return at.map(([v, y]) => [TRIBUNE.x + u * c - v * s, TRIBUNE.z + u * s + v * c, TRYB[y] + h]); };
 // Ścieżki z OSM biegną przez schody i taras, a piesi chodzą po y = 0, więc wchodzili w stopnie. Zostają dojścia do krawędzi.
@@ -32,10 +34,14 @@ export function clearTribune(city) {
 }
 // Pięcioramienne kandelabry z OSM (x, z): cztery przy schodach i cztery na górnym placu.
 export const CANDELABRA = [[98.4, -14.4], [89.3, -39.3], [83.3, -55.6], [104, 2.2], [63.4, 16.2], [71.6, 38.4], [43.2, -39.6], [35.2, -61.8]];
+// Granitowe podesty pod latarniami przy stopniach (obrys murków z OSM) w osiach trybuny: [u0, u1, v0, v1]; kolejność jak pierwsze cztery wpisy CANDELABRA. Pozostałe latarnie stoją na niskich płytach.
+export const PODESTY = [[12.4, 14.9, 58.2, 63.3], [-14.1, -11.6, 58.2, 63.4], [-32, -29.2, 58.2, 63.4], [29.8, 33.3, 58.2, 63.3]], PODEST_H = 0.5, COKOL = { h: 1.7, dol: 0.85, gora: 0.66 };
+export const podstawa = (i) => (i < PODESTY.length ? PODEST_H : 0.35); // na jakiej wysokości stoi cokół latarni
 // Dziesięciometrowe maszty z pięcioma oprawami (OSM: light:count=5).
 export const MASTS = [[231.5, -15.4], [166.1, -35.4], [184.8, -8.9], [134.4, 17.9], [229, -44.1], [154.1, -67.2], [217.8, -74.9]];
 // Drzewa placu objęte okrągłymi ławkami.
-export const RING_BENCHES = [[242.7, -75.3], [235.4, -74.3], [225.4, -71.6], [227.1, -77.6]];
+export const RING_BENCHES = [[242.7, -75.3], [235.4, -74.3], [225.4, -71.6], [227.1, -77.6],
+  [143.01, -61.65], [159.51, -27.58], [174.89, -23.7], [148.35, -92.52], [157.03, -77.27], [122.17, -34.64]]; // dalsze ze zdjęć z 2026 r.: przy północnym murze trybuny, na trawnikach i na dolnym placu
 export const BOULDERS = [[133, -73, 20], [161, -106, 100], [180, -77, 30], [123.5, -56.2, 70], [185, -30, 10], [170, -7, 65], [125, 3, 15], [140, -9, 80], [186, -100, 40]];
 // Ogrodzenie budowy TR Warszawa (obrys z OSM) i dwa żurawie.
 export const SITE = [[98, -83.1], [83.6, -78.6], [79.9, -89.7], [57.1, -157.2], [52.4, -161.6], [46.2, -164], [42.4, -173.2], [47.2, -182.7], [55.6, -184.8], [62.9, -180.8], [69.1, -180.7], [71.4, -174.7], [77.1, -176.7], [78.1, -174.1], [126.9, -192], [128.7, -186.8], [141.4, -191.3], [168.2, -117.8], [173.6, -119.8], [178.1, -108.2], [162.7, -102.7], [142.7, -94.7], [128, -90.5], [116.3, -88.7]];
@@ -94,7 +100,7 @@ export default {
     SHELL.length = 0; SHELL.push(...k.solids.filter((b) => (b.c === WHITE || b.c === SHADE) && !b.loft));
 
     // --- trybuna honorowa według murków i schodów z OSM (w259909739 i sąsiednie); wysokości oszacowane ze zdjęć ---
-    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0xa09a8e, roof: 0xb3ada0, style: STYLE.BLANK, granite: true }, dark = { color: 0x958f84, roof: 0xa49e92, style: STYLE.BLANK, granite: true };
+    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0xa09a8e, roof: 0xb3ada0, style: STYLE.BLANK, granite: true }, dark = { color: 0x64646a, roof: 0x77777c, style: STYLE.BLANK, granite: true };
     const { h0, h1, h2 } = TRYB, rise = (h1 - h0) / 5;
     t.loft([[0, t.rect(-12.95, 12.95, -4.72, -3.4)], [2.5, t.rect(-12.4, 12.4, -4.45, -3.4)]], stone); t.loft([[2.5, t.rect(-12.1, 12.1, -4.3, -3.42)], [3.1, t.rect(-12, 12, -4.22, -3.42)]], stone);
     for (const s of [-1, 1]) for (const [a, b, y] of [[-3.9, 1, 3], [1, 2.7, 2.55], [2.7, 5.6, 2.2]]) t.box(...[s * 12.95, s * 12.05].sort((p, q) => p - q), a, b, 0, y, stone); // mury boczne; skos i zwieńczenie w decor/plac-centralny.js
@@ -110,7 +116,8 @@ export default {
     // --- drobne bryły placu: cokoły kandelabrów, nogi ławek kręgowych, granitowe głazy ---
     const s = createKit('plac-centralny', 'Plac Centralny', { x: 0, z: 0, angle: 0 }), gran = { color: GRANITE, roof: 0xb6b4ae, style: STYLE.BLANK }, metal = { color: 0x4a4f52, roof: 0x4a4f52, style: STYLE.BLANK };
     const turned = (x, z, a, l, d) => { const c = Math.cos((a * Math.PI) / 180), q = Math.sin((a * Math.PI) / 180); return [[-l, -d], [l, -d], [l, d], [-l, d]].map(([u, v]) => [x + u * c - v * q, z + u * q + v * c]); };
-    for (const [x, z] of CANDELABRA) { s.prism(turned(x, z, 70, 1, 1), 0, 0.35, gran); s.prism(turned(x, z, 70, 0.62, 0.62), 0.35, 1.5, gran); }
+    PODESTY.forEach(([a, b, c, d]) => t.box(a, b, c, d, 0, PODEST_H, { color: 0xaeaca6, roof: 0xb9b7b1, style: STYLE.BLANK, granite: true }));
+    CANDELABRA.forEach(([x, z], i) => { const y = podstawa(i), r = COKOL.gora - 0.02; if (i >= PODESTY.length) s.prism(turned(x, z, 70, 1, 1), 0, y, gran); s.prism(turned(x, z, 70, r, r), y, y + COKOL.h - 0.02, gran); }); // skośne ściany cokołu dokłada decor/plac-centralny.js
     for (const [x, z] of RING_BENCHES) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s.prism(turned(x + Math.cos(a) * 1.45, z + Math.sin(a) * 1.45, (a * 180) / Math.PI, 0.2, 0.03), 0, 0.42, metal); }
     for (const [x, z, a] of BOULDERS) s.prism(turned(x, z, a, 0.85, 0.42), 0, 0.55, gran);
     // Budowa TR Warszawa: fundamenty żurawi, kontenery socjalne, ściany żelbetowe stanu zero.

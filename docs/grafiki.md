@@ -823,3 +823,7 @@ Wszystkie są wymyślone, a treść na tablicach to żart, nie fakt.
 | Kurier Krawężnika, Głos Kałuży, Pierogi i My, Echo Windy | kiosk w częściach, Nowogrodzka | tytuły prasy |
 | OutPost | automat na paczki, Pereca | istniejąca parodia sieci automatów |
 | Kino Letnie ODLOT, Bar Odlot, tytuły „Pasażer bez walizki”, „Turbulencje uczuć”, „Bagaż podręczny: powrót”, „Zakochani na Okęciu”, „Ostatni nocny do Falenicy”, „Lądowanie awaryjne serca” | kino letnie pod Pałacem | parodia kina letniego sponsorowanego przez linie lotnicze; film i znak rysowane w kodzie |
+
+## Banery na Pałacu Kultury (31.12.2026)
+
+Rysuje je `src/landmarks/decor/palac-banery.js`, treść jest żartem: „Lato pod Iglicą”, spis miejsc w Pałacu, „Teatr 6½ piętro”, „Uniwersytet Windy i Schodów”, „wystawa kabli z szuflady”, a na Teatrze Dramatycznym zmyślone tytuły „Gołębie w Warszawie”, „Jeden dzień w kolejce do okienka” i „Tynk”.

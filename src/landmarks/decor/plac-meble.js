@@ -1,7 +1,7 @@
 // Siatki wyposażenia placu (dane i kolizje: ../plac-meble.js): fotele i leżaki jako instancje, reszta w jednej siatce. Znikają z daleka.
 import * as THREE from 'three';
 import { MEBLE, RURKI, onPlac } from '../plac-meble.js';
-import { TRIBUNE, CANDELABRA } from '../muzeum-sztuki.js';
+import { TRIBUNE, CANDELABRA, podstawa } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
 import { FotoBuilder, fotoCrop } from '../../world/grafiki.js';
@@ -25,10 +25,10 @@ function chair() {
   return c.mb.build();
 }
 // Leżak: krzyżak z drewna i płótno w pasy (barwę mnoży kolor instancji).
-function deckchair() {
+function deckchair(plotno) {
   const c = new Carver(), W = mat('drewno', 0xc79f6a), S = [[-0.42, 0.98], [-0.3, 0.72], [-0.14, 0.46], [0.04, 0.3], [0.24, 0.27], [0.46, 0.36]];
-  for (const s of [-0.29, 0.29]) { c.bar([-0.46, 1.04, s], [0.5, 0.02, s], 0.04, W); c.bar([0.52, 0.4, s * 0.9], [-0.42, 0.02, s * 0.9], 0.04, W); c.bar([-0.22, 0.62, s * 1.08], [-0.55, 0.05, s * 1.08], 0.03, W); }
-  c.bar([-0.45, 1.02, -0.3], [-0.45, 1.02, 0.3], 0.035, W); c.bar([0.5, 0.39, -0.28], [0.5, 0.39, 0.28], 0.035, W); c.bar([-0.55, 0.05, -0.3], [-0.55, 0.05, 0.3], 0.03, W); c.bar([0.48, 0.03, -0.3], [0.48, 0.03, 0.3], 0.03, W);
+  if (!plotno) { for (const s of [-0.29, 0.29]) { c.bar([-0.46, 1.04, s], [0.5, 0.02, s], 0.04, W); c.bar([0.52, 0.4, s * 0.9], [-0.42, 0.02, s * 0.9], 0.04, W); c.bar([-0.22, 0.62, s * 1.08], [-0.55, 0.05, s * 1.08], 0.03, W); }
+  c.bar([-0.45, 1.02, -0.3], [-0.45, 1.02, 0.3], 0.035, W); c.bar([0.5, 0.39, -0.28], [0.5, 0.39, 0.28], 0.035, W); c.bar([-0.55, 0.05, -0.3], [-0.55, 0.05, 0.3], 0.03, W); c.bar([0.48, 0.03, -0.3], [0.48, 0.03, 0.3], 0.03, W); return c.mb.build(); }
   for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < 5; j++) { const v0 = -0.23 + j * 0.092, q = [[S[i][0], S[i][1], v0], [S[i][0], S[i][1], v0 + 0.092], [S[i + 1][0], S[i + 1][1], v0 + 0.092], [S[i + 1][0], S[i + 1][1], v0]], C = j % 2 ? 0xffffff : 0xf2f2ee; c.face(q, C, [0.3, 1, 0]); c.face(q.map((p) => [p[0], p[1] - 0.006, p[2]]), C, [-0.3, -1, 0]); }
   return c.mb.build();
 }
@@ -38,25 +38,18 @@ const instanced = (g, mat, list, name, at) => {
   m.name = name; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at, near: g, far: null }; return m;
 };
 
-// Płyta na cokole kandelabru: odlewana ramka na śrubach, a w niej ośmiolistna rozeta albo klapa do przewodów z tabliczką.
-const ZELIWO = mat('zeliwo', 0x3a3f41), CIEMNE = mat('zeliwo', 0x1c1f20);
-function plyta(G, d, klapa) {
-  const z = 0.645, y = 0.96; for (const k of [-1, 1]) G.push(klocek(0.78, 0.045, 0.02, 0, y + k * 0.3, z + 0.008, ZELIWO, 0.006, 1), klocek(0.045, 0.557, 0.02, k * 0.3675, y, z + 0.008, ZELIWO, 0.006, 1)); for (const a of [-1, 1]) for (const b of [-1, 1]) G.push(krazek(0.013, 0.01, a * 0.3675, y + b * 0.3, z + 0.02, CIEMNE, 'z', 6));
-  if (klapa) {
-    G.push(klocek(0.44, 0.44, 0.016, 0, y, z + 0.007, ZELIWO, 0.005, 1), deska(0.36, 0.36, 0.004, 0, y, z + 0.016, CIEMNE)); for (const b of [-0.13, 0.13]) G.push(krazek(0.012, 0.09, -0.225, y + b, z + 0.012, ZELIWO, 'y', 8));
-    G.push(krazek(0.022, 0.012, 0.135, y - 0.02, z + 0.022, M.jasna, 'z', 12), deska(0.007, 0.018, 0.002, 0.135, y - 0.02, z + 0.029, M.szpara), deska(0.15, 0.1, 0.004, -0.04, y + 0.08, z + 0.02, mat('stal', 0xb08c46))); d.add([-0.04, y + 0.08, z + 0.0226], X, Y, 0.138, 0.092, 'lampa');
-  } else {
-    G.push(krazek(0.215, 0.008, 0, y, z + 0.004, ZELIWO, 'z', 24), krazek(0.19, 0.003, 0, y, z + 0.0095, CIEMNE, 'z', 24), krazek(0.04, 0.026, 0, y, z + 0.013, ZELIWO, 'z', 14), krazek(0.02, 0.007, 0, y, z + 0.029, ZELIWO, 'z', 10));
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * Math.PI; G.push(klocek(0.05, 0.118, 0.022, 0, 0.108, 0, ZELIWO, 0.01, 1).rotateZ(a).translate(0, y, z + 0.011), deska(0.006, 0.09, 0.004, 0, 0.108, 0.0115, CIEMNE).rotateZ(a).translate(0, y, z + 0.011)); } // płatki z żyłką
-    for (const a of [-1, 1]) for (const b of [-1, 1]) G.push(deska(0.07, 0.07, 0.014, 0, 0, 0, ZELIWO).rotateZ(Math.PI / 4).translate(a * 0.28, y + b * 0.21, z + 0.006));
-  }
-  d.add([0, y - 0.2, z + 0.0008], X, Y, 0.68, 0.2, 'brud');
+// Czarna klapa do przewodów na jednej ścianie cokołu latarni: rama, wgłębione pole i mała płytka pośrodku.
+const ZELIWO = mat('zeliwo', 0x25282a), CIEMNE = mat('zeliwo', 0x151718);
+function klapa(G, y0) {
+  const y = y0 + 0.86, z = 0.76; G.push(klocek(0.78, 0.98, 0.16, 0, y, z - 0.03, CIEMNE, 0.008, 1));
+  for (const k of [-1, 1]) G.push(klocek(0.78, 0.1, 0.05, 0, y + k * 0.44, z + 0.06, ZELIWO, 0.008, 1), klocek(0.1, 0.78, 0.05, k * 0.34, y, z + 0.06, ZELIWO, 0.008, 1));
+  G.push(klocek(0.26, 0.36, 0.03, 0, y, z + 0.06, ZELIWO, 0.006, 1), krazek(0.018, 0.012, 0.08, y, z + 0.08, M.jasna, 'z', 10));
 }
 
 export default function placMeble({ propMaterial }) {
-  const out = [], c = new Carver(), { chairs, deck, taps, pillars, rurki, bowls, rails, cubes, frames, table } = MEBLE;
+  const out = [], c = new Carver(), { chairs, deck, taps, pillars, rurki, bowls, rails, cubes, frames, sznurki, table } = MEBLE;
   if (chairs.length) out.push(instanced(chair(), propMaterial, chairs, 'fotele placu', 90));
-  if (deck.length) { const m = instanced(deckchair(), propMaterial, deck, 'leżaki', 110), T = [0x4fae6a, 0xf0efe9, 0x5b93c9].map((k) => new THREE.Color(k)); deck.forEach((d, i) => m.setColorAt(i, T[d[3]])); out.push(m); }
+  if (deck.length) { const m = instanced(deckchair(true), propMaterial, deck, 'leżaki', 110), T = [0x35c96a, 0xf0efe9, 0x5b93c9].map((k) => new THREE.Color(k)); deck.forEach((d, i) => m.setColorAt(i, T[d[3]])); out.push(m, instanced(deckchair(false), propMaterial, deck, 'stelaże leżaków', 110)); }
   for (const [x, z] of taps) { // poidełko: zielona karbowana misa na stalowej nodze
     c.lathe(x, z, [[0.24, 0], [0.24, 0.05], [0.12, 0.07], [0.085, 0.1], [0.085, 0.66]], 16, mat('stal', 0xa9adae)); c.lathe(x, z, [[0.1, 0.62], [0.17, 0.65], [0.2, 0.7], [0.2, 0.92], [0.17, 0.95], [0.155, 0.95], [0.12, 0.9], [0, 0.89]], 24, mat('lakier', 0x4f8378));
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.2832; c.bar([x + Math.cos(a) * 0.202, 0.7, z + Math.sin(a) * 0.202], [x + Math.cos(a) * 0.202, 0.92, z + Math.sin(a) * 0.202], 0.024, mat('lakier', 0x5d9388)); }
@@ -110,6 +103,11 @@ export default function placMeble({ propMaterial }) {
     for (const s of [1, -1]) { const n = (i + (s > 0 ? 0 : 5)) % OBRAZY.length, [nazwa, fy] = OBRAZY[n], m = -0.125 * s, v = 0.0085 * s, w = 0.43 * s; foto.quad([P(m - w, 1.286, v), P(m + w, 1.286, v), P(m + w, 1.974, v), P(m - w, 1.974, v)], [-k * s, 0, q * s], fotoCrop(nazwa, 1.25, fy)); d.add([0.44 * s, 1.7705, 0.0072 * s], s > 0 ? X : minus(X), Y, 0.24, 0.407, `podpis${n}`); d.add([0, 1.3, 0.0092 * s], s > 0 ? X : minus(X), Y, 1.15, 0.16, 'brud'); }
   }));
   if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 95, near: m.geometry, far: null }; out.push(m); }
-  const cokoly = new Zestaw(); for (const [x, z] of CANDELABRA) for (let i = 0; i < 4; i++) cokoly.dodaj(x, z, 70 + i * 90, (G, d) => plyta(G, d, i === 1));
+  if (sznurki.length) { // stalowe słupki i zwisający sznurek
+    const q = new Carver(), SL = mat('lakier', 0x2c3032), LINA = mat('drewno', 0xb39a6b), n = 6;
+    for (const b of sznurki) b.forEach(([x, z], i) => { q.bar([x, 0, z], [x, 0.5, z], 0.026, SL); const w = b[i + 1]; if (w) for (let k = 0; k < n; k++) { const P = (t) => [x + (w[0] - x) * t, 0.47 - 0.6 * t * (1 - t), z + (w[1] - z) * t]; q.bar(P(k / n), P((k + 1) / n), 0.02, LINA); } });
+    const m = q.mesh(propMaterial); m.name = 'sznurki przy trawnikach'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 90, near: m.geometry, far: null }; out.push(m);
+  }
+  const cokoly = new Zestaw(); let nr = 0; for (const [x, z] of CANDELABRA) cokoly.dodaj(x, z, 160, (G) => klapa(G, podstawa(nr++)));
   if (frames.length) out.push(foto.mesh('wystawa', 95)); out.push(...S.siatki('tablice placu', 95), ...R.siatki('rurki przy trawniku', 220)); out.push(...cokoly.siatki('cokoły kandelabrów', 45)); return out;
 }
