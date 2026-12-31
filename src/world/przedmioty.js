@@ -32,6 +32,7 @@ const KINDS = {
   kamien:    [big('kamien'), 0.80, 0.40, 0.10, 0.02],
   tynk:      [big('tynk'), 0.75, 0.40, 0.03, 0.02],
   cegla:     [big('cegla'), 0.80, 0.50, 0.05, 0.02],
+  braz:      [small('stal'), 0.35, 0.05, 0.85, 0.55], // gładki, złocisty brąz rzeźby: poza zakresem kurzu i zacieków
 };
 const NAMES = Object.keys(KINDS), ID = Object.fromEntries(NAMES.map((k, i) => [k, i])), tint = new THREE.Color();
 if (NAMES.length > 32) throw new Error('przedmioty.js: najwyżej 32 materiały, bo tyle mieści kod w kolorze');

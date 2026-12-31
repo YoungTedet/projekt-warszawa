@@ -4,7 +4,7 @@
 // Tu tylko dane i kolizje; siatki buduje decor/plac-meble.js.
 import { inPolygon, distToSegment } from '../geo/polygon.js';
 import { PROP } from '../data/props.js';
-import { pomnikiSolids, SHOW_NEON, NEON, HEAD, OBELISKS } from './pomniki.js';
+import { pomnikiSolids, SHOW_NEON, NEON, HEAD, NOZYCZKI, OBELISKS } from './pomniki.js';
 import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN } from './muzeum-sztuki.js';
 import { budowaSolids, budowaKrawedzie, budowaOmijaj, WEJSCIA, otwor } from './budowa-tr.js';
 
@@ -39,6 +39,7 @@ export function furnishPlac(city) {
     t.areas = t.areas.filter((a) => { if (a.k !== 'grass') return true; const r = a.r[0]; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i] / 50 / r.length; z += r[i + 1] / 50 / r.length; } const e = x - TRIBUNE.x, f = z - TRIBUNE.z, u = e * C0 + f * S0, v = -e * S0 + f * C0; if (Math.abs(u) > 56 || v < 57 || v > 106) return true; MEBLE.beds.push(a.r.map((q) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] / 100, q[i + 1] / 100]); return o; })); return false; });
     if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!naBudowie(t.parkLamps[i] / 100, t.parkLamps[i + 1] / 100) && !MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
   }
+  for (const t of tiles) if (t.props) { const keep = []; for (let i = 0; i < t.props.length; i += 5) if (t.props[i] !== PROP.PLANTER || Math.hypot(t.props[i + 1] / 100 - NOZYCZKI.x, t.props[i + 2] / 100 - NOZYCZKI.z) > 6.5) keep.push(...t.props.slice(i, i + 5)); t.props = keep; } // wymyślony kwietnik stał tam, gdzie są nożyczki
   const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }, taken = [];
   const every = (list, n, r) => { for (let i = 0; i < (list?.length ?? 0); i += n) taken.push([list[i] / 100, list[i + 1] / 100, r]); };
   for (const t of tiles) { every(t.trees, 2, 0.9); every(t.parkLamps, 3, 0.8); for (let i = 0; i < (t.props?.length ?? 0); i += 5) taken.push([t.props[i + 1] / 100, t.props[i + 2] / 100, Math.max(1, t.props[i + 4] / 200)]); }
@@ -53,7 +54,7 @@ export function furnishPlac(city) {
     bryla('schody budowy', 3.7, K.schody.x[0], K.schody.x[2], K.galeria[1] + 0.02, K.schody.z[1]); for (const x of K.slupki) bryla('słupek galerii', 3.7, x - 0.05, x + 0.05, K.galeria[1] - 0.1, K.galeria[1]);
   }
   for (const [x, z] of MASTS) taken.push([x, z, 0.8]);
-  solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [...(SHOW_NEON ? [[...NEON, 4.6]] : []), [...HEAD, 2.4], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
+  solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [...(SHOW_NEON ? [[...NEON, 4.6]] : []), [...HEAD, 2.4], [NOZYCZKI.x, NOZYCZKI.z, 3], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
   { // długi stół z ławami
     const { u: [a, b], v } = TABLE; MEBLE.table = TABLE; rect('stół', 0.76, a, b, v - 0.42, v + 0.42); for (const s of [-1, 1]) rect('ława', 0.46, a, b, v + s * 0.86 - 0.19, v + s * 0.86 + 0.19);
     for (let u = a; u <= b; u += 1.5) taken.push([...onPlac(u, v), 1.5]);
