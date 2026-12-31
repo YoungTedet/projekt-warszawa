@@ -11,7 +11,7 @@ export function buildMask() {
   const { x, z, w, h } = AREA3, north = [[x, z], [x + w, z], [x + w, z + h], [x, z + h]], far = (p) => { const [a, b] = p.ring[0]; return a > x && a < x + w && b > z && b < z + h; }; // Świętokrzyska: druga płaska maska
   const pos = [], put = (p, y) => pos.push(p[0], y, p[1]), fan = (poly, y) => { for (let i = 1; i < poly.length - 1; i++) for (const p of [poly[0], poly[i], poly[i + 1]]) put(p, y(p)); };
   // Miejscowy teren przy obelisku (geo/wzgorze.js) ma własną powierzchnię z głębią, a droga schodzi tam 6,6 m pod ulicę, więc maska musi go ominąć.
-  const T = teren.siatka?.miejscowy ? teren.siatka : null, dol = T ? [[[T.x0 + 1, T.z0 + 1], [T.x1 - 1, T.z0 + 1], [T.x1 - 1, T.z1 - 1], [T.x0 + 1, T.z1 - 1]]] : [];
+  const T = teren.siatka?.miejscowy ? teren.siatka : null, dol = T ? T.laty.map((q) => [[q.x0 + 1, q.z0 + 1], [q.x1 - 1, q.z0 + 1], [q.x1 - 1, q.z1 - 1], [q.x0 + 1, q.z1 - 1]]) : [];
   const holes = underground().levels.holes, mine = (p) => { const [u, v] = toLocal(...p.ring[0]); return u > u0 && u < u1 && v > v0 && v < v1; };
   for (const poly of subtract(ring(270), [...holes.filter((p) => !mine(p) && !far(p)).map((p) => p.ring), ...dol])) fan(poly, () => -0.008);
   for (const poly of subtract(hall, [...holes.filter(mine).map((p) => p.ring), ...dol])) fan(poly, () => -0.008);

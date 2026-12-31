@@ -1,5 +1,5 @@
 // Teren w obrazie: symulacja jest płaska (y = wysokość nad gruntem), a wysokość gruntu dodaje karta, w jednym miejscu dla wszystkich shaderów.
-// Opis: docs/zamek/plan.md. W okolicach Zamku podnosi wszystko, w centrum tylko plac z obeliskiem (T.miejscowy, geo/wzgorze.js): poza jego siatką wysokość to zero.
+// Opis: docs/zamek/plan.md. W okolicach Zamku podnosi wszystko, w centrum tylko plac z obeliskiem i staw na placu Grzybowskim (T.miejscowy, geo/wzgorze.js): poza ich siatkami wysokość to zero.
 import * as THREE from 'three';
 const JEDN = 31, BLOK = 23; // jednostka tekstury i wiązanie bloku uniformów, których three.js nie zajmuje
 const GLSL = `
@@ -12,9 +12,11 @@ void main() { kwPrzed(); bool rown = projectionMatrix[2][3] == 0.; vec4 g = gl_P
   vec3 w = (v - viewMatrix[3].xyz) * mat3(viewMatrix); float h = aBaza > 0. ? aBaza : kwWys(w.xz); kwLift = h - kwT.y;
   if (abs(g.x) < 1e9) gl_Position += projectionMatrix * vec4(viewMatrix[1].xyz * (h - (rown ? kwT.y : kwT.x)), 0.); }
 `;
-const MIEJSCOWY = GLSL.replace('in float aBaza; ', '').replace('aBaza > 0. ? aBaza : kwWys(w.xz)', 'kwWys(w.xz)')
-  .replace('{ vec2 q = clamp((p - kwT0.xy) / kwT0.z,', '{ vec2 q = (p - kwT0.xy) / kwT0.z; if (q.x <= 0. || q.y <= 0. || any(greaterThanEqual(q, vec2(textureSize(kwTeren, 0) - 1)))) return 0.; q = clamp(q,')
-  .replace('- 1.001), f = fract(q); ivec2 i = ivec2(q); float a', '- 1.001); vec2 f = fract(q); ivec2 i = ivec2(q); float a');
+// Miejscowe łaty leżą w teksturze jedna pod drugą: kwT0 i kwT1 to narożnik, krok i pierwszy wiersz, kwT2 rozmiary obu łat.
+const MIEJSCOWY = GLSL.replace('in float aBaza; ', '').replace('aBaza > 0. ? aBaza : kwWys(w.xz)', 'kwWys(w.xz)').replace('vec4 kwT0; }', 'vec4 kwT0; vec4 kwT1; vec4 kwT2; }')
+  .replace('{ vec2 q = clamp((p - kwT0.xy) / kwT0.z, vec2(0.), vec2(textureSize(kwTeren, 0)) - 1.001), f = fract(q); ivec2 i = ivec2(q); float a',
+    '{ bool dr = p.x < kwT0.x; vec4 t = dr ? kwT1 : kwT0; vec2 n = dr ? kwT2.zw : kwT2.xy, q = (p - t.xy) / t.z; if (q.x <= 0. || q.y <= 0. || any(greaterThanEqual(q, n - 1.))) return 0.; q = clamp(q, vec2(0.), n - 1.001); vec2 f = fract(q); ivec2 i = ivec2(q) + ivec2(0, int(t.w)); float a');
+if (!MIEJSCOWY.includes('bool dr')) throw new Error('teren-gl.js: zmienił się wzór funkcji kwWys');
 // Powtarzany model (drzewo, ławka, auto) podnosi się w całości według swojego środka, inaczej uskok przy ścianie rozrywałby korony drzew.
 const SZTYWNO = MIEJSCOWY.replace('kwWys(w.xz)', 'kwWys((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xz)');
 export class TerenGL {
@@ -22,8 +24,9 @@ export class TerenGL {
     this.T = T; this.stale = stale; const doklejka = T.miejscowy ? MIEJSCOWY : GLSL, gl = (this.gl = renderer.getContext()), src = gl.shaderSource.bind(gl), use = gl.useProgram.bind(gl), znane = new WeakSet();
     if (gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) <= JEDN) throw new Error('Za mało jednostek tekstur na teren');
     const tex = (this.tex = gl.createTexture()), akt = gl.getParameter(gl.ACTIVE_TEXTURE); gl.activeTexture(gl.TEXTURE0 + JEDN); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, T.nx, T.nz, 0, gl.RED, gl.FLOAT, T.h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.activeTexture(akt);
-    this.dane = new Float32Array([stale, stale, 0, 0, T.x0, T.z0, T.krok, 0]); this.buf = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, this.buf); gl.bufferData(gl.UNIFORM_BUFFER, this.dane, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, BLOK, this.buf);
+    const [A, B] = T.laty ?? [T], W = Math.max(A.nx, B?.nx ?? 0), H = A.nz + (B?.nz ?? 0); let h = T.h; if (B) { h = new Float32Array(W * H); for (const [q, od] of [[A, 0], [B, A.nz]]) for (let j = 0; j < q.nz; j++) h.set(q.h.subarray(j * q.nx, (j + 1) * q.nx), (od + j) * W); }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, W, H, 0, gl.RED, gl.FLOAT, h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.activeTexture(akt);
+    this.dane = new Float32Array([stale, stale, 0, 0, T.x0, T.z0, T.krok, 0, ...(B ? [B.x0, B.z0, B.krok, A.nz, A.nx, A.nz, B.nx, B.nz] : [])]); this.buf = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, this.buf); gl.bufferData(gl.UNIFORM_BUFFER, this.dane, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, BLOK, this.buf);
     gl.shaderSource = (sh, t) => {
       const main = /void\s+main\s*\(\s*(void)?\s*\)/; let i;
       if (t.includes('gl_FragColor') || t.includes('pc_fragColor')) { if (t.includes('kwMatA * vec4(kwP')) t = t.replace('kwMatA * vec4(kwP', 'kwMatA * vec4(kwP + vec3(0., kwLift, 0.)').replace('kwMatB * vec4(kwP', 'kwMatB * vec4(kwP + vec3(0., kwLift, 0.)').replace(main, 'in float kwLift;\nvoid main()'); }

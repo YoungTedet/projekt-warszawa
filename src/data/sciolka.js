@@ -38,7 +38,7 @@ export class Sciolka {
   // wolne(x, z, r) – nic tam nie stoi i to poziom ulicy; tor(x, z), jezdnia(x, z) – torowisko i pas ruchu; trawa(x, z); drzewo(x, z) – opis drzewa z world/trees.js albo null
   constructor(city, { wolne, tor, jezdnia, trawa = () => false, drzewo = () => null }) {
     Object.assign(this, { city, wolne, tor, jezdnia, trawa, drzewo }); this.src = new Map(); this.ready = false;
-    this.trees = new Map(); this.water = []; this.lines = [];
+    this.trees = new Map(); this.water = city.staw ? [[city.staw.ring]] : []; this.lines = [];
   }
   put(x, z, ...rest) { const k = cell(at(x), at(z)); let c = this.src.get(k); if (!c) this.src.set(k, (c = { kerb: [], wall: [], spot: [] })); return (what) => c[what].push(x, z, ...rest); }
   // Spis źródeł w polach, po jednym kaflu na krok.

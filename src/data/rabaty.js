@@ -9,6 +9,7 @@ import { boxGrid } from '../geo/grid.js';
 import { bounds, distToSegment, inPolygon } from '../geo/polygon.js';
 import { MEBLE, onPlac } from '../landmarks/plac-meble.js';
 import { rabataOgrodu } from '../landmarks/zlota.js';
+import { rabataGrzybowska, DONICE } from '../landmarks/plac-grzybowski.js';
 import { TRIBUNE, TRYB } from '../landmarks/muzeum-sztuki.js';
 import { PAVING, SLABS } from '../landmarks/decor/plac-centralny-dane.js';
 
@@ -25,7 +26,8 @@ const TRAWY = [['zielona', '178,-301 192,-255 199,-237 206,-242'], ['wiechy', '2
 // Udział gatunków w mieszance; plamy jednego gatunku mają ok. 2 m, jak w sadzonych rabatach.
 const MIX = { zielona: [[0, 0.74], [3, 0.94], [2, 1]], wiechy: [[1, 0.46], [3, 0.72], [0, 1]], slomkowa: [[2, 0.72], [0, 0.88], [3, 1]],
   // Ogród na Złotej: [gatunek albo paleta, udział narastająco, rodzaj]; rodzaj 0 to byliny, bez rodzaju wysokie trawy.
-  laka: [[2, 0.30, 0], [3, 0.52], [0, 0.66, 0], [0, 0.80], [1, 0.90], [1, 1, 0]], niska: [[3, 0.40], [2, 0.72, 0], [0, 0.88], [3, 1, 0]] };
+  laka: [[2, 0.30, 0], [3, 0.52], [0, 0.66, 0], [0, 0.80], [1, 0.90], [1, 1, 0]], niska: [[3, 0.40], [2, 0.72, 0], [0, 0.88], [3, 1, 0]],
+  staw: [[2, 0.24], [1, 0.40], [0, 0.58], [1, 0.70, 0], [3, 0.80, 0], [3, 0.88], [2, 1, 1]] }; // plac Grzybowski: słomkowe i zielone trawy, rdest, rudbekie, krzewy
 const area = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 const hash = (x, z) => { const s = Math.sin(x * 91.7 + z * 47.3) * 43758.5453; return s - Math.floor(s); };
 
@@ -35,6 +37,7 @@ export function bedOf(rings) {
   const mx = r.reduce((s, p) => s + p[0], 0) / r.length, mz = r.reduce((s, p) => s + p[1], 0) / r.length, osm = KNOWN.find((q) => Math.hypot(q[1] - mx, q[2] - mz) < 3 && A < 700);
   const wys = TRAWY.find((q) => Math.hypot(q[1] - mx, q[2] - mz) < 1.5 && A < 700); if (wys) return { kind: 3, pal: 0, mix: MIX[wys[0]] };
   const og = rabataOgrodu(mx, mz, A); if (og) return og === 'krzewy' ? { kind: 1, pal: Math.floor(h * 4) } : { kind: 3, pal: 0, mix: MIX[og] };
+  const gr = rabataGrzybowska(mx, mz, A); if (gr) return gr === 'krzewy' ? { kind: 1, pal: 0 } : { kind: 3, pal: 0, mix: MIX[gr] };
   const v = mx * 0.3256 + mz * 0.9455, u = mx * 0.9455 - mz * 0.3256, park = v > -285 && v < -150 && u > -370 && u < 230; // w parku tylko rabaty z OSM
   if (!osm && (park || A < 9 || A > 190 || h > 0.42)) return null;
   return { kind: osm ? osm[0] : h < 0.17 ? 0 : h < 0.36 ? 1 : 2, pal: Math.floor(hash(r[0][1], r[0][0]) * 4) };
@@ -93,6 +96,7 @@ export function plantCity(city) {
     const q = hash(x, z), px = x + q * 0.5, pz = z + hash(z, x) * 0.5, patch = Math.sin(px * 0.9 + Math.sin(pz * 0.7) * 2) + Math.sin(pz * 1.1 + px * 0.3); if (patch < -0.9 || !inPolygon(px, pz, rings)) continue;
     add(patch > 0.95 ? 2 : 0, px, pz, Math.floor(hash(Math.round(px / 2.4), Math.round(pz / 2.4)) * 4), q, 0.72 + 0.5 * ((q * 7.3) % 1), FREE);
   }
+  if (city.staw) for (const o of DONICE.lista) for (let i = 0; i < 9; i++) { const [x, z] = o.w(((i % 3) - 1) * 0.3, (Math.floor(i / 3) - 1) * 0.3), q = hash(x, z); PLANTS[1].push(x, z, 0, q, 0.7 + 0.3 * q, 0.82 + (i === 4 ? 0.75 : 0.35 * q)); } // krzewy w donicach na placu Grzybowskim
   // Trybuna honorowa: donice i pnącza na ścianie od Marszałkowskiej, w osiach trybuny.
   if (!city.tiles[`${Math.floor(TRIBUNE.x / city.tileSize)},${Math.floor(TRIBUNE.z / city.tileSize)}`]) return;
   for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.62; u < b - 0.5; u += 0.46) for (let v = Math.min(c + 0.55, (c + d) / 2); v < d - 0.38; v += 0.46) { const q = hash(u, v), [x, z] = onPlac(u + (q - 0.5) * 0.12, v + (hash(v, u) - 0.5) * 0.12); PLANTS[q > 0.7 ? 2 : 0].push(x, z, Math.floor(hash(Math.round(u / 2), y) * 4), q, 0.62 + 0.26 * ((q * 7.3) % 1), y + 0.02); }

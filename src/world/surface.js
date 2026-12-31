@@ -6,6 +6,7 @@ import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
 import { TEX_GLSL, texUniforms } from './textures.js';
 import { brukGlsl } from './bruk.js';
+import { JEZDNIE_GLSL } from '../landmarks/okolica-grzybowski.js';
 
 // Faktury nawierzchni liczone z pozycji w świecie. Drobne wzory zanikają z odległością (fwidth), więc nie migoczą.
 // Osie kostki i płyt idą zgodnie z siatką ulic wokół Pałacu (skręt ok. 19°).
@@ -336,7 +337,7 @@ export function surfaceMaterial(kind, params = {}) {
       .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE} ${TEX_GLSL}
         float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''} ${PATTERN[kind].includes('starowka(') ? brukGlsl() : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);
+        { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} ${kind === 'asphalt' && !zamek ? JEZDNIE_GLSL : ''} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);
     if (GLOSS[kind]) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', gloss(GLOSS[kind]));
   };
   return m;

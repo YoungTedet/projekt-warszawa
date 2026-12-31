@@ -50,6 +50,8 @@ const KNOWN = {
   w29021434: { e: 1, c: 0xdcd3bd, over: 2, h: 24.6, fl: 6, x: { cy: 0xe0d3a4 } }, // Chmielna 26: kremowy front, żółtawe podwórko
   w29021440: { e: 1, c: 0xd9cfb4, over: 2, h: 19, fl: 4, x: { cy: 0xe0d3a4 } }, // Chmielna 24
   w709565799: { s: 2, e: 1, c: 0xcdb27f, over: 2, h: 25, fl: 6 }, // Dom pod Orłami (Jasna 1): żółtawy piaskowiec, zaokrąglony narożnik
+  // Plac Grzybowski (źródła: docs/referencje-plac-grzybowski.md).
+  w98345876: { e: 3, c: 0xbdb09c, over: 2, x: { bal: 0 } }, // Twarda 1: szarobeżowy tynk w jaśniejszych ramach, białe okna, bez balkonów
   // Ulice okalające kwartał (źródła: docs/referencje-obwod.md). Ozdoby, wykusze, szczyty i wieżyczki dodaje landmarks/decor/obwod.js.
   r1630490: { e: 1, c: 0xe3e1d9, over: 2, x: { cy: 0xd2cbb8, bal: 1 } }, w983726371: { e: 1, c: 0xe3e1d9, over: 2 }, w983726372: { e: 1, c: 0xe3e1d9, over: 2 }, // Al. Jerozolimskie 47: biała kamienica Rakmana
   w1027411715: { e: 1, c: 0x77736d, over: 2, h: 19.6, fl: 5, roof: [4, 0x8a4a3a], x: { cy: 0xb8a98c, bal: 0 } }, // 51, kamienica Hoserów: ciemnoszary kamień, czerwona dachówka

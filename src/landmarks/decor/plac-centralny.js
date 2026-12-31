@@ -29,7 +29,7 @@ const COMMON = `
   vec2 bricks(vec2 p, vec2 size, float joint, float shift){ vec2 q = p / size; q.x += shift * floor(q.y); vec2 c = floor(q), f = abs(fract(q) - 0.5); vec2 e = (0.5 - f) * size;
     float w = gpw * 0.7; return vec2(nHash(c + 3.7), 1. - smoothstep(joint - w, joint + w, min(e.x, e.y))); }`;
 
-function groundMaterial(kind, body, uniforms) {
+export function groundMaterial(kind, body, uniforms) {
   const m = new THREE.MeshLambertMaterial({ depthWrite: false });
   m.customProgramCacheKey = () => `plac-${kind}`;
   m.onBeforeCompile = (sh) => {

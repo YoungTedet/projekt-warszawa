@@ -3,6 +3,7 @@
 // Fizyka i symulacja są płaskie jak w okolicach Zamku (docs/zamek/plan.md): wysokość liczy się od gruntu, a grunt dodaje karta (world/teren-gl.js). Działa też w Node.
 import { Teren } from './teren.js';
 import { inPolygon, distToSegment } from './polygon.js';
+import { wysokoscStawu } from './staw.js';
 
 export const PLAC = 1.4; // o tyle plac jest wyżej niż Zagroda
 export const DOL = -6.6; // poziom drogi w portalu tunelu: ok. 8 m poniżej placu (liczone z rzędów okładziny na zdjęciu z budowy i z rzędnych fundamentów, ±1 m; docs/referencje-filmy.md)
@@ -33,12 +34,17 @@ function wysokosc(x, z) {
   let d = 1e9, wsch = 0; for (let i = 0; i < GORNY.length; i++) { const [ax, az] = GORNY[(i || GORNY.length) - 1], [bx, bz] = GORNY[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), X = x - ax - dx * t, Z = z - az - dz * t, q = Math.hypot(X, Z); if (q < d) { d = q; wsch = q ? Math.max(0, X / q, -Z / q) : 0; } }
   return PLAC * (1 - gladko(d / (BOK + (WSCHOD - BOK) * wsch)));
 }
+// Miejscowe łaty terenu, każda siatką co 20 cm: uskok mieści się w grubości ściany. Brzeg łaty leży na zerze. Pierwsza to plac z obeliskiem, druga staw na placu Grzybowskim (staw.js).
+const LATY = [[16, -243, 421, 366, wysokosc], [-212, -494, 266, 306, wysokoscStawu]];
 let siatka = null;
-// Siatka co 20 cm: uskok mieści się w grubości ściany. Brzeg siatki leży na zerze.
 export function wzgorze() {
-  if (siatka) return siatka; const T = (siatka = Object.create(Teren.prototype)); Object.assign(T, { x0: 16, z0: -243, krok: 0.2, nx: 421, nz: 366, zero: 0, miejscowy: true }); T.x1 = T.x0 + (T.nx - 1) * T.krok; T.z1 = T.z0 + (T.nz - 1) * T.krok; T.h = new Float32Array(T.nx * T.nz);
-  for (let j = 1; j < T.nz - 1; j++) for (let i = 1; i < T.nx - 1; i++) { const h = wysokosc(T.x0 + i * T.krok, T.z0 + j * T.krok); T.h[j * T.nx + i] = Math.abs(h) < 0.002 ? 0 : h; }
-  const y = T.y, s = T.spad, w = (x, z) => x > T.x0 && x < T.x1 && z > T.z0 && z < T.z1; T.y = (x, z) => (w(x, z) ? y.call(T, x, z) : 0); T.spad = (x, z, out = [0, 0]) => { if (w(x, z)) return s.call(T, x, z, out); out[0] = out[1] = 0; return out; }; return T;
+  if (siatka) return siatka; const laty = LATY.map(([x0, z0, nx, nz, f]) => {
+    const T = Object.create(Teren.prototype); Object.assign(T, { x0, z0, krok: 0.2, nx, nz, zero: 0 }); T.x1 = T.x0 + (nx - 1) * T.krok; T.z1 = T.z0 + (nz - 1) * T.krok; T.h = new Float32Array(nx * nz);
+    for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const h = f(T.x0 + i * T.krok, T.z0 + j * T.krok); T.h[j * nx + i] = Math.abs(h) < 0.002 ? 0 : h; } return T;
+  });
+  // Całość udaje jeden teren: pola pierwszej łaty zostają na wierzchu, a `y` i `spad` pytają tę łatę, w której leży punkt.
+  const T = (siatka = Object.create(Teren.prototype)), y = T.y, s = T.spad, w = (x, z) => { for (const q of laty) if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return q; return null; };
+  return Object.assign(T, laty[0], { laty, miejscowy: true, y: (x, z) => { const q = w(x, z); return q ? y.call(q, x, z) : 0; }, spad: (x, z, out = [0, 0]) => { const q = w(x, z); if (q) return s.call(q, x, z, out); out[0] = out[1] = 0; return out; } });
 }
 // Łamana wygładzona (Catmull–Rom) i podzielona na odcinki ok. `krok` m; zwraca punkty [x, z, nx, nz] z normalną w prawo od kierunku.
 export function gladka(L, krok = 1.2) {
