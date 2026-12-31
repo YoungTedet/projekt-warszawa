@@ -59,7 +59,8 @@ export function krawedz({ id, nazwa, co, slowo, a, b, bok, rozbieg = 21, po = 20
 }
 // Jazda w stronę Pałacu, bo rozbieg od Pałacu przecinałby stopnie placu (geo/stopnie-placu.js).
 const rurka = () => krawedz({ id: 'rurka', nazwa: 'Rurka na placu Centralnym', co: 'rurka', slowo: 'Bez rurki się nie liczy', a: [125.871, -19.682], b: [116.901, -16.582], bok: 1, po: 18, rodzaje: ['5050', '50', 'nosegrind', 'noseslide', 'tailslide'] });
-const belka = () => krawedz({ id: 'belka', nazwa: 'Długa ława na Zagrodzie', co: 'ława', slowo: 'Bez ławy się nie liczy', a: toWorld(-17.8, 1.95), b: toWorld(-37.1, 1.95), bok: 1, rozbieg: 12, po: 3.2, przed: false, stoi: [1.5, 4.2], rodzaje: ['5050', '50', 'nosegrind', 'noseslide', 'tailslide'] });
+// Domino czeka na deskach tarasu przy początku ławy, nie na betonie obok padów: tam się jeździ (życzenie Tadeusza z 31.12).
+const belka = () => krawedz({ id: 'belka', nazwa: 'Długa ława na Zagrodzie', co: 'ława', slowo: 'Bez ławy się nie liczy', a: toWorld(-17.8, 1.95), b: toWorld(-37.1, 1.95), bok: 1, rozbieg: 12, po: 3.2, przed: false, stoi: [-8.4, -0.35], rozmowa: toWorld(-9.9, 0.8), deska: toWorld(-11.4, 0.3), patrzy: toWorld(-22.3, -2.45), rodzaje: ['5050', '50', 'nosegrind', 'noseslide', 'tailslide'] });
 const granit = () => krawedz({ id: 'granit', nazwa: 'Granitowy murek na placu Grzybowskim', co: 'murek', slowo: 'Bez murka się nie liczy', a: [-180.607, -511.085], b: [-186.167, -525.665], bok: 1, rodzaje: ['5050', '50', 'nosegrind', 'noseslide', 'tailslide'] });
 const scena = () => { const w = osieSpotu(MIEJSKIE.find((s) => s.id === 'scena')).w; return krawedz({ id: 'scena', nazwa: 'Scena po koncercie na placu Defilad', co: 'krawędź sceny', slowo: 'Bez sceny się nie liczy', a: w(3.4, -2), b: w(-3.4, -2), bok: 1, rodzaje: ['5050', '50', 'nosegrind', 'boardslide', 'lipslide', 'noseslide', 'tailslide'] }); };
 const DLUGA = Math.hypot(PORECZE[1][0][0] - PORECZE[1][1][0], PORECZE[1][0][1] - PORECZE[1][1][1]);
