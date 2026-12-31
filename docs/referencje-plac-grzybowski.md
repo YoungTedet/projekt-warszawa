@@ -19,7 +19,7 @@ Rusztowań na kościele (2026) nie ma celowo, bo są tymczasowe. Marki ze zdję�
 
 ## Gotowe rozwiązania
 
-Wzięte: OpenStreetMap (ODbL), faktury CC0, które gra już ma, oraz własne narzędzia projektu (`Wall`, `Carver`, skórki, woda fontann, teren karty z obelisku).
+Gotowego modelu tego kościoła na otwartej licencji nie znaleźliśmy (wyszukiwanie 31.12.2026), więc jest zbudowany od zera. Wzięte: OpenStreetMap (ODbL), faktury CC0, które gra już ma, oraz własne narzędzia projektu (`Wall`, `Carver`, skórki, woda fontann, teren karty z obelisku).
 
 ## Pliki
 
