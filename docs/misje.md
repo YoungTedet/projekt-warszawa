@@ -419,3 +419,17 @@ Mecz prowadzi `skejt.js`: `start({ o, R, ile, spot, zaczyna, po })`, a po ostatn
 **Nowy turniej** = wpis w `TURNIEJE` (11 osób, spot, próg, nagroda) i zdanie w `MISTRZ`. **Nowy gość** = wpis w `GOSCIE`, osoba w `STALI` i `Z_MISJI` pod `turniej-<id>` i zdanie w `WITA`.
 
 Gotowe rozwiązania: brackets-manager (MIT) wymaga własnej bazy danych i pola o rozmiarze potęgi dwójki, tournament-pairings jest na GPL, a bracketry i brackets-viewer rysują drabinkę po swojemu i nie znają pada. Drabinka 12 osób to kilkanaście linii, więc nic z nich nie wzięto.
+
+## 14. Własne linie gracza
+
+Życzenie Tadeusza z 31 grudnia 2026: „jak zrobimy jakąś swoją linię, to ona się zapisuje i możemy sobie później ją nagrać dowolnie”. Kod: `src/misje/moje-linie/`, ekran `src/ui/moje-linie.js`, test `npm run test:moje-linie`.
+
+- **Zapis** (`zapis.js`): `Rejestrator` dostaje stan fizyki w każdej klatce jazdy (`skate.nagrywa` w `session.js`), najwyżej ok. 80 razy na sekundę. Linia to co najmniej 2 triki (`MIN_TRIKI`; same ollie się nie liczą) z przerwami do 5 s (`PRZERWA`), bez gleby. Zapisuje się sama z rozbiegiem 2,6 s i 1,8 s po ostatnim triku. Gleba nie zapisuje linii, ale przejazd zostaje pod „Zapisz ostatni przejazd”. Minuta jazdy to ok. 1 MB.
+- **Zapisujemy stan, nie klawisze**, bo to samo wejście przy innym przechodniu na trasie dałoby inny przejazd, a stan da się dopełnić między klatkami w zwolnionym tempie. Nowe pole `Skater`, które czyta postać albo dźwięk, dopisz do `LICZBY`, `STANY` lub `ZLOZONE`. Test wypisze brakujące. Zmiana układu nie psuje starych zapisów, bo każdy niesie listę kolumn (`kol`).
+- **Obiekty zagnieżdżone** (`grind`, `flip`, `man`) zachowują tożsamość przez `nr`: postać poznaje nowy ślizg po innym obiekcie, więc nowy obiekt w każdej klatce trząsłby kolanami przez cały ślizg.
+- **Pamięć** (`magazyn.js`): IndexedDB `warszawa3d.linie`. Zostaje 30 ostatnich linii i wszystkie zatrzymane na stałe.
+- **Odtwarzanie** (`duch.js`): `Duch` ma te same pola co `Aktor`, więc wchodzi wprost do `Filmowanie`. Auta go nie widzą i mogą przez niego przejechać.
+- **Kręcenie**: `plan.js` (przejazd w kółko, kamera z `kamera.js`: śledzi, jedzie obok albo wolna; tempo 100, 50 i 25%; obraz czysty 1920 × 1080 albo VX-1000) i zwykłe filmowanie z deski (`film/filmowanie.js`). Po każdym jest podgląd z zapisem na dysk.
+- W okolicach Zamku nie działa, bo misje się tam nie wczytują.
+
+Gotowe rozwiązania (przegląd GitHuba z 31 grudnia 2026): projekty z powtórkami w three.js, na przykład `yassinsolim/nordschleife-racer` i `VShirokun/RL-Episode-Inspector` (oba MIT), zapisują położenie auta lub robota i nie przeniosą pozy na desce. Wzięliśmy więc własną mechanikę filmowania z sekcji 5.

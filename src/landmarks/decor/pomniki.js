@@ -1,6 +1,7 @@
 // Obeliski, kamień milowy, neon „Warszawa”, brązowa głowa i tablica. Miejsca i kolizje: ../pomniki.js, zdjęcia: docs/referencje-plac-centralny.md.
 import * as THREE from 'three';
-import { OBELISKS, STOPNIE, BLOK, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
+import { OBELISKS, STOPNIE, BLOK, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, NOZYCZKI, AXIS } from '../pomniki.js';
+import { nozyczki } from './nozyczki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat, made } from '../../world/przedmioty.js';
 import { floodSpots } from '../../world/light.js';
@@ -72,10 +73,11 @@ export default function pomniki({ propMaterial, worldUniforms }) {
   }
   if (SHOW_NEON) { const c = at(NEON); c.mb = art.mb; neon(c, tubes); }
   { const c = at(HEAD, FACE); c.mb = art.mb; c.box(-1.2, 1.2, -1.3, 1.3, 0, 0.14, 0x8d8b85); }
+  { const c = at([NOZYCZKI.x, NOZYCZKI.z]), [u, v] = NOZYCZKI.pol, J = mat('granit', 0xc9c1b2); c.mb = art.mb; c.box(-u, u, -v, v, 0, NOZYCZKI.h, J, { top: mat('granit', 0xd6cfc2) }); }
   { const c = at(PLAQUE); c.mb = art.mb; c.box(-0.45, 0.45, -0.3, 0.3, 0.002, 0.015, 0x4b4d4f); for (let i = 0; i < 3; i++) c.box(-0.32 + i * 0.05, 0.3 - i * 0.04, -0.16 + i * 0.13, -0.11 + i * 0.13, 0.015, 0.018, 0xb0b2b4); }
   const glow = new THREE.MeshLambertMaterial({ vertexColors: true }); // rurki neonu świecą, gdy świecą latarnie
   glow.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <opaque_fragment>', 'outgoingLight += vec3(2.3, 0.12, 0.07) * uLamps;\n#include <opaque_fragment>'); };
   const h = head(propMaterial), a = stone.mesh(propMaterial), b = art.mesh(propMaterial), n = SHOW_NEON ? tubes.mesh(glow, { cast: false }) : null; a.name = 'obeliski'; b.name = 'rzeźby placu'; if (n) n.name = 'neon placu';
   for (const [m, d] of [[b, 220], [n, 260], [h, 160]]) { if (!m) continue; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: d, near: m.geometry, far: null }; }
-  return SHOW_NEON ? [a, b, n, h] : [a, b, h];
+  const z = nozyczki(propMaterial); return SHOW_NEON ? [a, b, n, h, z] : [a, b, h, z];
 }
