@@ -44,6 +44,7 @@ import { Samolot } from './world/samolot.js';
 import { SpotyModele } from './world/spoty-modele.js';
 import { SPOTY, wMiescie, start as startSpotu } from './landmarks/spoty.js';
 import { PRZY_PALACU } from './landmarks/palac-spoty.js';
+import { wodaStawu } from './landmarks/plac-grzybowski.js';
 import { START as CENTRUM } from '../config/places.js';
 import { DO_ZAMKU, KRAJE, MIEJSCA, ZAMKOWE } from '../config/mapa.js';
 import { applyZamek, START as PLAC } from './landmarks/zamek.js';
@@ -141,7 +142,7 @@ function rzeczyKrok(dt) {
   if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); const m = q || mover.flying || wspin.trwa || telefon?.mapa?.on ? null : naDesce ? (stoiNaDesce() && wspin.mozna(skate.skater, controls.yaw)) : wspin.mozna(mover, controls.yaw, wspin.nacisk > 0.25); const h = naDesce || telefon?.mapa?.on ? null : najem?.podpowiedz(); if (wyzwanie.zajete) hud.chwyt(null); else if (misje?.podpowiedz) hud.chwyt(`${k}: ${misje.podpowiedz.co}`, misje.podpowiedz.kto); else if (przyStole() >= 0) hud.chwyt(`${k}: rzuć wyzwanie`, 'Warszawomony'); else if (h) hud.chwyt(`${k}: ${h[0]}`, h[1]); else if (m) hud.chwyt(`${k}: ${m.pulapka ? 'wyjdź górą' : 'przejdź górą'}`, ''); else hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
 }
 skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
-skate.skater.water = (x, z) => woda.map.at(x, z);
+skate.skater.water = (x, z) => woda.map.at(x, z) || wodaStawu(x, z);
 
 const szklo = new Szklo(hud.root), przyPostaci = new PrzyPostaci(hud, collision);
 preloadBodies(); const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej

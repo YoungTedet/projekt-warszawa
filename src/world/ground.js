@@ -11,7 +11,7 @@ import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
 import { wysokaTrawa } from './wysoka-trawa.js';
 import { dashes, drawMarkings } from './markings.js';
-import { zamek } from '../obszar.js';
+import { zamek, teren } from '../obszar.js';
 import { ziemia, wzniesienie } from './na-terenie.js';
 import { wPortalu } from '../geo/wzgorze.js';
 
@@ -227,7 +227,7 @@ function cycleway(L, pts, w, p) {
   }
 }
 
-export const buildRise = () => wzniesienie(surfaceMaterial('base', { vertexColors: false, color: C.ground }), wPortalu); // plac przy obelisku, geo/wzgorze.js
+export const buildRise = () => teren.siatka.laty.map((l, i) => wzniesienie(surfaceMaterial('base', { vertexColors: false, color: C.ground }), i ? null : wPortalu, l)); // plac przy obelisku i staw na placu Grzybowskim, geo/wzgorze.js
 export function buildBasePlane() {
   if (zamek) return ziemia(surfaceMaterial('base', { vertexColors: false, color: C.ground }));
   const g = new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2);

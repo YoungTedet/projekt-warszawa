@@ -30,6 +30,9 @@ import { kinoOdlot } from './kino-odlot.js';
 import { znaki } from './znaki.js';
 import pomniki from './pomniki.js';
 import { zjazd } from './zjazd.js';
+import { placGrzybowski } from './plac-grzybowski.js';
+import okolicaGrzybowski from './okolica-grzybowski.js';
+import kosciolGrzybowski from './kosciol-grzybowski.js';
 import { patelnia } from './patelnia.js';
 import { zagroda } from './zagroda.js';
 import podworka from '../../world/podworka.js';
@@ -52,7 +55,7 @@ export const DECOR = [
   spotMurek, spoty, rekwizytySpotow, palacTeatr,
   zloteTarasy, tarasyPlac, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury, kongresowa,
-  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, kinoOdlot, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi, karciarze, autograt, baked,
+  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, kinoOdlot, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, placGrzybowski, kosciolGrzybowski, okolicaGrzybowski, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi, karciarze, autograt, baked,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).
 export const BELOW = { wschod: [patelnia, metroCentrum, schody], zachod: [dworzec, hala, schody] };

@@ -155,7 +155,7 @@ function buildBarriers(tile) {
     const N = p.map((q, i) => { const a = i ? dir(p[i - 1], q) : shut ? dir(p[n - 2], q) : dir(q, p[1]), b = i < n - 1 ? dir(q, p[i + 1]) : shut ? dir(q, p[1]) : a, k = 1 / Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [(a[0] + b[0]) * k, (a[1] + b[1]) * k]; });
     for (let i = 1; i < n; i++) for (const [w, y0, y1, c] of [[0.125, 0.07, h - 0.07, C.w], [0.14, 0, 0.07, C.foot], [0.165, h - 0.07, h, C.cap]]) { const at = (j, e) => [p[j][0] + N[j][0] * w * e, p[j][1] + N[j][1] * w * e]; prism([at(i - 1, -1), at(i, -1), at(i, 1), at(i - 1, 1)], y0, y1, c); }
   };
-  for (const f of tile.fences ?? []) if (f.k === 'w') wall(f); else if (f.k !== 'h') for (let i = 2; i < f.p.length; i += 2) {
+  for (const f of tile.fences ?? []) if (f.g) continue; else if (f.k === 'w') wall(f); else if (f.k !== 'h') for (let i = 2; i < f.p.length; i += 2) {
     const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100], h = f.h / 100, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     strip(a, b, 0.05, h - 0.05, h, C.f); strip(a, b, 0.05, 0.1, 0.15, C.f);
     const n = Math.max(1, Math.round(L / 0.32)), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];

@@ -32,7 +32,7 @@ export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
     this.detail = 1; this.models = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane(), ...(teren.siatka?.miejscowy ? [buildRise()] : []), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
+    scene.add(buildBasePlane(), ...(teren.siatka?.miejscowy ? buildRise() : []), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
   }
   // Co rysujemy: 'up' = miasto bez podziemi, 'both' = jedno i drugie (przy wyjściach), 'down' = same podziemia, bez cieni słońca.
   // O przynależności decyduje userData.place obiektu leżącego wprost w scenie: 'below' = podziemia, 'both' = zawsze (gracz, ludzie), brak = miasto.
@@ -285,7 +285,7 @@ export class World {
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile)); if (zamek) for (const m of group.children) if (!m.isInstancedMesh && m.renderOrder !== 0) m.geometry = potnij(m.geometry); const ziemi = group.children.length;
     // Kafel z miejscowym wzniesieniem (plac przy obelisku): gęściej dzielone są tylko nawierzchnie i leżące na nich drobiazgi.
-    const S = !zamek && teren.siatka, [ti, tj] = key.split(',').map(Number), A = this.city.tileSize, gorka = S && (ti + 1) * A > S.x0 - 5 && ti * A < S.x1 + 5 && (tj + 1) * A > S.z0 - 5 && tj * A < S.z1 + 5;
+    const S = !zamek && teren.siatka, [ti, tj] = key.split(',').map(Number), A = this.city.tileSize, gorka = S && S.laty.some((q) => (ti + 1) * A > q.x0 - 5 && ti * A < q.x1 + 5 && (tj + 1) * A > q.z0 - 5 && tj * A < q.z1 + 5);
     if (gorka) for (const m of group.children) if (!m.isInstancedMesh) m.geometry = dopasuj(m.geometry);
     const { geometry: g, near, balconies, tops, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];

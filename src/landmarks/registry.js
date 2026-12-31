@@ -35,6 +35,7 @@ import spotMurek, { clearSpot, spotSolids } from './spot-murek.js';
 import { clearSpoty, spotySolids } from './spoty.js';
 import { furnishTeatr } from './palac-teatr.js';
 import { zbudujZjazd } from './zjazd.js';
+import { placGrzybowski } from './plac-grzybowski.js';
 import { furnishPlac } from './plac-meble.js';
 import { furnishPalacPlac } from './palac-plac.js';
 import { furnishSpotyPalacu } from './palac-spoty.js';
@@ -51,14 +52,17 @@ import { SRODMIESCIE, mastSolids } from './srodmiescie.js';
 import { masztSolids } from './maszty.js';
 import { lessi, lessiSolids } from './lessi.js';
 import { pkpSrodmiescie } from './srodmiescie-pkp.js';
+import { kosciolGrzybowski, kratySolids } from './kosciol-grzybowski.js';
+import { OKOLICA, okolicaGrzybowski } from './okolica-grzybowski.js';
 import { openGates } from '../data/bramy.js';
 
-export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi, pkpSrodmiescie];
+export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi, pkpSrodmiescie, kosciolGrzybowski];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
   ...EAST, // Marszałkowska: marszalkowska.js
   ...WEST, // wieże na zachód od Pałacu: skorki.js
+  ...OKOLICA, // Bagno i Atelier Residence: okolica-grzybowski.js
   ...OBWOD, // ulice okalające kwartał: obwod.js
 };
 
@@ -86,6 +90,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(lessi.osm[0])) (city.solids ??= []).push(...lessiSolids());
   if (byGroup.has(spotMurek.osm[0])) { clearSpot(city); (city.solids ??= []).push(...spotSolids()); }
   zbudujZjazd(city); // plac z obeliskiem wyżej niż park i droga między ścianami
+  if (byGroup.has(palacKultury.osm[0])) { placGrzybowski(city); okolicaGrzybowski(city); (city.solids ??= []).push(...kratySolids()); } // staw ze stopniami, kostki i ławy, kraty w arkadach kościoła
   { const b = spotySolids(city.bounds); if (b.length) { clearSpoty(city); (city.solids ??= []).push(...b); } }
   if (byGroup.has(palacKultury.osm[0])) furnishPalacPlac(city);
   if (byGroup.has(palacKultury.osm[0])) furnishTeatr(city);

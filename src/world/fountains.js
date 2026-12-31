@@ -9,11 +9,12 @@ import { NOISE } from './noise.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 import { worldUniforms } from './shared.js';
 import { inPolygon } from '../geo/polygon.js';
+import { wStawie } from '../geo/staw.js';
 
 // Cztery siatki na całe miasto: kamień, tafle wody, ciągłe strugi i krople. Strugi i krople lecą po parabolach liczonych w shaderze.
 // Wygląd według zdjęć w docs/referencje-zielen.md: oliwkowa woda z widocznym dnem, granitowa cembrowina, biała mgła pośrodku.
 const G = 9.81, LIONS = [-71.3, -220.5]; // fontanna w Parku Świętokrzyskim: strugi biją z kamiennych łbów na cembrowinie
-const water = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+export const water = new THREE.MeshLambertMaterial({ color: '#ffffff' });
 water.customProgramCacheKey = () => 'woda-2';
 water.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow });
@@ -206,6 +207,9 @@ export function buildFountains(city) {
     const up = Math.min(7.6, 3.2 + f.r * 0.45); jet(f.x, WATER + (big ? 0.5 : 0.1), f.z, 0, up, 0, big ? 1300 : 420, 0.75);
     const m = big ? Math.round(f.r * 2.2) + 4 : 0, R = f.r - 1.1; // wieniec strug od brzegu do środka
     for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, vy = 4.1, life = (2 * vy) / G, v = (R * 0.62) / life; const at = [f.x + Math.cos(a) * R, WATER + 0.05, f.z + Math.sin(a) * R, -Math.cos(a) * v, vy, -Math.sin(a) * v]; flow(...at); jet(...at, 40, 0.22); }
+  }
+  if (city.staw) for (let i = 0; i < 13; i++) { // staw na placu Grzybowskim: niskie łuki tuż nad taflą, w północnej części
+    const a = -2.9 + i * 0.235, x = -184.6 + Math.cos(a) * 3.3, z = -471.2 + Math.sin(a) * 3.7, w = a + Math.PI + 0.25 * Math.sin(i * 7); if (!wStawie(x, z) || !wStawie(x + Math.cos(w), z + Math.sin(w))) continue; const v = 1.25, vy = 2.5 + 0.3 * rnd(); flow(x, 0.12, z, Math.cos(w) * v, vy, Math.sin(w) * v, 0.1); jet(x, 0.12, z, Math.cos(w) * v, vy, Math.sin(w) * v, 14, 0.2, 0.1);
   }
   const floor = flat0.length ? padMesh(flat0) : null;
   for (const f of flat0) if (!f.mgla) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
