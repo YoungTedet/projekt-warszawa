@@ -4,7 +4,7 @@ import { opadanie } from '../skate/zbocze.js';
 // Ruch gracza bez DOM i bez three.js. Profil opisuje pojazd: rower to kolejny profil, nie nowy moduł.
 // Pieszo prędkość ma masę: osobno rozpędzanie, hamowanie i siła boczna, więc w biegu zakręt jest szeroki, a zwrot zaczyna się od hamowania.
 // Podłoga pieszego: bryły i szerokie stopnie placu Centralnego, które nie są bryłami.
-const podloga = (W, x, z, y, up) => { const f = W.floor(x, z, y, up), h = y > -0.5 ? stopien(x, z) : 0; return h > f ? h : f; };
+const podloga = (W, x, z, y, up) => { const f = W.floor(x, z, y, up), h = y > -0.5 ? stopien(x, z) : 0; return h > 0 && h > f ? h : f; /* poza stopniami bez zmian, bo podziemia są poniżej zera */ };
 export const PROFILES = {
   walk: {
     radius: 0.35, height: 1.8, eye: 1.7, speed: 1.9, fast: 6.5,
