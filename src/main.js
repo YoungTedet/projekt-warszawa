@@ -34,7 +34,6 @@ import { textures } from './world/textures.js';
 import { Post } from './post.js';
 import { Szklo } from './ui/szklo.js';
 import { PrzyPostaci } from './misje/przy-postaci.js';
-import { Znaki3D } from './misje/znaki-3d.js';
 import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
 import { SKATE } from '../config/skate.js';
@@ -144,7 +143,7 @@ function rzeczyKrok(dt) {
 skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
 skate.skater.water = (x, z) => woda.map.at(x, z);
 
-const szklo = new Szklo(hud.root), przyPostaci = new PrzyPostaci(hud, collision), znaki3d = zamek ? null : new Znaki3D(scene, collision); /* znaki zadań nad miejscami startu */
+const szklo = new Szklo(hud.root), przyPostaci = new PrzyPostaci(hud, collision);
 preloadBodies(); const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
 graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
@@ -302,7 +301,6 @@ function frame(now) {
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
   przyPostaci.klatka(dt, misje, skate.active ? skate.skater : mover, camera, !!(M || R || mover.flying || telefon?.otwarty || skate.film || skate.menu.open || wyzwanie.zajete || controls.partia?.on || najem?.jedzie));
-  znaki3d?.klatka(dt, camera, telefon?.mapa.miejsca, (m) => !!m.spot && skate.spotBest[m.spot.id] !== undefined, !!(M || R || !misje || misje.mecz || skate.film || telefon?.aparat?.on || wyzwanie.siedzi || controls.partia?.on || mover.y < -7)); // w rozmowie, meczu, na nagraniu i zdjęciu znaków nie widać
   post.szklo = szklo.zbierz(post.enabled && !post.hold && !skate.film && !telefon?.aparat?.zrob && !(misje?.teraz?.faza?.sila > 0.01)); /* obraz, który ktoś nagrywa, nie może mieć szkła bez napisów */
   if (wzgorze) { wzgorze.poziom = M?.poziom ?? (teren.siatka.miejscowy && !mover.flying ? teren.y(mover.x, mover.z) : null); /* w centrum grunt ma uskoki, więc kamera trzyma się poziomu gracza, a nie tego, co jest pod nią */ wzgorze.klatka(camera.position, dt); } world.draw(() => { if (R?.rysuj(post, sky)) return; if (!(M?.zaslona && n % 4)) post.render(); }); /* pod zdjęciem przelotu wystarczy co czwarta klatka, karta ma wtedy czas na płynny ruch zdjęcia */ if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); } misje?.po(renderer.domElement);
   if (settled && !M && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
