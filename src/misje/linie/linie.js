@@ -13,11 +13,11 @@ import { EkranSkejta } from '../../ui/misja-skejt.js';
 import { Aktor } from '../film/aktor.js';
 import { naDeske } from '../na-deske.js';
 import { Postac } from '../postac.js';
-import { siatkaToru } from './tor.js';
+import { KRYCIE, rozwin, siatkaToru } from './tor.js';
 import { Proba, ZWOLNIJ, linie, zwolnij } from './zadania.js';
 import { pasy, prosty, zapisz } from './zapis.js';
 
-const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, TOR = 60, STARE = 0.35 /* krycie toru już zaliczonego wyzwania */, KTO = { igla: 'Igła', kluska: 'Kluska', fela: 'Fela', gwozdz: 'Gwóźdź', rysa: 'Rysa', mlody: 'Młody', pestka: 'Pestka' }, SCENA = SPOTY.scena.rozmowa;
+const { hypot, min, max, cos, sin, PI } = Math, PRZY = 3.2, WIDAC = 70, WCZYTAJ = 95, TOR = 60, STARE = 0.12 /* krycie toru już zaliczonego wyzwania */, KTO = { igla: 'Igła', kluska: 'Kluska', fela: 'Fela', gwozdz: 'Gwóźdź', rysa: 'Rysa', mlody: 'Młody', pestka: 'Pestka' }, SCENA = SPOTY.scena.rozmowa;
 // Po ostatnim triku krawężnik ani trawa za spotem nie wywracają. Oddaje funkcję, która to cofa.
 const bezpiecznie = (s) => { const { kerbs, surface } = s; s.kerbs = null; s.surface = (x, z) => min(TUNE.grass - 0.1, surface(x, z)); return () => { s.kerbs = kerbs; s.surface = surface; }; };
 const klucz = (id) => `linia-${id}`;
@@ -51,16 +51,16 @@ export class Linie {
   get aktor() { return this.G?.L.kto?.aktor ?? null; }
   // Tor na ziemi: liczy się po kawałku, dopiero gdy gracz jest blisko, a w trakcie linii widać tylko jej własny.
   deska() { const g = this.g, m = g.skate.skater; return (emit) => { const s = new Skater(g.collision, [], emit), P = g.sound.places; s.grid = m.grid; s.ends = m.ends; s.kerbs = m.kerbs; s.studs = m.studs; s.help = LEVELS.latwy; s.surface = (x, z) => (s.y > 0.12 || s.y < -0.05 ? 0 : DRAG[P.at(x, z)] ?? 0); return s; }; }
-  ziemia(me) {
+  ziemia(me, dt) {
     const zajete = !this.G && (this.g.misje?.()?.scena || this.g.misje?.()?.mecz); let licz = null;
     for (const T of this.tory) T.d = hypot(me.x - T.x, me.z - T.z);
-    for (const T of this.tory) { const { d } = T, on = this.G ? this.G.L === T.L : !zajete && d < TOR && !T.obok?.some((U) => U.d < d) && Math.abs(me.y) < 3; if (T.siatka) { T.siatka.visible = on; if (on) T.siatka.material.opacity = this.G || !T.zrobione() ? 0.9 : STARE; } else if (on && (!licz || d < licz.d)) licz = { T, d }; }
+    for (const T of this.tory) { const { d } = T, on = this.G ? this.G.L === T.L : !zajete && d < TOR && !T.obok?.some((U) => U.d < d) && Math.abs(me.y) < 3; if (T.siatka) { T.siatka.visible = on; if (on) T.siatka.material.opacity = this.G || !T.zrobione() ? KRYCIE : STARE; rozwin(T.siatka, dt, this.G ? [me.x, me.z] : null); } else if (on && (!licz || d < licz.d)) licz = { T, d }; }
     if (!licz) return; const { T } = licz, r = T.trasa ? (T.praca ??= zapisz(this.deska(), T.trasa, T.start)).next() : { done: true, value: prosty(T.start, [...this.g.skate.skater.grid.values()].flat()) }; if (r.done) { T.praca = null; this.root.add((T.siatka = siatkaToru(r.value, T.trud, T.id, TRUD))); }
   }
   // Wyzwanie bez kredy: kto wjedzie na początek toru, dostaje jego opis na karcie.
   opis(me, deska) { const S = this.g.skate; if (!deska || this.G || S.film || (S.spot && !this.tory.some((T) => T.q === S.spot))) return; const T = this.tory.find((T) => T.q && hypot(me.x - T.x, me.z - T.z) < 2.2 && Math.abs(me.y) < 1); if (T && S.spot !== T.q) { S.spot = T.q; S.card(); } }
   krok(dt, me, deska) {
-    this.podpowiedz = null; this.znaki(); this.ziemia(me); this.opis(me, deska); let blisko = null, bd = PRZY;
+    this.podpowiedz = null; this.znaki(); this.ziemia(me, dt); this.opis(me, deska); let blisko = null, bd = PRZY;
     for (const L of this.l) { const d = hypot(me.x - L.start[0], me.z - L.start[1]); L.znak.visible = d < WIDAC; if (d < bd && Math.abs(me.y) < 1) { bd = d; blisko = L; } if (L.za) { if (d < WCZYTAJ && !L.praca) L.praca = this.wczytaj(L).catch((e) => { console.warn('Linie:', e.message); setTimeout(() => { L.praca = null; }, 8000); }); if (L.kto) { const { P, w } = L.kto, on = this.G?.L !== L && d < WCZYTAJ + 20 && (L.za !== 'igla' || d <= hypot(me.x - SCENA[0], me.z - SCENA[1])); /* Igła gra też w S.K.A.T.E. przy scenie: stoi tam, gdzie graczowi bliżej */ w.visible = on; if (on) { P.wzrok = d < 14 ? [me.x, me.y + 1.6, me.z] : null; P.krok(dt); P.naScene(w); } } } }
     if (this.G) return this.jazda(dt, me, deska); if (blisko && !(deska && me.v > 2.5)) { this.przy = blisko; this.podpowiedz = blisko.za ? { co: `jedź za skaterem, ${TRUD[blisko.trud].nazwa}`, kto: KTO[blisko.za] } : { co: `zacznij linię, ${TRUD[blisko.trud].nazwa}`, kto: blisko.nazwa }; }
   }
@@ -71,7 +71,8 @@ export class Linie {
     const S = this.g.skate; if (this.G || this.g.misje?.()?.scena || this.g.misje?.()?.mecz) return false; if (!naDeske(this.g, ...L.start, L.kurs)) return false;
     this.G = { L, P: new Proba(L), faza: 'jazda', t: 0, znane: L.za ? 0 : L.kroki.length }; this.zdarzenie = S.event; S.event = (t, d) => { this.zdarzenie.call(S, t, d); this.naDesce(t, d ?? {}); }; this.es.pokaz(true); this.es.tablica(null); this.tylkoMy(true); this.znaki(); if (L.za) S.cam.bok = 1.15; this.odNowa(); return true;
   }
-  tylkoMy(on) { const B = this.g.captions?.()?.bubbles; if (B) { B.tylko = on ? 'linie' : null; if (on) B.clear(); } }
+  // Tylko nasze dymki, a z ławek i murków na trasie znikają siedzący, bo skater wpadał w nich na końcu ślizgu.
+  tylkoMy(on) { const d = on ? this.G.L.trasa.droga : null; this.g.idlers?.()?.zwolnij(d ? (s) => d.some((b, i) => { if (!i) return false; const a = d[i - 1], ux = b[0] - a[0], uz = b[1] - a[1], k = max(0, min(1, ((s.x - a[0]) * ux + (s.z - a[1]) * uz) / (ux * ux + uz * uz || 1))); return hypot(s.x - a[0] - ux * k, s.z - a[1] - uz * k) < 2; }) : null); const B = this.g.captions?.()?.bubbles; if (B) { B.tylko = on ? 'linie' : null; if (on) B.clear(); } }
   odNowa() {
     this.G.dojechal?.(); this.G.dojechal = null;
     const G = this.G, { L } = G, S = this.g.skate; this.stawiam = true; if (!naDeske(this.g, ...L.start, L.kurs)) { this.stawiam = false; return this.koniec(); } S.goSpot({ id: 'linia', karta: () => this.karta(), start: [...L.start, L.kurs] }); this.stawiam = false; S.ui.call('', '', 'small');

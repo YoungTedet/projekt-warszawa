@@ -1,5 +1,5 @@
 // Spoty z grudnia 2026, partia e. Opis, bryły i krawędzie; rysunek własnych przedmiotów: ../decor/spoty40/e.js. Bez three.js.
-import { model, pacholki, plyta, rzad, wlasny } from '../spoty-czesci.js';
+import { model, pacholki, plyta, rzad, wlasny, klocek } from '../spoty-czesci.js';
 
 const brzegi = (u, v, h, a = null, b = null) => [[[-u, -v, h], [u, -v, h], a], [[-u, v, h], [u, v, h], b]].map(([p, q, gra]) => (gra ? [p, q, gra] : [p, q]));
 // Ośmiokąt foremny o promieniu R do narożnika złożony z czterech obróconych prostokątów (kolizje znają tylko prostokąty). Rysuje go pierwsza część, reszta jest ukryta; boki daje osobno jako linie.
@@ -38,7 +38,8 @@ export const PARTIA = [
     wlasny('klawiaturyNaWozku', -2.4, -0.85, 0, { bryly: [[-F.klawisze.u, F.klawisze.u, -F.klawisze.v, F.klawisze.v, F.klawisze.h]], linie: brzegi(F.klawisze.u, F.klawisze.v, F.klawisze.h, 'klawisze', 'klawisze') }),
     wlasny('podestZKocem', 3.1, -0.85, 0, { bryly: [[-F.podest.u, F.podest.u, -F.podest.v, F.podest.v, F.podest.h]], linie: brzegi(F.podest.u, F.podest.v, F.podest.h) }),
     ...['fortepian', 'klawiatura'].map((k) => model(k, -0.9, 1, 180, { y: F.wozek })), wlasny('wozekPodFortepian', -0.9, 1, 180),
-    wlasny('pulpity', 1.5, 1.15, 0, { bryly: [[-0.5, 0.45, -0.2, 0.2, 1.1]] }), wlasny('potykaczFortepian', 3.6, 1.1, -20, { bryly: [[-0.3, 0.3, -0.25, 0.25, 0.95]] }), wlasny('taboret', -2.75, 1, 0, { bryly: [[-0.2, 0.2, -0.32, 0.32, 0.5]] })] },
+    wlasny('pulpity', 1.5, 1.15, 0, { bryly: [[-0.5, 0.45, -0.2, 0.2, 1.1]] }), wlasny('potykaczFortepian', 3.6, 1.1, -20, { bryly: [[-0.3, 0.3, -0.25, 0.25, 0.95]] }), wlasny('taboret', -2.75, 1, 0, { bryly: [[-0.2, 0.2, -0.32, 0.32, 0.5]] }),
+    klocek(-19.6, -16.6, -1.15, -0.6, 0.44, 'szafa')] }, // skrzynia po fortepianie przed klawiszami: linia „Koncert na dwie krawędzie”
   { id: 'dzwon', nr: 78, name: 'Dzwon', opis: 'Ślizg po dębowej belce kończy się uderzeniem w dzwon, obok skrzynia na niski ślizg', x: 156.6, z: 554.6, angle: 162, start: [-7, -0.15], parts: [
     wlasny('belkaDzwonu', -0.3, -0.62, 0, { bryly: [[-Z.belka.u, Z.belka.u, -Z.belka.w, Z.belka.w, Z.belka.h - 0.01]], linie: [[[-Z.belka.u, 0, Z.belka.h], [Z.belka.u, 0, Z.belka.h], 'dzwon']] }),
     ...['dzwon', 'dzwon_belka'].map((k) => model(k, Z.dzwon.u, Z.dzwon.v, 0, { k: Z.dzwon.k, y: Z.dzwon.y })),

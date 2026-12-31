@@ -372,28 +372,30 @@ Zadania na desce: pięć linii na spotach i siedem, w których skater jedzie prz
 
 | Linia | Poziom | Triki |
 |---|---|---|
-| Linia pod Pałacem (`palac`) | trudne | kickflip; heelflip nosegrind, kickflip out; 360 flip; heelflip |
-| Dwa razy ta sama rurka (`rurka`) | średnie | kickflip; tailslide, pop shove-it out; nosegrind, kickflip out; 360 flip |
-| Nad maluchem (`maluch`) | średnie | pop shove-it; heelflip; kickflip nad maluchem; 360 flip |
-| Koncert na dwie krawędzie (`fortepian`) | średnie | kickflip; heelflip; nosegrind, 50-50, pop shove-it out |
+| Linia pod Pałacem (`palac`) | trudne | ławka: 50-50, pop shove-it out; kickflip; murek: heelflip nosegrind, kickflip out; 50-50, 360 flip out |
+| Ławka i dwa razy ta sama rurka (`rurka`) | średnie | 50-50, kickflip out; tailslide, pop shove-it out; nosegrind, heelflip out |
+| Nad maluchem (`maluch`) | średnie | murek: 50-50, pop shove-it out; kickflip nad maluchem; 360 flip |
+| Koncert na trzy krawędzie (`fortepian`) | średnie | kickflip; skrzynia: 50-50, heelflip out; fortepian: nosegrind, 50-50, pop shove-it out |
 | Przejazd przez budowę (`budowa`) | trudne | kickflip; 50-50, heelflip out; boardslide na rurce, pop shove-it out |
-| Jedź za Igłą (`igla`) | średnie | kickflip; varial kickflip; heelflip 50-50; 360 flip; pop shove-it; heelflip |
-| Rozgrzewka za Kluską (`kluska`) | łatwe | pop shove-it; kickflip; heelflip; fs pop shove-it |
-| Przez ławę za Felą (`fela`) | łatwe | kickflip; pop shove-it; 50-50; heelflip |
-| Wystawa za Gwoździem (`gwozdz`) | średnie | heelflip; nosegrind, kickflip out; varial kickflip; 360 flip |
-| Niska rurka za Rysą (`rysa`) | średnie | varial kickflip; boardslide, pop shove-it out; kickflip; 360 flip |
-| Młody i szyna (`mlody`) | trudne | hardflip; kickflip nosegrind, heelflip out; laser flip |
-| Pestka nie czeka (`pestka`) | trudne | inward heelflip; 360 flip; varial kickflip 50-50, 360 flip out; hardflip; laser flip; 360 inward heelflip |
+| Jedź za Igłą (`igla`) | średnie | ławka: 50-50; varial kickflip; nosegrind, heelflip out; pop shove-it; granit: kickflip 50-50, 360 flip out |
+| Schodki za Kluską (`kluska`) | łatwe | pop shove-it na schodki trybuny; kickflip na podeście; heelflip z podestu; ławka: 50-50 |
+| Trzy razy murek za Felą (`fela`) | łatwe | 50-50, pop shove-it out; nosegrind; 50-50, kickflip out |
+| Wystawa za Gwoździem (`gwozdz`) | średnie | 50-50, pop shove-it out; nosegrind, heelflip out; 50-50, kickflip out; 360 flip |
+| Szyny i skrzynia za Rysą (`rysa`) | średnie | varial kickflip; boardslide, pop shove-it out; 50-50, kickflip out |
+| Młody i szyna (`mlody`) | trudne | kickflip 50-50, 360 flip out; hardflip; heelflip nosegrind, laser flip out |
+| Pestka nie czeka (`pestka`) | trudne | murek: varial kickflip 50-50, 360 flip out; nosegrind, heelflip out; laser flip; ławka: 50-50, hardflip out |
 
 Nagrody i punkty zależą tylko od poziomu (`TRUD` w `src/skate/spots.js`): linia łatwa 50 zł i 15 pkt, średnia 90 zł i 25 pkt, trudna 140 zł i 40 pkt; wyzwanie z menu 30 zł i 5 pkt, 50 zł i 10 pkt, 80 zł i 20 pkt.
 
 - **Jeden opis**: `zadania.js`. Z tych samych liczb jeździ pilot i z nich `Proba` sprawdza gracza. Nowa linia to wpis w `OPISY` i `npm run test:linie`: pilot musi ją przejechać na prawdziwej fizyce.
-- **Gęstość**: między lądowaniem a następnym wybiciem mijają najwyżej 2 s (pilnuje test). Gracz, który przejedzie 5 m za miejsce triku albo 9 m od ostatniego lądowania, zaczyna od nowa. Samo ollie i manual nic nie kosztują.
+- **Gęstość**: między lądowaniem a następnym wybiciem mijają najwyżej 2,2 s, a ponad połowa trików jest na przeszkodach, nie na płaskim (życzenie Tadeusza; oba pilnuje test). Gracz, który przejedzie 5 m za miejsce triku albo 9 m od ostatniego lądowania, zaczyna od nowa. Samo ollie i manual nic nie kosztują.
 - **Przebieg**: `linie.js`. Kreda na ziemi, E albo B, po pudle od razu powrót na start, bez limitu prób. Zejście z deski kończy zadanie. Nagroda i punkty są jednorazowe (`linia-<id>` w portfelu i w rankingu).
 - **Jazda za skaterem**: pole `za`. Prowadzący (`Aktor`) stoi 7 m przed graczem, rusza razem z nim i zwalnia, gdy gracz zostaje (`ZWOLNIJ`). Nazwa triku pojawia się w chwili, gdy skater go robi, i zostaje na kolejne próby. `cam.bok` przesuwa kamerę, żeby gracz go nie zasłaniał.
 - **Prowadzący nie może się wywrócić**: przed krawędzią wraca do pełnego tempa (`zwolnij()`), bo przy wolnym najeździe nie doleciałby na nią, a po ostatnim triku ani krawężnik, ani trawa nikogo nie wywracają (`bezpiecznie()`). `linie-test.mjs` stawia też bryły innych misji (plan „Statysty”, rywale S.K.A.T.E.): stoją w mieście zawsze, więc linia musi je omijać.
+- **Test „razem”** w `linie-test.mjs` puszcza gracza i prowadzącego naraz, z tym samym zwalnianiem co gra. Przejazd ma działać z zapasem: gdy pojedyncza liczba decyduje, czy wyjdzie, prowadzący w grze się wywróci. Gdy miejsce 7 m za prowadzącym jest zajęte, linia podaje `skad`.
+- **Siedzący**: na czas linii znikają ludzie siedzący do 2 m od trasy (`Idlers.zwolnij`), bo skater wpadał w nich na ławce.
 - **Trudne wyzwania**: pięć wpisów z `trasa: true` w `SPOTS`, a ich start i przejazd pilota w `trudne.js`. Dzięki temu test sprawdza, że każde da się zrobić.
-- **Tor linii na ziemi** (wybór Tadeusza z pięciu propozycji): `zapis.js` nagrywa prawdziwy przejazd pilota po kawałku, `tor.js` robi z niego cienką linię, a kropki to miejsca wybicia. Barwa to trudność: zielona, żółta, czerwona. Zwykłe wyzwania mają prosty tor od startu do krawędzi. Widać go do 60 m, a w trakcie linii tylko jej własny. Gdy kilka torów biegnie tym samym pasem, widać ten, którego start jest bliżej (`pasy()`).
+- **Tor linii na ziemi** (wybór Tadeusza z pięciu propozycji): `zapis.js` nagrywa prawdziwy przejazd pilota po kawałku, `tor.js` robi z niego cienką linię, a kropki to miejsca wybicia. Barwa to trudność: zielona, żółta, czerwona. Krycie 25% (`KRYCIE`), a tor nie leży cały czas: rozwija się przez sekundę od startu (w trakcie linii od gracza, na 40 m), zwija od tyłu i na sekundę znika (`rozwin()`, życzenia Tadeusza). Zwykłe wyzwania mają prosty tor od startu do krawędzi. Widać go do 60 m, a w trakcie linii tylko jej własny. Gdy kilka torów biegnie tym samym pasem, widać ten, którego start jest bliżej (`pasy()`).
 - **Rodzaj ślizgu z zadania**: linie i S.K.A.T.E. ustawiają `skater.chce` na ślizg, który gracz ma zrobić. Wtedy o noseslide, tailslide, boardslide i lipslide decyduje strona obrotu, a nie to, ile centymetrów deska doleciała ani gdzie po flipie została gałka. Poza zadaniami `chce` jest `null` i nic się nie zmienia. Pilnuje tego `gesture-test.mjs` (niedokładny gracz, regular, goofy i Hardcore).
 - **Gotowe rozwiązania**: linia i ocena korzystają z tego, co już jest w grze (`Pilot`, `Aktor`, zapis trików i ekran z gry w S.K.A.T.E., ranking). Na GitHubie sprawdziliśmy przeglądarkowe gry o deskorolce w three.js: `soma-skate` ma licencję GPL-3.0, `skate-park`, `lunarpup` i `skate-game` nie mają żadnej, a `uw-simulator` (MIT) to cała osobna gra. Ocena linii i tak zależy od zdarzeń naszej fizyki deski, więc nic stamtąd nie wzięliśmy.
 

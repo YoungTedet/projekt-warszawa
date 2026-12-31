@@ -67,6 +67,13 @@ function clear(world, e) {
   return out;
 }
 
+// Szew między dwiema bryłami o tym samym wierzchu to nie krawędź: deska jadąca po podeście łapała go jak krawężnik (trybuna na placu Centralnym). Zostają odcinki, przy których choć z jednej strony jest niżej.
+function bezSzwow(world, e) {
+  const L = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(2, Math.ceil(L / 0.4)), nx = (-(e.bz - e.az) / L) * 0.3, nz = ((e.bx - e.ax) / L) * 0.3, rowno = (x, z) => Math.abs(world.floor(x, z, e.y + 0.05, 0.02) - e.y) < 0.05, out = []; let from = null;
+  for (let i = 0; i <= n; i++) { const k = i < n ? (i + 0.5) / n : 0, x = e.ax + (e.bx - e.ax) * k, z = e.az + (e.bz - e.az) * k, dobry = i < n && !(rowno(x + nx, z + nz) && rowno(x - nx, z - nz)); if (dobry) from ??= i; else if (from !== null) { const a = from / n, b = i / n; if ((b - a) * L > 0.8) out.push(b - a > 0.999 ? e : { ...e, ax: e.ax + (e.bx - e.ax) * a, az: e.az + (e.bz - e.az) * a, bx: e.ax + (e.bx - e.ax) * b, bz: e.az + (e.bz - e.az) * b }); from = null; } }
+  return out;
+}
+
 // Za dolnym końcem pochyłej poręczy musi być metr miejsca, inaczej ślizg kończy się na ścianie.
 // Przy ścianie zeskok odbija w wolną stronę (leaveGrind). Gdy na wprost wystaje narożnik muru, odbija mocniej: pole `odb` w metrach.
 function exit(world, e) {
@@ -126,7 +133,7 @@ export function cityEdges(city, world, kerbs = null, later = null) {
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, at(e, k), 0.16, 1.7, 0, 0.5));
   const rails = world ? [...(city.porecze ?? []), ...stairRails(city)] : [], steps = world ? [...rails, ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
   for (const e of steps) { const l = clear(world, e).filter((q) => exit(world, q)); if (l.length) keep.push(...l.flatMap(cut)); else cityEdges.dropped.push(e); }
-  const walls = [...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep], stopnie = world ? once(stepEdges(city, world, rails).flatMap((e) => clear(world, e)).flatMap(cut), walls) : [];
+  const walls = [...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)).flatMap((e) => (world && !e.luk ? bezSzwow(world, e) : [e])), ...keep], stopnie = world ? once(stepEdges(city, world, rails).flatMap((e) => clear(world, e)).flatMap(cut).flatMap((e) => (e.y2 === undefined ? bezSzwow(world, e) : [e])), walls) : [];
   const known = [...base.flatMap(cut), ...walls, ...stopnie];
   const more = function* () { for (const e of rest(world, known)) if (!e) yield null; else if (exit(world, e)) yield* cut(e); };
   if (later && world) later.push(more());

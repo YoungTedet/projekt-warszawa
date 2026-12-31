@@ -1,5 +1,5 @@
 // Spoty z grudnia 2026, partia f. Opis, bryły i krawędzie; rysunek własnych przedmiotów: ../decor/spoty40/f.js. Bez three.js.
-import { model, pacholki, wlasny } from '../spoty-czesci.js';
+import { model, pacholki, wlasny, klocek } from '../spoty-czesci.js';
 
 const brzegi = (u, v, h) => [-1, 1].map((s) => [[-u, s * v, h], [u, s * v, h]]);
 const POTYKACZ = { bryly: [[-0.3, 0.3, -0.25, 0.25, 0.95]] };
@@ -28,7 +28,8 @@ export const PARTIA = [
     ...[-1, 1].map((s) => wlasny('rampaZaladunkowa', s * (K.przerwa + K.l / 2), 0, s < 0 ? 0 : 180, { pola: [{ u0: -K.l / 2, u1: K.l / 2, v0: -K.w, v1: K.w, h: K.h + 0.01, f: (u) => rampaW(u + K.l / 2) }] })),
     model('maluch', 0, K.auto, 90, { k: K.skala }), wlasny('awaria', 0, K.auto, 0),
     wlasny('belkaOdbojowa', 0.4, 1.75, 0, { bryly: [[-K.belka.u, K.belka.u, -K.belka.v, K.belka.v, K.belka.h]], linie: brzegi(K.belka.u, K.belka.v, K.belka.h) }),
-    wlasny('narzedziaMechanika', 1.75, -2.1, 0, { bryly: [[-0.45, 0.45, -0.3, 0.3, 0.4]] }), wlasny('potykaczPrzeskok', -2.3, -1.9, 24, POTYKACZ)] },
+    wlasny('narzedziaMechanika', 1.75, -2.1, 0, { bryly: [[-0.45, 0.45, -0.3, 0.3, 0.4]] }), wlasny('potykaczPrzeskok', -2.3, -1.9, 24, POTYKACZ),
+    klocek(-18.4, -15.2, -1.55, -1, 0.42, 'beton')] }, // blok przed maluchem: linia „Nad maluchem”
   { id: 'polrura', nr: 75, name: 'Półrura z Filtrów', opis: 'Przecięta rura wodociągowa jako mini halfpipe, żeliwna rura do ślizgu i wielki zawór', x: -703.7, z: 623.5, angle: 342, start: [-7.2, 0.6], parts: [
     wlasny('polowaRury', 0, 0.6, 0, { pola: [{ u0: -P.u, u1: P.u, v0: -P.v, v1: P.v, h: ruraW(0, P.v) + 0.01, f: ruraW }], linie: brzegi(P.u - P.wjazd, P.v, ruraW(0, P.v)) }),
     wlasny('zeliwnaRura', 0.2, -1.7, 0, { bryly: [[-P.zeliwo.u, P.zeliwo.u, -0.08, 0.08, P.zeliwo.h - 0.01]], linie: [[[-P.zeliwo.u, 0, P.zeliwo.h], [P.zeliwo.u, 0, P.zeliwo.h]]] }),
