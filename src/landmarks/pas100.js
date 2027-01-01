@@ -33,7 +33,7 @@ export const PAS = {
   // Stratos przy Skorupki 5: złotobrązowe pasy między ciągami okien.
   w30258364: wysoka({ mode: MODE.RIBBON, panel: 0xc39a58, glass: 0x26343f, kind: GLASS.OFFICE, bay: 1.6, floor: 3.4, lo: 0.30, hi: 0.94, fx: 0.04, base: 4.4, lobby: { h: 4.2, bay: 3.2, panel: 0x2b3034, wall: 0x9b8f7c, fx: 0.04, head: 0.5 } }, { s: -1, c: 0xc9b48c, rc: 0x8d8e8c }),
   // Dom Towarowy Braci Jabłkowskich: szary tynk szlachetny i szerokie okna hal sprzedaży między pilastrami.
-  w28823842: wysoka({ mode: MODE.PUNCH, panel: 0xb3b0a8, glass: 0x2f3a40, bay: 4.4, floor: 4.5, lo: 0.13, hi: 0.86, fx: 0.11, base: 5.2, from: 5.2 }, { s: -1, c: 0xb3b0a8, rc: 0x7c7b77 }),
+  w28823842: wysoka({ mode: MODE.PUNCH, panel: 0xb3b0a8, glass: 0x2f3a40, bay: 4.4, floor: 4.5, lo: 0.13, hi: 0.86, fx: 0.11, base: 5.2, lobby: { h: 4.9, bay: 4.4, panel: 0x9c9990, wall: 0xb59f7c, fx: 0.10, head: 0.7 } }, { s: -1, c: 0xb3b0a8, rc: 0x7c7b77 }),
 };
 
 // ---------- kościół Dzieciątka Jezus (Lindleya 12) ----------

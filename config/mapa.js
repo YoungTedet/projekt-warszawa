@@ -31,7 +31,7 @@ export const MIEJSCA = [
   { id: 'wedel', name: 'Kamienica Wedla', typ: 'm', waga: 4, at: [612, -169], stoi: [590, -150, 55, 12], opis: 'Pijalnia czekolady przy Szpitalnej' },
   { id: 'szlenkier', name: 'Pałac Szlenkierów', typ: 'm', waga: 4, at: [292, -604], stoi: [262, -588, 65, 6], opis: 'Ambasada Włoch przy placu Dąbrowskiego' },
   { id: 'krongold', name: 'Kamienica Krongolda', typ: 'm', waga: 4, at: [-772, 322], stoi: [-804, 284, 140, 12], opis: 'Odnowiony narożnik Złotej i Żelaznej' },
-  { id: 'lindleya', name: 'Kościół przy Lindleya', typ: 'm', waga: 4, at: [-604, 738], stoi: [-640, 728, 110, 14], opis: 'Ceglany kościół Dzieciątka Jezus' },
+  { id: 'lindleya', name: 'Kościół przy Lindleya', typ: 'm', waga: 4, at: [-604, 738], stoi: [-648, 728, 118, 14], opis: 'Ceglany kościół Dzieciątka Jezus' },
   { id: 'lessi', name: 'Kebab Lessi', typ: 'm', waga: 3, at: [118, 284], stoi: [114, 295, 23, 0], opis: 'Legenda nocnych powrotów' },
 ];
 // Drugi kawałek mapy: okolice Zamku (config/zamek.js). Współrzędne w jego układzie, z początkiem przy Kolumnie Zygmunta.
