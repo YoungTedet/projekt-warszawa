@@ -257,8 +257,10 @@ Quarter z rurką (`coping` z `slope()` i w krawędzi z `zagrodaEdges()`) prowadz
 
 ## Jak powiększyć obszar
 
-1. Zmień `bbox` w `config/area.js`. **Nie ruszaj `origin`**, bo przesunie landmarki i miejsca.
-2. `npm run data && npm test`. Mapa trawy ma własny zasięg: `X0, Z0, W, H` w `src/world/grass.js`.
+1. Zmień `bbox` w `config/area.js`, a dawny przepisz do `rdzen`. **Nie ruszaj `origin`**, bo przesunie landmarki i miejsca.
+2. Środek miasta ma zostać dokładnie taki, jaki był: surowe dane dawnej mapy trzymaj jako `data/raw/osm-rdzen.json` i `shops-rdzen.json`, nowe pobierz (`scripts/mapa/pobierz.mjs`) i połącz (`scripts/mapa/polacz.mjs`). `build-data.mjs` liczy miasto dwa razy i scala (`src/data/scal.js`): w głębi `rdzen` z dawnych danych, pas z nowych. Bez plików `*-rdzen.json` nie ruszy: leżą spakowane na gałęzi `dane-mapa-100` (nie scalaj jej z `main`), rozpakuj je do `data/raw`.
+   Tylko nowe rzeczy dokładają: `drzewa/dosadz.mjs`, `budynki/wysokosci.mjs --nowe`, `budynki/dachy.py --nowe`, `graffiti/rozmiesc.mjs --pas`; potem `data:far` i `BOX` w `src/world/light.js`. Pas z 1 stycznia 2027: `src/landmarks/pas100.js` (skórki, kościół przy Lindleya, plac Pięciu Rogów), źródła w `docs/referencje-pas-100.md`.
+   Na końcu `npm test`. Mapa trawy ma własny zasięg: `X0, Z0, W, H` w `src/world/grass.js`.
 3. Sprawdź czas ładowania i `renderer.info` (`window.__app` w trybie dev). Wszystkie kafle są w pamięci naraz; przy obszarze kilka razy większym dodaj w `world.js` usuwanie dalekich kafli i podziel `city.json` na pliki kafli.
 
 ## Jak dodać rower

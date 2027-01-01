@@ -66,6 +66,30 @@ const KNOWN = {
   w221756770: { e: 3, c: 0xbab7ae, over: 2, x: { bal: 0 } }, // Kredytowa 6: szare płyty bez balkonów
   w307269328: { s: 1, e: 2, c: 0xa8a293, over: 2, x: { bal: 0 } }, // Dowcip 4: szary tynk
   w603532839: { e: 2, c: 0xdccb9c, over: 2, x: { bal: 0 } }, // Warecka 8, osiedle Kubusia Puchatka: żółtawy tynk, boniowane przyziemie
+  w27568853: { e: 1, c: 0xdcc383, over: 2, x: { cy: 0xd6cbb0, bal: 1 } }, // Bracka 22: długa żółta kamienica z jasnym parterem
+  w98345927: { e: 1, m: 1, c: 0xe8dfc6, over: 2, fl: 3, roof: [2, 0x99a0a3], x: { bal: 1 } }, // Zielna 49, pałac Janaszów: kremowy, mansarda z blachy
+  w98345809: { e: 3, c: 0xcdbb9f, over: 2, x: { bal: 1, bc: 0xbfae94 } }, w98345936: { e: 3, c: 0xcdbb9f, over: 2, x: { bal: 1, bc: 0xbfae94 } }, // Królewska 43 i 45: piaskowe bloki
+  w148757285: { e: 3, c: 0xc9c4ba, over: 2, x: { bal: 0 } }, // Grzybowska 2: jasnoszary kamień
+  r3262190: { e: 1, c: 0xd8a56c, over: 2, fl: 3, x: { bal: 0 } }, // plac Dąbrowskiego 6, ambasada Włoch: pomarańczowy neorenesans
+  r14329051: { s: 2, e: 2, c: 0xcdb896, over: 2, x: { bal: 0 } }, // Ministerstwo Finansów: różowawy piaskowiec
+  w256281971: { e: 1, c: 0x8d7059, over: 2, x: { cy: 0x95806a, bal: 1 } }, w256281972: { e: 1, c: 0x9a8570, over: 2, x: { bal: 1 } }, // Chmielna 126 i 128: brunatna, niewyremontowana
+  w140258410: { e: 1, c: 0xb8a27e, over: 2, x: { bal: 1 } }, // Żelazna 22: stary żółtawy tynk
+  w105250339: { e: 1, m: 1, c: 0xd9d7cf, over: 2, roof: [2, 0x4b5356], x: { bal: 1 } }, // Sienna 72: jasna stylizowana kamienica, ciemna mansarda z lukarnami
+  w50228686: { s: 2, e: 2, c: 0x9d9a92, over: 2, x: { bal: 0 } }, w50228683: { s: 2, e: 2, c: 0xa09d95, over: 2, x: { bal: 0 } }, // Mazowiecka 10 i 11: szare, boniowane przyziemie
+  w961569033: { s: 2, e: 2, c: 0xbab29f, over: 2, x: { bal: 0 } }, // plac Starynkiewicza 5, Wodociągi: szarożółty kamień
+  w961569024: { s: 2, e: 2, c: 0xb4ad9c, over: 2, x: { bal: 1, bc: 0xb4ad9c } }, w961569025: { s: 2, e: 2, c: 0xb0a88f, over: 2, x: { bal: 0 } }, w961569027: { s: 2, e: 2, c: 0xb0a47f, over: 2, x: { bal: 0 } }, // Al. Jerozolimskie 105 i 107 oraz plac Starynkiewicza 7/9
+  w961451275: { s: 1, e: 2, c: 0xe5dcbd, over: 2, x: { bal: 1, bc: 0xe5dcbd } }, w961451282: { s: 1, e: 2, c: 0xdedbd0, over: 2, x: { bal: 0 } }, // Lindleya 14A i 14: kremowa i biała
+  w961448762: { s: 2, e: 2, c: 0xd3c6a6, over: 2, x: { bal: 0 } }, // Chałubińskiego 5, Collegium Anatomicum: piaskowy kamień
+  w215764963: { e: 2, c: 0x676460, over: 2, x: { bal: 0 } }, // Skorupki 6, skłot „Przychodnia”: ciemnoszary
+  r11030523: { e: 1, c: 0xddd2b7, over: 2, x: { bal: 1 } }, w30258363: { e: 3, c: 0xc9cbca, over: 2, x: { bal: 1, bc: 0xaab0b2 } }, w145219538: { s: 1, e: 2, c: 0xdbd7cb, over: 2, x: { bal: 1, bc: 0xdbd7cb } }, w145219540: { e: 1, c: 0xd2d1cb, over: 2, x: { bal: 1 } }, // Hoża 27, 29/31, 35 i 37
+  r4674327: { s: 1, e: 1, c: 0xe2d9d3, over: 2, x: { bal: 1, bc: 0xe2d9d3 } }, r4674326: { s: 1, e: 1, c: 0xe3ddd0, over: 2, x: { bal: 1 } }, w30258340: { e: 3, c: 0xc0b18e, over: 2, x: { bal: 1, bc: 0xc0b18e } }, // Hoża 39, 41 (secesyjna z okrągłym narożnikiem) i 40
+  w198763510: { e: 2, c: 0x8e5a46, over: 2, x: { cy: 0x8e5a46, cb: 0x8e5a46, bal: 0 } }, // Hoża 51: ceglana hala w podwórzu
+  r4674325: { s: 1, e: 1, c: 0xe7e7e3, over: 2, x: { bal: 1, bc: 0xe7e7e3 } }, r4674359: { e: 1, c: 0xdbd5c6, over: 2, x: { bal: 1 } }, // Poznańska 15 i 14
+  r13742931: { e: 1, c: 0xbd915f, over: 2, x: { bal: 1 } }, // Marszałkowska 72: żółta cegła i jasne obramienia
+  r1630543: { e: 1, c: 0xd9ccb0, over: 2, x: { bal: 1 } }, w118255012: { s: 1, e: 2, c: 0xd6d9db, over: 2, x: { bal: 0 } }, w118254743: { e: 2, c: 0x9c9582, over: 2, x: { bal: 0 } }, // Emilii Plater 25, 20 i 21
+  w118254994: { s: 1, e: 2, c: 0xe4e2da, over: 2, x: { bal: 1, bc: 0xc8c8c2 } }, w997565035: { e: 1, c: 0xdfae5a, over: 2, x: { bal: 1 } }, // Wspólna 73: biała, 71: pomarańczowożółta
+  w1026395507: { s: 1, e: 1, c: 0xe6e8e8, over: 2, x: { bal: 1 } }, w30241282: { s: 2, e: 2, c: 0xc9bea4, over: 2, x: { bal: 0 } }, w30241285: { s: 2, e: 2, c: 0xc9bea4, over: 2, x: { bal: 0 } }, // Wspólna 35 i gmach Ministerstwa Rolnictwa
+  w168987584: { e: 2, c: 0xc3a18f, over: 2, x: { bal: 1, bc: 0xb09080 } }, // Szpitalna 4: różowawy tynk, ciemny dół
   // Plac Grzybowski (źródła: docs/referencje-plac-grzybowski.md).
   w98345876: { e: 3, c: 0xbdb09c, over: 2, x: { bal: 0 } }, // Twarda 1: szarobeżowy tynk w jaśniejszych ramach, białe okna, bez balkonów
   // Ulice okalające kwartał (źródła: docs/referencje-obwod.md). Ozdoby, wykusze, szczyty i wieżyczki dodaje landmarks/decor/obwod.js.

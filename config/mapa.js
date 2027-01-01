@@ -27,6 +27,11 @@ export const MIEJSCA = [
   { id: 'wiadukt', name: 'Wiadukt Jana Pawła II', typ: 'k', waga: 4, at: [-300, 395], stoi: [-262, 395, 270, 6], opis: 'Aleja biegnąca nad torami' },
   { id: 'powstancow', name: 'Plac Powstańców Warszawy', typ: 'p', waga: 5, at: [504, -366], stoi: [488, -328, 23, 6], opis: 'Dawny Prudential' },
   { id: 'filharmonia', name: 'Filharmonia Narodowa', typ: 'm', waga: 4, at: [358, -290], stoi: [361, -359, 180, 8], opis: 'Tu odbywa się Konkurs Chopinowski' },
+  { id: 'rogow', name: 'Plac Pięciu Rogów', typ: 'p', waga: 7, at: [632, -66], stoi: [622, -94, 155, 2], opis: 'Deptak z drzewami i jajem „Pisklę”' },
+  { id: 'wedel', name: 'Kamienica Wedla', typ: 'm', waga: 4, at: [612, -169], stoi: [590, -150, 55, 12], opis: 'Pijalnia czekolady przy Szpitalnej' },
+  { id: 'szlenkier', name: 'Pałac Szlenkierów', typ: 'm', waga: 4, at: [292, -604], stoi: [262, -588, 65, 6], opis: 'Ambasada Włoch przy placu Dąbrowskiego' },
+  { id: 'krongold', name: 'Kamienica Krongolda', typ: 'm', waga: 4, at: [-772, 322], stoi: [-804, 284, 140, 12], opis: 'Odnowiony narożnik Złotej i Żelaznej' },
+  { id: 'lindleya', name: 'Kościół przy Lindleya', typ: 'm', waga: 4, at: [-604, 738], stoi: [-640, 728, 110, 14], opis: 'Ceglany kościół Dzieciątka Jezus' },
   { id: 'lessi', name: 'Kebab Lessi', typ: 'm', waga: 3, at: [118, 284], stoi: [114, 295, 23, 0], opis: 'Legenda nocnych powrotów' },
 ];
 // Drugi kawałek mapy: okolice Zamku (config/zamek.js). Współrzędne w jego układzie, z początkiem przy Kolumnie Zygmunta.

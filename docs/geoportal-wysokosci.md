@@ -6,6 +6,10 @@
 - **Data skanu:** 27 kwietnia 2025, skaning laserowy, błąd średni wysokości 0,05 m (arkusze N-34-139-A-c-1-1 i -1-3 oraz N-34-138-B-d-2-2, w zasobie od 17 listopada 2025). Czwartego arkusza (-2-4) nie sprawdzałem. Usługa WCS nie podaje, z którego roku bierze dane; rok 2025 przyjmuję ze skorowidza, a pasują do niego puste działki Upper One i The Cloud One.
 - **Wyjątek od zasady „tylko OpenStreetMap”:** dotyczy wysokości i kształtów dachów. Obrysy i piętra dalej pochodzą z OSM.
 
+## Pas 100 m ze stycznia 2027
+
+Po poszerzeniu mapy (`docs/referencje-pas-100.md`) doszły wysokości ok. 260 budynków i 125 dachów, liczone tak samo, z tego samego skanu. Okna pomiaru: `scripts/budynki/okna-100.json`. Liczby niżej dotyczą mapy sprzed poszerzenia.
+
 ## Co jest w skanie i co zmieniliśmy
 
 - Zmierzyliśmy 649 brył w 463 budynkach. Reszta (wiaty, altany, wąskie łączniki) jest za mała na próbkę co 2,5 m.

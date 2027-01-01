@@ -1,4 +1,4 @@
-// Pas dołożony w styczniu 2027: ceglany kościół Dzieciątka Jezus przy Lindleya, rzeźba „Pisklę” na placu Pięciu Rogów, mansarda i szyld kamienicy Wedla. Miejsca i wymiary: ../pas100.js, źródła: docs/referencje-pas-100.md.
+// Pas dołożony w styczniu 2027: ceglany kościół Dzieciątka Jezus przy Lindleya, rzeźba „Pisklę” na placu Pięciu Rogów. Miejsca i wymiary: ../pas100.js, źródła: docs/referencje-pas-100.md.
 // Cegła idzie materiałem przedmiotów (propMaterial, faktura `cegla`), okna i tynk materiałem elewacji, żeby nocą świeciły jak reszta miasta.
 import { Carver } from './rzezbiarz.js';
 import { Wall } from './sciana.js';
@@ -6,7 +6,7 @@ import { matColor } from '../../world/przedmioty.js';
 import { LINDLEYA, WIEZA_L, BOKI_L, BOK_L, NAWA_L, TRANSEPT_L, CHOR_L, PRZYPORY, SCHODY_L, JAJO } from '../pas100.js';
 
 const range = (n) => Array.from({ length: n }, (_, i) => i), los = (i) => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
-const CEGLA = matColor('cegla', 0x9a4f38), CEGLA2 = matColor('cegla', 0x7d3d2c), BLACHA = matColor('blacha', 0x3c4344), MIEDZ = matColor('blacha', 0x6fa493), KREM = 0xd9d6b4, RAMA = 0x3a4148, SZYBA = 0x46555f, DRZWI = 0x221d1b;
+const CEGLA = matColor('cegla', 0x865241), CEGLA2 = matColor('cegla', 0x6c4235), BLACHA = matColor('blacha', 0x3c4344), MIEDZ = matColor('blacha', 0x6fa493), KREM = 0xd9d6b4, RAMA = 0x3a4148, SZYBA = 0x46555f, DRZWI = 0x221d1b;
 // Ostrołuk: szerokość w, podstawa y0, wysokość, od której zaczyna się łuk ys; łuki mają promień równy szerokości.
 const luk = (t, w, ys, n = 7) => { const o = []; for (const i of range(n + 1)) { const a = (Math.PI / 3) * (i / n); o.push([t - w / 2 + Math.cos(a) * w, ys + Math.sin(a) * w]); } for (const i of range(n)) { const a = (Math.PI / 3) * (1 - (i + 1) / n); o.push([t + w / 2 - Math.cos(a) * w, ys + Math.sin(a) * w]); } return o; };
 const ostro = (t, w, y0, ys) => [[t - w / 2, y0], [t + w / 2, y0], ...luk(t, w, ys)];

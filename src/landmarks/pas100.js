@@ -15,7 +15,7 @@ export const PAS = {
   // Saski Crescent (Królewska 16): gęsta siatka grafitowych pionów ze złotawymi polami, szklany parter.
   w29856746: wysoka({ lobby: { h: 4.6, bay: 2.7, panel: 0x3c4449, wall: 0xa39a86, fx: 0.04, head: 0.5 }, mode: MODE.CURTAIN, panel: 0x747c7f, glass: 0x35464f, kind: GLASS.OFFICE, bay: 1.35, floor: 3.7, lo: 0.10, hi: 0.93, fx: 0.10 }, { s: 0, c: 0x6a7276, rc: 0x85888a }),
   // Czackiego 15/17: piaskowiec i głębokie kwadratowe okna z zielonkawym szkłem.
-  w50228693: wysoka({ mode: MODE.DEEP, panel: 0xd6cbb5, glass: 0x2c4a4c, kind: GLASS.OFFICE, bay: 3.5, floor: 3.75, lo: 0.20, hi: 0.86, fx: 0.15, base: 0.9 }, { s: -1, c: 0xd6cbb5, rc: 0x8d8b84 }),
+  w50228693: wysoka({ mode: MODE.PUNCH, panel: 0xd6cbb5, glass: 0x2c4a4c, kind: GLASS.OFFICE, bay: 3.5, floor: 3.75, lo: 0.20, hi: 0.86, fx: 0.15, base: 0.9 }, { s: -1, c: 0xd6cbb5, rc: 0x8d8b84 }),
   // Nowogrodzka 21: piaskowcowa fasada z pionowymi pasami okien i ciemnym parterem.
   w341813016: wysoka({ lobby: { h: 4.4, bay: 3.6, panel: 0x3a3632, wall: 0x9b8b74, fx: 0.05, head: 0.6 }, mode: MODE.PUNCH, panel: 0xb7a88f, glass: 0x26303a, kind: GLASS.OFFICE, bay: 3.0, floor: 3.5, lo: 0.08, hi: 0.94, fx: 0.20 }, { s: -1, c: 0xb7a88f, rc: 0x7d7a73 }),
   // Hotel przy Widok 9: białe płyty z przestawianymi oknami.
@@ -24,8 +24,16 @@ export const PAS = {
   w25897468: wysoka({ mode: MODE.PUNCH, panel: 0x4a4b4c, glass: 0x2a3a45, kind: GLASS.DARK, bay: 2.6, floor: 3.3, lo: 0.07, hi: 0.93, fx: 0.12, base: 4.4, from: 4.4 }, { s: -1, c: 0x565654, rc: 0x6f7173 }),
   // Żelazna 27: turkusowe pasy balkonów, granatowy szczyt.
   w256281974: wysoka({ mode: MODE.RIBBON, panel: 0x8fb7b6, glass: 0x31424c, kind: GLASS.OFFICE, bay: 1.7, floor: 3.1, lo: 0.36, hi: 0.94, fx: 0.04, base: 4.2, from: 4.2 }, { s: -1, c: 0x5e6c72, rc: 0x3b4a58 }),
+  // Królewska 18: srebrzysta rama, beżowe pola i ciemne szkło; nadwieszona góra ma ciemniejszą skórę, ale bez nadwieszenia, bo OSM go nie zna.
+  w1342730329: (b) => { const g = b.y1 > 3000; if (b.y1 - b.y0 > 500) skin(b, { lobby: { h: 4.6, bay: 2.7, panel: 0x394046, wall: 0xa39a86, fx: 0.04, head: 0.5 }, mode: MODE.CURTAIN, panel: g ? 0x50575a : 0xa8a399, glass: 0x33444e, kind: GLASS.OFFICE, bay: 1.35, floor: 3.6, lo: 0.10, hi: 0.94, fx: 0.12 }); return { s: 0, c: 0x8b8d8a, rc: 0x6f7476 }; },
+  // Atrium Centrum: beżowe płyty z kwadratowymi oknami nad brązowym przyziemiem; szklane trzony zostają z OSM.
+  w242743539: (b) => { if (b.c === 0xebdfce && b.y1 - b.y0 > 800) { skin(b, { mode: MODE.PUNCH, panel: 0xcbb8a2, glass: 0x2b3d4b, kind: GLASS.OFFICE, bay: 2.9, floor: 3.55, lo: 0.28, hi: 0.78, fx: 0.24, base: 0.8 }); return { s: -1, c: 0xcbb8a2, rc: 0x8a7a6c }; } return b.c === 0x9e817a ? { s: -1, c: 0x8f6c5c } : {}; },
+  // Sienna Center: beżowy kamień, pasy okien i ciemne szklane naroże w dole.
+  r13679068: wysoka({ mode: MODE.PUNCH, panel: 0xd6ccb2, glass: 0x24323c, kind: GLASS.OFFICE, bay: 3.0, floor: 3.55, lo: 0.24, hi: 0.84, fx: 0.16, base: 4.6, lobby: { h: 4.4, bay: 3.4, panel: 0x2b3034, wall: 0x9b8f7c, fx: 0.05, head: 0.5 } }, { s: -1, c: 0xd6ccb2, rc: 0x8f8b80 }),
+  // Stratos przy Skorupki 5: złotobrązowe pasy między ciągami okien.
+  w30258364: wysoka({ mode: MODE.RIBBON, panel: 0xc39a58, glass: 0x26343f, kind: GLASS.OFFICE, bay: 1.6, floor: 3.4, lo: 0.30, hi: 0.94, fx: 0.04, base: 4.4, lobby: { h: 4.2, bay: 3.2, panel: 0x2b3034, wall: 0x9b8f7c, fx: 0.04, head: 0.5 } }, { s: -1, c: 0xc9b48c, rc: 0x8d8e8c }),
   // Dom Towarowy Braci Jabłkowskich: szary tynk szlachetny i szerokie okna hal sprzedaży między pilastrami.
-  w28823842: wysoka({ mode: MODE.DEEP, panel: 0xb3b0a8, glass: 0x2f3a40, bay: 4.4, floor: 4.5, lo: 0.13, hi: 0.86, fx: 0.11, base: 5.2, from: 5.2 }, { s: -1, c: 0xb3b0a8, rc: 0x7c7b77 }),
+  w28823842: wysoka({ mode: MODE.PUNCH, panel: 0xb3b0a8, glass: 0x2f3a40, bay: 4.4, floor: 4.5, lo: 0.13, hi: 0.86, fx: 0.11, base: 5.2, from: 5.2 }, { s: -1, c: 0xb3b0a8, rc: 0x7c7b77 }),
 };
 
 // ---------- kościół Dzieciątka Jezus (Lindleya 12) ----------
