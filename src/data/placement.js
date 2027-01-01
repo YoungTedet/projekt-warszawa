@@ -151,7 +151,7 @@ export function settle(city) {
     }
     if (k === P.BENCH) { const ok = [], bad = []; for (const o of list) (g.hit(rect(o.x, o.z, o.a, foot(o)), onAsphalt(o)) || inLane(o, o.x, o.z, o.a, foot(o)) ? bad : ok).push(o); list = [...ok.filter((o) => o.cel), ...ok.filter((o) => !o.cel), ...bad]; } // najpierw te, które stoją dobrze
     for (const o of list) {
-      const f = foot(o), skip = onAsphalt(o), lane = inLane(o, o.x, o.z, o.a, f), pile = k === P.BENCH && !o.cel && benches.some((b) => stacked(b, o)), why = k === 'poles' ? null : g.hit(rect(o.x, o.z, o.a, f), skip) ?? (lane ? 'przejście' : pile ? 'ławka przed ławką' : null);
+      const f = foot(o), skip = onAsphalt(o), lane = inLane(o, o.x, o.z, o.a, f), pile = k === P.BENCH && !o.cel && benches.some((b) => stacked(b, o)), why = k === 'poles' ? null : g.hit(rect(o.x, o.z, o.a, f), skip) ?? (ROW(k) && keep.some((q) => q.k === k && Math.abs(q.x - o.x) < 0.05 && Math.abs(q.z - o.z) < 0.05) ? NAME[k] : null) /* dwa identyczne obrysy: przecięcia boków nie widać */ ?? (lane ? 'przejście' : pile ? 'ławka przed ławką' : null);
       if (!why) { add(o); if (k === P.BENCH) benches.push(o); continue; }
       let done = false; if (k === P.BENCH && (lane || pile)) { // przy krawędzi alejki, z miejscem na nogi
         const l = [f[0], f[1], f[2], 0.75], q = lanes.brzeg(o.x, o.z, f[3], LANE[k]).find((c) => !lanes.celowe(c.x, c.z) && !benches.some((b) => tight(b, { ...c, L: o.L }) || stacked(b, { ...c, L: o.L })) && !g.hit(rect(c.x, c.z, c.a, l, MARGIN)) && !inLane(o, c.x, c.z, c.a, f)); if (q) { move(o, q.x, q.z, q.a); done = true; }
