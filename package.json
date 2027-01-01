@@ -9,7 +9,7 @@
     "data:fetch": "node scripts/fetch-osm.mjs",
     "data:build": "node scripts/build-data.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/autorzy.mjs && vite build",
     "preview": "vite preview",
     "inspect": "node scripts/inspect-osm.mjs",
     "test:najem": "node scripts/najem-test.mjs",

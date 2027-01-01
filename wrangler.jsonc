@@ -1,0 +1,6 @@
+// Gra pod publicznym linkiem: Cloudflare Workers, same pliki statyczne. Opis: docs/wrzucanie.md.
+{
+  "name": "warszawa-3d",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

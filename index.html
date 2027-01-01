@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warszawa 3D</title>
+<meta name="description" content="Spacer i jazda na deskorolce po centrum Warszawy w 3D, prosto w przeglądarce.">
 <link rel="icon" href="data:,">
 <script>{ const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = `/data/${new URLSearchParams(location.search).get('obszar') === 'zamek' ? 'zamek' : 'city'}.json`; document.head.append(l); }</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#b9d0e2;font:14px system-ui,sans-serif}
 canvas{display:block}
 #osm{position:fixed;z-index:1;right:8px;bottom:6px;font-size:12px;background:#ffffffc0;color:#222;padding:2px 6px;border-radius:4px}
+#osm a{color:inherit}
 #error{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;background:#fff;padding:16px 22px;border-radius:6px}
 body:has(#przesiadka) #osm{z-index:10}
 #przesiadka{position:fixed;inset:0;z-index:9;overflow:hidden;background:#8b8f8e;color:#fff;font:700 52px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",sans-serif;letter-spacing:-.025em}
@@ -39,7 +41,7 @@ if (/[?&]cel=/.test(location.search)) {
 }
 </script>
 <div id="app"></div>
-<a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<div id="osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> | <a href="/autorzy.html" target="_blank" rel="noopener">Autorzy i licencje</a></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
