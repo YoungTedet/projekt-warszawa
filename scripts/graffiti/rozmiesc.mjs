@@ -2,6 +2,8 @@
 // Bierze te same ściany, które rysuje buildings.js: omija okna, drzwi, lokale, rury i detale, sprawdza kolizjami, czy da się pod ścianę podejść, i mierzy, skąd ją widać.
 // Duże prace na ścianie podwórzowej zamurowują okna parteru, które by zasłoniły (SLEPE; czyta je planFacade w buildings.js).
 import fs from 'node:fs';
+import { AREA } from '../../config/area.js';
+import { bboxToLocal, createProjection } from '../../src/geo/projection.js';
 import { FARBY, PRACE } from '../../src/data/graffiti-atlas.js';
 import { applyLandmarks } from '../../src/landmarks/registry.js';
 import { buildBuildings } from '../../src/world/buildings.js';
@@ -181,7 +183,13 @@ for (const t of Object.values(city.tiles)) {
 console.log('wyposażenie', glued.length);
 
 // --- zapis ---
-const rows = out.map((m) => [dye(m.nr, m.w.lum ** 0.45), cm(m.x), cm(m.y), cm(m.z), Math.round(m.a * 1000), cm(m.h), Math.round(m.tilt * 1000), 0]).concat(glued);
+let rows = out.map((m) => [dye(m.nr, m.w.lum ** 0.45), cm(m.x), cm(m.y), cm(m.z), Math.round(m.a * 1000), cm(m.h), Math.round(m.tilt * 1000), 0]).concat(glued);
+// `--pas`: po poszerzeniu mapy w głębi (`AREA.rdzen`) zostaje to, co już wisi, a z nowego układania biorą się tylko prace z dołożonego pasa.
+if (process.argv.includes('--pas')) {
+  const dawne = await import(new URL('src/data/graffiti.js?stare', root).href), r = bboxToLocal(AREA.rdzen, createProjection(AREA.origin)), pas = (m) => m[1] < (r.minX - 2) * 100 || m[1] > (r.maxX + 2) * 100 || m[3] < (r.minZ - 2) * 100 || m[3] > (r.maxZ + 2) * 100;
+  const stare = []; for (let i = 0; i < dawne.GRAFFITI.length; i += 8) stare.push(dawne.GRAFFITI.slice(i, i + 8)); rows = stare.filter((m) => !pas(m)).concat(rows.filter(pas));
+  const zostaje = new Set(out.filter((m) => pas([0, cm(m.x), 0, cm(m.z)]) && m.w.key).map((m) => m.w.key)); for (const k of Object.keys(SLEPE)) if (!zostaje.has(k)) delete SLEPE[k]; for (const [k, v] of Object.entries(dawne.SLEPE)) SLEPE[k] = new Set([...(SLEPE[k] ?? []), ...v]);
+}
 const blank = Object.entries(SLEPE).map(([k, s]) => `'${k}': [${[...s].sort((a, b) => a - b)}]`);
 fs.writeFileSync(new URL('src/data/graffiti.js', root), `// Plik generowany przez scripts/graffiti/rozmiesc.mjs. Graffiti na ścianach miasta, numery prac w graffiti-atlas.js.
 // Ósemki: numer, x, wysokość środka, z (cm), kąt·1000 (normalna = sin, cos), wysokość pracy (cm), przechył·1000, promień słupa w mm (0 = płasko).

@@ -3,7 +3,7 @@
 Użycie: python3 -I scripts/drzewa/gugik.py <folder z plikami .gml>. Opis i licencja: drzewa-gugik.md"""
 import glob, json, os, re, sys
 from math import atan, cos, pi, radians, sin, sqrt, tan
-S, W, N, E, LAT0, LON0 = 52.2260, 20.9955, 52.2370, 21.0145, 52.2318, 21.0060  # config/area.js: bbox i origin
+S, W, N, E, LAT0, LON0 = 52.2251, 20.99403, 52.2379, 21.01597, 52.2318, 21.0060  # config/area.js: bbox i origin
 R = 6378137.0; KX = R * pi / 180 * cos(radians(LAT0)); KZ = R * pi / 180
 
 def tm(la, lo):  # WGS84 → EPSG:2180, zwraca (wschód, północ)

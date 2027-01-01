@@ -2,7 +2,8 @@
 // Z pola wychodzą dwie rzeczy: gładkie linie krawężników i łaty asfaltu tam, gdzie wstęgi dróg nie sięgają krawężnika.
 import { distToSegment, inPolygon, signedArea } from '../geo/polygon.js';
 
-const G = 0.4, FAR = 4, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const G = 0.4;
+const FAR = 4, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const toRing = (x, z, rings) => { let d = 1e9; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) d = Math.min(d, distToSegment(x, z, r[j][0], r[j][1], r[i][0], r[i][1])); return inPolygon(x, z, rings) ? -d : d; };
 const DIRS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)]);
 

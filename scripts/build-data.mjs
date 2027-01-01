@@ -6,6 +6,8 @@ import { ZAMEK } from '../config/zamek.js';
 import { createProjection, bboxToLocal } from '../src/geo/projection.js';
 import { normalize } from '../src/data/normalize.js';
 import { prawdziweDachy } from '../src/data/dachy.js';
+import { G as RASTER } from '../src/data/kerbs.js';
+import { scal } from '../src/data/scal.js';
 
 // `node scripts/build-data.mjs zamek` buduje okolice Zamku (public/data/zamek.json), bez argumentu centrum.
 const zamek = process.argv[2] === 'zamek', AREA = zamek ? ZAMEK : CENTRUM, NAZWA = zamek ? 'zamek' : 'city', SUROWE = zamek ? 'zamek-' : '';
@@ -14,7 +16,14 @@ const { elements } = JSON.parse(await readFile(new URL(`data/raw/${SUROWE}osm.js
 const { elements: pois } = JSON.parse(await readFile(new URL(`data/raw/${SUROWE}shops.json`, root)));
 const projection = createProjection(AREA.origin);
 const skan = zamek ? undefined : JSON.parse(await readFile(new URL('scripts/budynki/wysokosci-gugik.json', root))); // wysokości ze skanu GUGiK
-const { city, report } = normalize(elements, { skan, area: AREA, projection, box: bboxToLocal(AREA.bbox, projection), pois });
+const pelne = bboxToLocal(AREA.bbox, projection);
+if (AREA.rdzen) { const r = bboxToLocal(AREA.rdzen, projection); for (const k in r) pelne[k] = r[k] + Math.round((pelne[k] - r[k]) / RASTER) * RASTER; } // ta sama siatka krawężników co dawniej, więc w głębi mapy nie drgną
+let { city, report } = normalize(elements, { skan, area: AREA, projection, box: pelne, pois });
+if (AREA.rdzen) { // dawna część mapy powstaje z samych dawnych danych (osm-rdzen.json) i zostaje co do centymetra
+  const surowe = async (n) => JSON.parse(await readFile(new URL(`data/raw/${n}-rdzen.json`, root))).elements, box = bboxToLocal(AREA.rdzen, projection);
+  const dawne = normalize(await surowe('osm'), { skan, area: { ...AREA, bbox: AREA.rdzen }, projection, box, pois: await surowe('shops') }), { city: razem, raport } = scal(dawne.city, city, box);
+  city = razem; console.log('dawna część i nowy pas [zostaje, doszło]:', JSON.stringify(raport));
+}
 const dachy = zamek ? [] : prawdziweDachy(city, JSON.parse(await readFile(new URL('scripts/budynki/dachy-gugik.json', root)))); // kształty dachów z LoD2 GUGiK, zawsze jako ostatni krok
 city.attribution = '© OpenStreetMap contributors (ODbL)';
 await mkdir(new URL('public/data/', root), { recursive: true });

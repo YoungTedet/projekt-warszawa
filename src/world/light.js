@@ -8,7 +8,7 @@ import { under, UNDER_GLSL } from '../underground/light.js';
 // Składniki: słońce z półcieniem rosnącym z odległością (dwa okna cieni), niebo przesłaniane zabudową, światło odbite
 // od nasłonecznionej ziemi i ścian, latarnie i witryny, mgiełka powietrza oraz krzywa tonalna aparatu.
 // Trzy mapy widziane z góry (LightMaps) liczą się raz, po zbudowaniu miasta; odbicia osobno dla pory dnia.
-const BOX = { x: -780, z: -660, w: 1420, h: 1420 }; // zasięg map (m); poza nim niebo jest odsłonięte
+const BOX = { x: -876, z: -766, w: 1620, h: 1620 }; // zasięg map (m); poza nim niebo jest odsłonięte
 const NEAR_FAR = 3190; // głębokość okien cieni: near 10, far 3200
 
 // Uniformy wspólne: three kopiuje je dla każdego materiału metodą clone(), więc zwracamy ten sam obiekt.
