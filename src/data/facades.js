@@ -50,6 +50,22 @@ const KNOWN = {
   w29021434: { e: 1, c: 0xdcd3bd, over: 2, h: 24.6, fl: 6, x: { cy: 0xe0d3a4 } }, // Chmielna 26: kremowy front, żółtawe podwórko
   w29021440: { e: 1, c: 0xd9cfb4, over: 2, h: 19, fl: 4, x: { cy: 0xe0d3a4 } }, // Chmielna 24
   w709565799: { s: 2, e: 1, c: 0xcdb27f, over: 2, h: 25, fl: 6 }, // Dom pod Orłami (Jasna 1): żółtawy piaskowiec, zaokrąglony narożnik
+  // Pas dołożony w styczniu 2027 (źródła: docs/referencje-pas-100.md).
+  w28095157: { e: 1, m: 1, c: 0xd8d3c4, over: 2, roof: [2, 0x87919a], x: { cy: 0xd2c7a4, bal: 1 } }, // Szpitalna 8, kamienica Wedla: jasnoszary tynk, mansarda z blachy
+  w907159625: { e: 1, c: 0x9a6a52, over: 2, x: { cy: 0x9a6a52, cb: 0xbfb093, bal: 0 } }, // Szpitalna 6A, oficyna: goła cegła
+  r12276245: { e: 1, c: 0xdccbbb, over: 2, x: { bal: 1 } }, // Szpitalna 5: różowokremowa z białym detalem
+  w30804324: { e: 3, c: 0xb9b6ae, over: 2, x: { bal: 1, bc: 0xdcdcd6 } }, // Szpitalna 1: szary blok z białymi balkonami
+  w28095151: { e: 1, c: 0xd3b677, over: 2, x: { bal: 1 } }, w28095162: { e: 1, c: 0xe3d7a2, over: 2, x: { bal: 0 } }, // Chmielna 20 i 18: ochrowa i kremowożółta
+  w163430765: { s: 2, e: 1, c: 0xb5b1a6, over: 2, x: { bal: 0 } }, // Chmielna 19: szary kamień
+  w28823849: { s: 1, e: 1, c: 0xb39f80, over: 2, x: { bal: 1 } }, // Widok 10: neorenesansowa, piaskowa
+  w341809531: { s: 1, e: 1, c: 0xe6e8e7, over: 2, fl: 10, x: { bal: 1, bc: 0x5f8f78 } }, // Widok 8: biała, zielone balustrady
+  r3934392: { e: 1, c: 0xe3dabd, over: 2, x: { bal: 1, bc: 0xe3dabd } }, // Nowogrodzka 18: kremowa z wykuszami
+  r1899148: { e: 1, c: 0xaea597, over: 2, x: { cy: 0xb9b0a0, bal: 1 } }, // Złota 83, kamienica Krongolda: szarobeżowa, po remoncie w 2022 r.
+  w140258406: { e: 3, c: 0xcfcdc5, over: 2, x: { bal: 1, bc: 0x8f9290 } }, // Złota 81: jasnoszary blok
+  w256281522: { e: 1, c: 0xe7e7e5, over: 2, x: { bal: 1 } }, // Żelazna 31: biała
+  w221756770: { e: 3, c: 0xbab7ae, over: 2, x: { bal: 0 } }, // Kredytowa 6: szare płyty bez balkonów
+  w307269328: { s: 1, e: 2, c: 0xa8a293, over: 2, x: { bal: 0 } }, // Dowcip 4: szary tynk
+  w603532839: { e: 2, c: 0xdccb9c, over: 2, x: { bal: 0 } }, // Warecka 8, osiedle Kubusia Puchatka: żółtawy tynk, boniowane przyziemie
   // Plac Grzybowski (źródła: docs/referencje-plac-grzybowski.md).
   w98345876: { e: 3, c: 0xbdb09c, over: 2, x: { bal: 0 } }, // Twarda 1: szarobeżowy tynk w jaśniejszych ramach, białe okna, bez balkonów
   // Ulice okalające kwartał (źródła: docs/referencje-obwod.md). Ozdoby, wykusze, szczyty i wieżyczki dodaje landmarks/decor/obwod.js.

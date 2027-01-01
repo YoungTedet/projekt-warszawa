@@ -149,10 +149,14 @@ def dach(b):
         polacie.append(zapis)
     return {'z': b['y1'], 't': cm(top), 'p': polacie, 's': [v for u in uskoki for v in u]}
 
-wynik, powody = {}, {}
+# `--nowe`: po poszerzeniu mapy liczy tylko budynki, których jeszcze nie ma w dachy-gugik.json, a stojące w głębi mapy (rdzen w bryly.json) zostawia.
+NOWE = '--nowe' in sys.argv; RDZEN = json.load(open(os.path.join(F, 'rdzen.json'))) if NOWE else []
+wynik, powody = (dict(json.load(open(os.path.join(TU, 'dachy-gugik.json')))['dachy']) if NOWE else {}), {}
 for b in BRYLY:
+    if b['id'] in wynik or b['id'] in RDZEN: continue
     if b.get('pomin'): powody.setdefault('pominięte: ' + b['pomin'][:40], []).append(b['id']); continue
-    w = dach(b)
+    try: w = dach(b)
+    except Exception as e: w = 'błąd przecinania połaci'  # GEOS potrafi się wywrócić na prawie równoległych krawędziach; budynek zostaje z płaskim dachem
     if isinstance(w, str): powody.setdefault(w.split(' (')[0], []).append(b['id'])
     else: wynik[b['id']] = w
 tekst = '{"zrodlo":"Główny Urząd Geodezji i Kartografii, modele budynków 3D LoD2 (stan 2012, paczka z 2018), dane bezpłatne do dowolnego wykorzystania","jednostka":"cm","dachy":{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in sorted(wynik.items())) + '}}\n'

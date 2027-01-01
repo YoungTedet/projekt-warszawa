@@ -49,13 +49,14 @@ import { flagi } from './flagi.js';
 import { karciarze } from './karciarze.js';
 import { autograt } from './autograt.js';
 import { baked } from './baked.js';
+import pas100 from './pas100.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
   spotMurek, spoty, rekwizytySpotow, palacTeatr,
   zloteTarasy, tarasyPlac, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury, kongresowa,
-  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, kinoOdlot, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, placGrzybowski, kosciolGrzybowski, okolicaGrzybowski, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi, karciarze, autograt, baked,
+  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, kinoOdlot, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, placGrzybowski, kosciolGrzybowski, okolicaGrzybowski, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi, karciarze, autograt, baked, pas100,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).
 export const BELOW = { wschod: [patelnia, metroCentrum, schody], zachod: [dworzec, hala, schody] };

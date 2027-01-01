@@ -54,15 +54,17 @@ import { lessi, lessiSolids } from './lessi.js';
 import { pkpSrodmiescie } from './srodmiescie-pkp.js';
 import { kosciolGrzybowski, kratySolids } from './kosciol-grzybowski.js';
 import { OKOLICA, okolicaGrzybowski } from './okolica-grzybowski.js';
+import { PAS, pas100, kosciolLindleya } from './pas100.js';
 import { openGates } from '../data/bramy.js';
 
-export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi, pkpSrodmiescie, kosciolGrzybowski];
+export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi, pkpSrodmiescie, kosciolGrzybowski, kosciolLindleya];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
   ...EAST, // Marszałkowska: marszalkowska.js
   ...WEST, // wieże na zachód od Pałacu: skorki.js
   ...OKOLICA, // Bagno i Atelier Residence: okolica-grzybowski.js
+  ...PAS, // budynki z pasa dołożonego w styczniu 2027: pas100.js
   ...OBWOD, // ulice okalające kwartał: obwod.js
 };
 
@@ -90,7 +92,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(lessi.osm[0])) (city.solids ??= []).push(...lessiSolids());
   if (byGroup.has(spotMurek.osm[0])) { clearSpot(city); (city.solids ??= []).push(...spotSolids()); }
   zbudujZjazd(city); // plac z obeliskiem wyżej niż park i droga między ścianami
-  if (byGroup.has(palacKultury.osm[0])) { placGrzybowski(city); okolicaGrzybowski(city); (city.solids ??= []).push(...kratySolids()); } // staw ze stopniami, kostki i ławy, kraty w arkadach kościoła
+  if (byGroup.has(palacKultury.osm[0])) { placGrzybowski(city); okolicaGrzybowski(city); pas100(city); (city.solids ??= []).push(...kratySolids()); } // staw ze stopniami, kostki i ławy, kraty w arkadach kościoła
   { const b = spotySolids(city.bounds); if (b.length) { clearSpoty(city); (city.solids ??= []).push(...b); } }
   if (byGroup.has(palacKultury.osm[0])) furnishPalacPlac(city);
   if (byGroup.has(palacKultury.osm[0])) furnishTeatr(city);

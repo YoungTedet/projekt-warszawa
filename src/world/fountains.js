@@ -212,7 +212,7 @@ export function buildFountains(city) {
     const a = -2.9 + i * 0.235, x = -184.6 + Math.cos(a) * 3.3, z = -471.2 + Math.sin(a) * 3.7, w = a + Math.PI + 0.25 * Math.sin(i * 7); if (!wStawie(x, z) || !wStawie(x + Math.cos(w), z + Math.sin(w))) continue; const v = 1.25, vy = 2.5 + 0.3 * rnd(); flow(x, 0.12, z, Math.cos(w) * v, vy, Math.sin(w) * v, 0.1); jet(x, 0.12, z, Math.cos(w) * v, vy, Math.sin(w) * v, 14, 0.2, 0.1);
   }
   const floor = flat0.length ? padMesh(flat0) : null;
-  for (const f of flat0) if (!f.mgla) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
+  for (const f of flat0) if (!f.mgla && !f.cicha) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
     const c = Math.cos(f.angle), s = Math.sin(f.angle);
     for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) {
       const u = i * STEP, v = j * STEP, x = f.x + u * c - v * s, z = f.z + u * s + v * c; if (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([a, b]) => inPolygon(x + a, z + b, [f.inner]))) continue;

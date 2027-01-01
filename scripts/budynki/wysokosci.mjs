@@ -11,13 +11,14 @@ import { naUklad } from './uklad.mjs';
 
 const [tryb, folder] = process.argv.slice(2), TU = new URL('./', import.meta.url), czytaj = (p) => JSON.parse(readFileSync(new URL(p, TU)));
 if (!/^(pobierz|licz)$/.test(tryb) || !folder) { console.log('użycie: node scripts/budynki/wysokosci.mjs pobierz|licz <folder>'); process.exit(1); }
-const F = folder.replace(/\/?$/, '/'), WCS = 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/', OKNA = czytaj('okna.json'), NMT = { e0: 636200, n1: 487592, k: 8, w: 171, h: 164 };
+const NOWE = process.argv.includes('--nowe'); // mierzy tylko budynki dołożone poza `AREA.rdzen` (okna-100.json, nmt-100.tif), a resztę pliku zostawia
+const F = folder.replace(/\/?$/, '/'), WCS = 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/', OKNA = czytaj(NOWE ? 'okna-100.json' : 'okna.json'), NMT = NOWE ? { e0: 636000, n1: 487880, k: 8, w: 225, h: 225, plik: 'nmt-100.tif' } : { e0: 636200, n1: 487592, k: 8, w: 171, h: 164, plik: 'nmt.tif' };
 
 if (tryb === 'pobierz') {
   mkdirSync(F, { recursive: true });
   const wez = (plik, url) => { if (existsSync(F + plik)) return; execFileSync('curl', ['-sf', '-m', '200', '-o', F + plik + '.tmp', url]); renameSync(F + plik + '.tmp', F + plik); console.log(plik); };
   const zapytanie = (usluga, warstwa, [a, b, c, d], w, h, format) => `${WCS}${usluga}?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=${warstwa}&CRS=EPSG:2180&BBOX=${a},${b},${c},${d}&WIDTH=${w}&HEIGHT=${h}&FORMAT=${format}`;
-  wez('nmt.tif', zapytanie('NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF', 'DTM_PL-KRON86-NH_TIFF', [NMT.e0, NMT.n1 - NMT.h * NMT.k, NMT.e0 + NMT.w * NMT.k, NMT.n1], NMT.w, NMT.h, 'image/tiff'));
+  wez(NMT.plik, zapytanie('NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF', 'DTM_PL-KRON86-NH_TIFF', [NMT.e0, NMT.n1 - NMT.h * NMT.k, NMT.e0 + NMT.w * NMT.k, NMT.n1], NMT.w, NMT.h, 'image/tiff'));
   for (const o of OKNA) wez(o.join('_') + '.asc', zapytanie('NMPT/GRID1/WCS/DigitalSurfaceModel', 'DSM_PL-EVRF2007-NH', o, (o[2] - o[0]) / 2.5, (o[3] - o[1]) / 2.5, 'image/x-aaigrid'));
   process.exit(0);
 }
@@ -26,7 +27,7 @@ if (tryb === 'pobierz') {
 const { naMape, doGry } = naUklad(AREA.origin);
 
 // ---------- teren: TIFF float32 bez kompresji ----------
-const tif = readFileSync(F + 'nmt.tif'), le = tif[0] === 73, u16 = (o) => (le ? tif.readUInt16LE(o) : tif.readUInt16BE(o)), u32 = (o) => (le ? tif.readUInt32LE(o) : tif.readUInt32BE(o)), TAG = {};
+const tif = readFileSync(F + NMT.plik), le = tif[0] === 73, u16 = (o) => (le ? tif.readUInt16LE(o) : tif.readUInt16BE(o)), u32 = (o) => (le ? tif.readUInt32LE(o) : tif.readUInt32BE(o)), TAG = {};
 for (let i = 0, o = u32(4); i < u16(o); i++) { const p = o + 2 + i * 12, typ = u16(p + 2), n = u32(p + 4), r = typ === 3 ? 2 : 4, at = n * r > 4 ? u32(p + 8) : p + 8; if (typ === 3 || typ === 4) TAG[u16(p)] = Array.from({ length: n }, (_, k) => (typ === 3 ? u16(at + k * 2) : u32(at + k * 4))); }
 const G = []; TAG[273].forEach((o, i) => { for (let j = 0; j < TAG[279][i]; j += 4) G.push(le ? tif.readFloatLE(o + j) : tif.readFloatBE(o + j)); });
 if (G.length !== NMT.w * NMT.h) throw new Error('nmt.tif ma inny rozmiar niż w skrypcie');
@@ -72,9 +73,10 @@ function grunt(b) {
   return UKLAD + (Math.abs(t - dalej) > 2.5 ? dalej : t);
 }
 
-const wys = {}, POMIAR = {}, pomin = czytaj('pomin.json'), grupa = new Map(); for (const b of B) grupa.set(b.g, (grupa.get(b.g) ?? 0) + 1);
+const dawne = NOWE ? czytaj('wysokosci-gugik.json') : { wys: {}, pomin: {} }, R = bboxToLocal(AREA.rdzen, projection), wew = (b) => b.bb[0] > R.minX && b.bb[2] < R.maxX && b.bb[1] > R.minZ && b.bb[3] < R.maxZ;
+const wys = { ...dawne.wys }, POMIAR = {}, pomin = { ...czytaj('pomin.json'), ...dawne.pomin }, grupa = new Map(); for (const b of B) grupa.set(b.g, (grupa.get(b.g) ?? 0) + 1);
 for (const b of B) {
-  if (b.y1 - b.y0 < 1.5) continue;
+  if (b.y1 - b.y0 < 1.5 || NOWE && (wys[b.id] !== undefined || wew(b))) continue;
   const nad = B.filter((o) => o !== b && o.bb[0] < b.bb[2] && o.bb[2] > b.bb[0] && o.bb[1] < b.bb[3] && o.bb[3] > b.bb[1] && o.y1 > b.y1 + 1), S = wokol(b.bb).filter(([x, z]) => inPolygon(x, z, b.rings)); let s = [], m;
   for (m of [1.5, 1]) { s = S.filter(([x, z]) => doSciany(x, z, b.rings) >= m && !nad.some((o) => x > o.bb[0] - m && x < o.bb[2] + m && z > o.bb[1] - m && z < o.bb[3] + m && (inPolygon(x, z, o.rings) || doSciany(x, z, o.rings) < m))); if (s.length >= 8) break; }
   if (s.length < 8) continue;
